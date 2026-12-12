@@ -1,18 +1,33 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { detectProject } from "./detect.mjs";
+import {
+  normalizeLanguageTag,
+  readProjectConfig,
+  resolveAgents,
+  validateProjectConfig,
+} from "./config.mjs";
+import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
 import { formatReport, runDoctor } from "./doctor.mjs";
+import { resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
+import { runInitWizard } from "./prompt.mjs";
 import { syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
 const HELP = `pctto: harness engineering kit for AI coding agents
 
 Usage:
-  pctto init [dir] [--force]   Set up the harness in a project (default: current directory)
+  pctto init [dir] [options]   Set up the harness in a project (default: current directory)
+    --yes, -y                  Skip interactive prompts and accept defaults/flags
+    --lang <tag>               Set communication and docs language (e.g. en, pt-BR, es-MX)
+    --comm-lang <tag>          Set agent communication language
+    --docs-lang <tag>          Set project documentation language
+    --code-lang <tag>          Set code and commit language (default: en)
+    --agents <csv>             Comma-separated coding agents (e.g. claude-code,antigravity)
+    --force                    Overwrite existing files
   pctto doctor [dir] [--json]  Audit a project against the harness practices
   pctto sync [dir] [--verify]  Copy .agents/ skills to each agent folder, or check the copies
-  pctto detect [dir]           Show the stacks and agents found in a project
+  pctto detect [dir]           Show stacks, agents, language and local environment
   pctto help | --version
 
 Persona, Context, Task, Techniques, Output: https://github.com/pctto-dev/pctto`;
@@ -28,6 +43,12 @@ function parseCommand(argv) {
     allowPositionals: true,
     options: {
       force: { type: "boolean", default: false },
+      yes: { type: "boolean", short: "y", default: false },
+      lang: { type: "string" },
+      "comm-lang": { type: "string" },
+      "docs-lang": { type: "string" },
+      "code-lang": { type: "string" },
+      agents: { type: "string" },
       json: { type: "boolean", default: false },
       verify: { type: "boolean", default: false },
       version: { type: "boolean", short: "v", default: false },
@@ -38,57 +59,185 @@ function parseCommand(argv) {
   return { command, root: resolve(target), options: values };
 }
 
-function runInit(root, options) {
-  const result = initProject(root, { force: options.force });
-  result.created.forEach((file) => console.log(`created  ${file}`));
-  result.skipped.forEach((file) => console.log(`kept     ${file} (exists; use --force to overwrite)`));
-  console.log(`\nStacks: ${result.detected.stacks.join(", ") || "none detected"}`);
-  console.log("Next: open your agent and ask it to run the `adapt-harness` skill.");
-  console.log("Lost at any point? Ask your agent for `help`.");
+function parseAgentsFlag(raw) {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+async function runInit(root, options, io) {
+  const log = io.log ?? console.log;
+  const error = io.error ?? console.error;
+  const detected = detectProject(root);
+  const detectedLanguage = detectProjectLanguage(root);
+  const environment = detectEnvironment({
+    platform: io.platform,
+    env: io.env,
+    intlLocale: io.intlLocale,
+  });
+  const existing = !options.force ? readProjectConfig(root) : { exists: false, data: null, error: null };
+  const existingValidation = existing.exists && !existing.error ? validateProjectConfig(existing.data) : null;
+  const existingData = existingValidation?.ok ? existing.data : null;
+
+  if (existing.exists && !existingData) {
+    const warnLocale = resolveCliLocale({
+      explicitLang: options["comm-lang"] ?? options.lang,
+      envLocale: environment.locale,
+    });
+    const reason = existing.error ?? existingValidation.errors.join("; ");
+    error(t(warnLocale, "init.invalidExistingConfig", { reason }));
+  }
+
+  const explicitAgents = parseAgentsFlag(options.agents);
+  const resolvedAgents = resolveAgents({
+    existingAgents: existingData?.agents,
+    explicitAgents,
+    detectedAgents: detected.agents,
+  });
+
+  const fallbackProjectLang = detectedLanguage ?? environment.locale ?? "en";
+  const defaultDocs = normalizeLanguageTag(
+    existingData?.language?.docs ?? options["docs-lang"] ?? options.lang ?? fallbackProjectLang,
+  );
+  const defaultComm = normalizeLanguageTag(
+    existingData?.language?.communication ?? options["comm-lang"] ?? options.lang ?? defaultDocs,
+  );
+  const defaultCode = normalizeLanguageTag(
+    existingData?.language?.code ?? options["code-lang"] ?? "en",
+  );
+
+  const wizardLocale = resolveCliLocale({
+    root,
+    explicitLang: options["comm-lang"] ?? options.lang,
+    envLocale: environment.locale,
+  });
+
+  const isInteractive =
+    (io.isTTY ?? Boolean(process.stdin.isTTY && process.stdout.isTTY)) && !options.yes;
+
+  let language = { communication: defaultComm, docs: defaultDocs, code: defaultCode };
+  let agents = resolvedAgents;
+  let preferences = existingData?.preferences ?? { tone: "direct", noEmojis: false, notes: [] };
+  let personalCommunicationLanguage;
+
+  if (isInteractive) {
+    const answers = await runInitWizard({
+      locale: wizardLocale,
+      defaults: {
+        communication: defaultComm,
+        docs: defaultDocs,
+        code: defaultCode,
+        agents: resolvedAgents,
+        noEmojis: Boolean(preferences.noEmojis),
+        notes: preferences.notes ?? [],
+        environment,
+      },
+      existingProjectConfig: existingData,
+      input: io.input ?? process.stdin,
+      output: io.output ?? process.stdout,
+    });
+    language = answers.language;
+    agents = answers.agents;
+    preferences = answers.preferences;
+    personalCommunicationLanguage = answers.personalCommunicationLanguage;
+  }
+
+  const result = initProject(root, {
+    force: options.force,
+    language,
+    agents,
+    preferences,
+    environment: { os: environment.os, shell: environment.shell },
+    personalCommunicationLanguage,
+  });
+
+  const outputLocale = resolveCliLocale({
+    root,
+    explicitLang: personalCommunicationLanguage ?? options["comm-lang"] ?? options.lang ?? result.config.language.communication,
+    envLocale: environment.locale,
+  });
+
+  result.created.forEach((file) => log(t(outputLocale, "init.created", { file })));
+  result.skipped.forEach((file) => log(t(outputLocale, "init.kept", { file })));
+  const stacksText = result.detected.stacks.join(", ") || t(outputLocale, "init.noneDetected");
+  log(`\n${t(outputLocale, "init.stacks", { stacks: stacksText })}`);
+  if (result.needsAgentLocalization) {
+    log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs }));
+  }
+  log(t(outputLocale, "init.next"));
+  log(t(outputLocale, "init.lost"));
   return 0;
 }
 
-function runSync(root, options) {
+function runSync(root, options, io) {
+  const log = io.log ?? console.log;
+  const error = io.error ?? console.error;
   if (!options.verify) {
-    syncAgentCopies(root).forEach((line) => console.log(line));
+    syncAgentCopies(root).forEach((line) => log(line));
     return 0;
   }
   const problems = verifyAgentCopies(root);
   if (problems.length === 0) {
-    console.log("ok: agent copies match .agents/");
+    log("ok: agent copies match .agents/");
     return 0;
   }
-  console.error("Agent copies differ from .agents/. Edit only .agents/ and run: pctto sync");
-  problems.forEach((problem) => console.error(`  ${problem}`));
+  error("Agent copies differ from .agents/. Edit only .agents/ and run: pctto sync");
+  problems.forEach((problem) => error(`  ${problem}`));
   return 1;
 }
 
-function runDoctorCommand(root, options) {
+function runDoctorCommand(root, options, io) {
+  const log = io.log ?? console.log;
   const results = runDoctor(root);
-  console.log(options.json ? JSON.stringify(results, null, 2) : formatReport(results));
+  if (options.json) {
+    log(JSON.stringify(results, null, 2));
+  } else {
+    const environment = detectEnvironment({
+      platform: io.platform,
+      env: io.env,
+      intlLocale: io.intlLocale,
+    });
+    const locale = resolveCliLocale({ root, envLocale: environment.locale });
+    log(formatReport(results, locale));
+  }
   return results.every((result) => result.ok) ? 0 : 1;
+}
+
+function runDetect(root, _options, io) {
+  const log = io.log ?? console.log;
+  const payload = {
+    ...detectProject(root),
+    language: detectProjectLanguage(root),
+    environment: detectEnvironment({
+      platform: io.platform,
+      env: io.env,
+      intlLocale: io.intlLocale,
+    }),
+  };
+  log(JSON.stringify(payload, null, 2));
+  return 0;
 }
 
 const COMMANDS = {
   init: runInit,
   sync: runSync,
   doctor: runDoctorCommand,
-  detect: (root) => {
-    console.log(JSON.stringify(detectProject(root), null, 2));
-    return 0;
-  },
+  detect: runDetect,
 };
 
-export async function run(argv) {
+export async function run(argv, io = {}) {
+  const log = io.log ?? console.log;
   const { command, root, options } = parseCommand(argv);
   if (options.version) {
-    console.log(readVersion());
+    log(readVersion());
     return 0;
   }
   const handler = COMMANDS[command];
   if (options.help || !handler) {
-    console.log(HELP);
+    log(HELP);
     return handler || command === "help" ? 0 : 1;
   }
-  return handler(root, options);
+  return handler(root, options, io);
 }

@@ -5,8 +5,11 @@ description: Orient the user. Use when they ask for help, seem lost, ask "where 
 
 # help
 
-The user may not be a developer. Answer in their language, in plain words, without jargon you do
-not explain. Keep the whole answer short enough to read in a minute.
+The user may not be a developer. Read `pctto.json` and `pctto.local.json` (if present) and answer
+in the configured communication language (`language.communication`, with `pctto.local.json` taking
+precedence) — or the user's own language — in plain words, without jargon you do not explain. Adapt
+suggested shell commands to `pctto.local.json`'s `environment.shell` when present. Keep the whole
+answer short enough to read in a minute.
 
 ## 1. Find out where things stand
 

@@ -5,6 +5,9 @@ description: Pick up work in a new session. Use at the start of a session or aft
 
 # resume
 
+Respect `pctto.json` and `pctto.local.json` (reply in `language.communication`; adapt shell
+commands to local `environment.shell` when present).
+
 1. Read `PROGRESS.md` (Now, Next, the last log entries).
 2. Run `git status` and `git log --oneline -10` to see uncommitted work and recent changes.
 3. Open the card of the current task in `docs/tasks/`.

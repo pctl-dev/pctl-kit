@@ -21,10 +21,19 @@ Lost at any point? Ask your agent for `help`: it tells you where the work stands
 
 | Command | What it does |
 | ------- | ------------ |
-| `pctto init [dir] [--force]` | Copies the core harness; keeps existing files unless `--force` |
-| `pctto doctor [dir] [--json]` | Audits the harness; exits 1 on failure, so it fits CI |
-| `pctto sync [dir] [--verify]` | Copies `.agents/` skills to each agent folder, or verifies the copies |
-| `pctto detect [dir]` | Lists the stacks and agents found in the project |
+| `pctto init [dir] [options]` | Sets up the harness with an interactive wizard (or `--yes`, `--lang`, `--comm-lang`, `--docs-lang`, `--code-lang`, `--agents`, `--force`); keeps existing files unless `--force` |
+| `pctto doctor [dir] [--json]` | Audits the harness (`pctto.json`, `.gitignore`, `AGENTS.md`, skills sync); exits 1 on failure, so it fits CI |
+| `pctto sync [dir] [--verify]` | Copies `.agents/` skills to each configured agent folder, or verifies the copies |
+| `pctto detect [dir]` | Lists detected stacks, agents, project language and local OS/shell environment |
+
+## Configuration
+
+`pctto init` creates two JSON files:
+
+- `pctto.json` (committed): shared project settings (`language.communication`, `language.docs`, `language.code`, `agents`, and short `preferences`).
+- `pctto.local.json` (git-ignored): personal and machine-specific settings (`environment.os`, `environment.shell`, optional personal `language.communication` override, and personal workflow notes).
+
+Project-facing templates ship natively in `en` and `pt-BR`; any other BCP 47 language is stored in `pctto.json` and localized by the `adapt-harness` skill on first run.
 
 ## Why "pctto"
 

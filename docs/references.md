@@ -19,3 +19,9 @@ Sources that shaped pctto. Citation does not imply endorsement by the authors.
 - OpenAI. *Harness engineering*, February 2026. [SOURCE REQUIRED: confirm URL]
 - Nygard, M. *Documenting Architecture Decisions*, 2011.
   https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- BMAD Method (two-stage setup, separated communication and document output languages, shared vs.
+  personal configuration layering): https://bmad-method.org
+- GitHub Spec Kit (`specify` CLI setup and agent integration flags):
+  https://github.com/github/spec-kit
+- OpenSpec (centralized configuration rules for multilingual docs vs. English code):
+  https://openspec.dev

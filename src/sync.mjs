@@ -1,12 +1,13 @@
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readProjectConfig } from "./config.mjs";
 
 // .agents/ is the single place where skills and subagents are edited. Each agent that reads
 // another folder gets a versioned copy instead of a link: links behave differently on Windows,
 // macOS and Linux, and a copy works right after `git clone` with no setup step.
 const SOURCE_DIR = ".agents";
 const FOLDERS = ["skills", "agents"];
-const TARGET_DIRS = [".claude"];
+const LEGACY_TARGET_DIRS = [".claude"];
 
 function toPosix(path) {
   return path.split("\\").join("/");
@@ -38,8 +39,16 @@ function compareFolders(source, target) {
   return [...missing, ...extra, ...changed];
 }
 
+function resolveTargetDirs(root) {
+  const { exists, data } = readProjectConfig(root);
+  if (exists && data && Array.isArray(data.agents)) {
+    return data.agents.includes("claude-code") ? [".claude"] : [];
+  }
+  return LEGACY_TARGET_DIRS;
+}
+
 function folderPairs(root) {
-  return TARGET_DIRS.flatMap((targetDir) =>
+  return resolveTargetDirs(root).flatMap((targetDir) =>
     FOLDERS.filter((folder) => existsSync(join(root, SOURCE_DIR, folder))).map((folder) => ({
       source: join(root, SOURCE_DIR, folder),
       target: join(root, targetDir, folder),

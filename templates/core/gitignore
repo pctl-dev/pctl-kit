@@ -7,10 +7,12 @@
 *.p12
 *.pfx
 
-# Local agent settings (may hold approved commands with credentials)
+# Local agent settings (may hold approved commands with credentials or personal overrides)
 .claude/settings.local.json
 .gemini/settings.local.json
 .mcp.json
+pctto.local.json
+CLAUDE.local.md
 
 # Dependencies and build output
 node_modules/

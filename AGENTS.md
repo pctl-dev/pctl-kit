@@ -11,9 +11,10 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
 
 - pctto installs and audits an agent harness in other repositories. See `docs/vision.md`.
 - Stack: Node.js >= 22, ES modules, `node:test`. Zero runtime dependencies.
-- Layout: `bin/` entry point, `src/` commands, `templates/core/` files copied by `init`, `test/`.
+- Layout: `bin/` entry point, `src/` commands, `templates/core/` locale-neutral files and `templates/locales/{en,pt-BR}/` project-facing files copied by `init`, `test/`.
 - Constraints: must run identically on Linux, macOS and Windows; must never overwrite a user file
-  without `--force`; every template is in English.
+  without `--force`; bundled project-facing templates ship in `en` and `pt-BR` with parity tests
+  (ADR 0002), while internal `.agents/` skills stay in English.
 
 ## Task
 
@@ -25,8 +26,8 @@ for anything larger than a bug fix.
 - Use only Node built-ins. A new dependency needs an ADR.
 - Paths: build with `node:path`, compare as POSIX strings. Text: compare with CRLF normalized.
 - Each doctor check returns `{ id, ok, message, fix }`; `fix` tells the user the exact next step.
-- Templates are what users receive: change them as carefully as code, and keep `templates/core/AGENTS.md`
-  under 150 lines.
+- Templates are what users receive: change them as carefully as code, and keep every
+  `templates/locales/*/AGENTS.md` under 150 lines.
 
 ## Output
 

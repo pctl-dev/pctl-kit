@@ -5,6 +5,8 @@ description: Record what was done and how it was verified. Use at the end of a t
 
 # log-progress
 
+Read `pctto.json`: write `PROGRESS.md` entries and task-card notes in `language.docs`.
+
 1. Add a row to the Log table in `PROGRESS.md`: date, what changed, how it was verified (command
    and result). "Not verified" is an acceptable answer; a guess is not.
 2. Update Now and Next.

@@ -5,6 +5,9 @@ description: Record an architecture or process decision as an ADR. Use when a ch
 
 # new-decision
 
+Read `pctto.json` and `pctto.local.json`: write the ADR in `language.docs` and discuss it in
+`language.communication`.
+
 1. Copy `docs/adr/_template.md` to `docs/adr/NNNN-<short-name>.md` with the next free number.
 2. Fill in context, options considered (at least two), decision and consequences. Cite sources.
 3. Status starts as Proposed. A human changes it to Accepted.

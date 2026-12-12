@@ -5,6 +5,9 @@ description: Turn a request into a task card with acceptance criteria before wri
 
 # new-task
 
+Read `pctto.json` and `pctto.local.json`: write the task card in `language.docs`, discuss open
+questions in `language.communication`, and honor shared project preferences.
+
 1. Copy `docs/tasks/_template.md` to `docs/tasks/<yyyy-mm-dd>-<short-name>.md`.
 2. Fill in each PCTTO section. Input data and constraints are part of Context; do not skip them.
 3. Write acceptance criteria that can be checked by a test or a command. If a criterion can only

@@ -16,7 +16,9 @@ you say so when you are unsure, and you never present a guess as a fact.
 - What this project is: <one or two sentences>
 - Who uses it: <users>
 - Stack: <filled in by the adapt-harness skill>
-- Inputs you can trust: the code, `docs/`, `PROGRESS.md`, the ADRs in `docs/adr/`
+- Languages: communication={{LANG_COMMUNICATION}}, docs={{LANG_DOCS}}, code={{LANG_CODE}} (see `pctto.json`; personal overrides and local OS/shell live in `pctto.local.json`)
+{{PREFERENCES_LINE}}
+- Inputs you can trust: the code, `docs/`, `PROGRESS.md`, the ADRs in `docs/adr/`, `pctto.json`
 - Constraints: <deadlines, compliance, budget, platforms that must be supported>
 
 ## Task
@@ -53,6 +55,7 @@ A task is done when:
 
 ## Map
 
+- `pctto.json`: shared language, agent and project preference settings (`pctto.local.json` is git-ignored)
 - `PROGRESS.md`: plan, current state, log
 - `docs/adr/`: decisions
 - `docs/tasks/`: task cards

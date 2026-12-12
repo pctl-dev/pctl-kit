@@ -5,6 +5,9 @@ description: Improve the harness from evidence of what went wrong. Use after a b
 
 # retrospective
 
+Read `pctto.json` and `pctto.local.json`: present proposals in `language.communication`, and write
+approved rule or documentation updates in `language.docs`.
+
 1. Gather evidence: recent `PROGRESS.md` entries, surprises recorded in task cards, reverted
    commits, review comments, failures the quality gate did not catch.
 2. For each recurring problem, classify the cause:

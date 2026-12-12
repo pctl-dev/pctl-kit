@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "language": {
+    "communication": "en",
+    "docs": "en",
+    "code": "en"
+  },
+  "agents": [
+    "claude-code",
+    "antigravity"
+  ],
+  "preferences": {
+    "tone": "direct",
+    "noEmojis": true,
+    "notes": []
+  }
+}
