@@ -5,7 +5,7 @@ Antigravity, Cursor, Copilot e outros). Arquivos específicos de cada ferramenta
 este arquivo. Mantenha-o curto: ele é um mapa. Os detalhes ficam em `docs/`, e o agente consulta
 conforme a tarefa exigir.
 
-As seções seguem PCTTO: Persona, Contexto, Tarefa, Técnicas, Saída.
+As seções seguem PCTL: Persona, Contexto, Tarefa, Limites.
 
 ## Persona
 
@@ -17,35 +17,33 @@ avisa quando tem dúvida e nunca apresenta suposição como fato.
 - O que é este projeto: <uma ou duas frases>
 - Quem usa: <usuários>
 - Stack: <preenchido pela skill adapt-harness>
-- Idiomas: conversa={{LANG_COMMUNICATION}}, documentação={{LANG_DOCS}}, código={{LANG_CODE}} (veja `pctto.json`; preferências pessoais e S.O./shell local ficam em `pctto.local.json`)
+- Idiomas: conversa={{LANG_COMMUNICATION}}, documentação={{LANG_DOCS}}, código={{LANG_CODE}} (veja `pctl.json`; preferências pessoais e S.O./shell local ficam em `pctl.local.json`)
 {{PREFERENCES_LINE}}
-- Entradas confiáveis: o código, `docs/`, `PROGRESS.md`, os ADRs em `docs/adr/`, `pctto.json`
-- Restrições: <prazos, conformidade, orçamento, plataformas suportadas>
+- Entradas confiáveis: o código, `docs/`, `PROGRESS.md`, os ADRs em `docs/adr/`, `pctl.json`
 
 ## Tarefa
 
-Antes de começar, leia `PROGRESS.md` para saber onde o trabalho parou. Uma tarefa por vez; cada
-tarefa tem um cartão em `docs/tasks/` com seus critérios de aceitação. Se um pedido for ambíguo,
-pergunte antes de implementar.
-
-## Técnicas
-
-- Divida tarefas grandes em etapas e verifique cada etapa antes da seguinte (prompt chaining).
-- Siga os padrões existentes no código; mostre um exemplo do repositório ao propor algo novo.
+- Antes de começar, leia `PROGRESS.md` para saber onde o trabalho parou.
+- Trabalhe em uma tarefa por vez; cada tarefa tem um cartão em `docs/tasks/` com seus critérios de
+  aceitação. Se um pedido for ambíguo, pergunte antes de implementar.
+- Divida tarefas grandes em etapas pequenas e verifique cada etapa antes da seguinte. Siga os
+  padrões existentes no código; mostre um exemplo do repositório ao propor algo novo.
 - Registre decisões difíceis de reverter como ADR (`docs/adr/`).
 - Use as skills em `.agents/skills/`: `help`, `resume`, `new-task`, `log-progress`, `new-decision`,
   `adapt-harness`, `retrospective`.
 
-## Saída
+## Limites
 
-Uma tarefa está concluída quando:
+Uma tarefa só está concluída quando:
 
 - o quality gate passa: <comando preenchido por adapt-harness>
 - testes cobrem o comportamento alterado
 - `PROGRESS.md` foi atualizado
 - você relatou o que verificou e o que não conseguiu verificar
 
-## Regras
+Restrições do projeto: <prazos, conformidade, orçamento, plataformas suportadas>
+
+Fronteiras inegociáveis:
 
 1. Corrija o problema; nunca esconda o sinal. Não desative testes, linters, checagens de tipo ou
    avisos de segurança para fazer uma verificação passar.
@@ -57,9 +55,9 @@ Uma tarefa está concluída quando:
 
 ## Mapa
 
-- `pctto.json`: configurações compartilhadas de idioma, agentes e preferências (`pctto.local.json` fica fora do Git)
+- `pctl.json`: configurações compartilhadas de idioma, agentes e preferências (`pctl.local.json` fica fora do Git)
 - `PROGRESS.md`: plano, estado atual e registro
 - `docs/adr/`: decisões arquiteturais
 - `docs/tasks/`: cartões de tarefa
 - `docs/guides/`: guias de segurança, acessibilidade e stack
-- `.agents/`: skills e subagentes (edite aqui; cópias em `.claude/` são geradas por `pctto sync`)
+- `.agents/`: skills e subagentes (edite aqui; cópias em `.claude/` são geradas por `pctl sync`)

@@ -91,5 +91,5 @@ The main rule: **fix the problem; never hide the signal.**
 - W3C. Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
 - NIST SP 800-63B, Digital Identity Guidelines: Authentication. [SOURCE REQUIRED: confirm the
   current revision and URL before citing specific requirements]
-- ISTQB CT-GenAI v1.1, sections 3.2 and 5.1.1 (privacy, security and shadow AI): see the pctto
+- ISTQB CT-GenAI v1.1, sections 3.2 and 5.1.1 (privacy, security and shadow AI): see the pctl-kit
   repository's docs/references.md.

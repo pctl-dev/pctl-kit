@@ -19,7 +19,7 @@ import {
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-config-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-config-"));
 });
 
 afterEach(() => {
@@ -47,12 +47,12 @@ describe("language normalization and bundled locale", () => {
 });
 
 describe("readProjectConfig and validateProjectConfig", () => {
-  it("reports exists: false when pctto.json is absent", () => {
+  it("reports exists: false when pctl.json is absent", () => {
     assert.deepEqual(readProjectConfig(root), { exists: false, data: null, error: null });
   });
 
   it("returns a structured error instead of throwing on malformed JSON", () => {
-    writeFileSync(join(root, "pctto.json"), "{ invalid json");
+    writeFileSync(join(root, "pctl.json"), "{ invalid json");
     const res = readProjectConfig(root);
     assert.equal(res.exists, true);
     assert.equal(res.data, null);
@@ -90,7 +90,7 @@ describe("resolveAgents and buildLocalConfig", () => {
     assert.deepEqual(resolveAgents({ detectedAgents: [] }), DEFAULT_AGENTS);
   });
 
-  it("builds pctto.local.json without language override when omitted", () => {
+  it("builds pctl.local.json without language override when omitted", () => {
     const local = buildLocalConfig({ environment: { os: "windows", shell: "powershell" } });
     assert.deepEqual(local, {
       environment: { os: "windows", shell: "powershell" },
@@ -101,7 +101,7 @@ describe("resolveAgents and buildLocalConfig", () => {
       communicationLanguage: "pt-BR",
     });
     assert.deepEqual(withOverride.language, { communication: "pt-BR" });
-    writeFileSync(join(root, "pctto.local.json"), JSON.stringify(withOverride));
+    writeFileSync(join(root, "pctl.local.json"), JSON.stringify(withOverride));
     assert.equal(readLocalConfig(root).data.language.communication, "pt-BR");
   });
 });

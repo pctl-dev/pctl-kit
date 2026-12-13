@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-      - run: node bin/pctto.mjs doctor
+      - run: node bin/pctl.mjs doctor

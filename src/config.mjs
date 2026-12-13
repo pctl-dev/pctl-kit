@@ -35,7 +35,7 @@ export function resolveBundledLocale(tag) {
   return normalized === "pt" || normalized.startsWith("pt-") ? "pt-BR" : "en";
 }
 
-/** Returns true when pctto ships native project-facing templates for this language tag. */
+/** Returns true when pctl-kit ships native project-facing templates for this language tag. */
 export function isBundledLanguage(tag) {
   const normalized = normalizeLanguageTag(tag);
   return normalized === "en" || normalized === "pt" || normalized === "pt-BR";
@@ -54,17 +54,17 @@ function readJsonFile(path) {
 }
 
 export function readProjectConfig(root) {
-  return readJsonFile(join(root, "pctto.json"));
+  return readJsonFile(join(root, "pctl.json"));
 }
 
 export function readLocalConfig(root) {
-  return readJsonFile(join(root, "pctto.local.json"));
+  return readJsonFile(join(root, "pctl.local.json"));
 }
 
 export function validateProjectConfig(data) {
   const errors = [];
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return { ok: false, errors: ["pctto.json must be a JSON object"] };
+    return { ok: false, errors: ["pctl.json must be a JSON object"] };
   }
   if (data.language !== undefined) {
     if (!data.language || typeof data.language !== "object" || Array.isArray(data.language)) {

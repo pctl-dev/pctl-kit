@@ -1,6 +1,6 @@
 # References
 
-Sources that shaped pctto. Citation does not imply endorsement by the authors.
+Sources that shaped pctl-kit. Citation does not imply endorsement by the authors.
 
 - International Software Testing Qualifications Board (ISTQB). *Certified Tester Specialist Level:
   Testing with Generative AI (CT-GenAI) Syllabus*, v1.1, 2026. Authors: Abbas Ahmad, Gualtiero

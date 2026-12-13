@@ -94,4 +94,4 @@ Regra principal: **corrija o problema; nunca esconda o sinal.**
 - NIST SP 800-63B, Digital Identity Guidelines: Authentication. [SOURCE REQUIRED: confirmar revisão
   e URL vigentes antes de citar requisitos específicos]
 - ISTQB CT-GenAI v1.1, seções 3.2 e 5.1.1 (privacidade, segurança e shadow AI): consulte
-  docs/references.md no repositório do pctto.
+  docs/references.md no repositório do pctl-kit.

@@ -5,7 +5,7 @@ Date: 2026-12-02
 
 ## Context
 
-pctto runs through `npx` in projects of any stack, often before the project has its own tooling.
+pctl-kit runs through `npx` in projects of any stack, often before the project has its own tooling.
 Every dependency adds install time, supply-chain risk and a maintenance burden for a small team.
 
 ## Options considered

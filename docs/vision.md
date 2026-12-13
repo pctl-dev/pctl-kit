@@ -1,4 +1,4 @@
-# pctto: vision
+# pctl-kit: vision
 
 ## The problem
 
@@ -11,15 +11,15 @@ Most teams build that harness by accident. A CLAUDE.md grows to 600 lines, a sec
 its own copy of the rules that drifts out of date, nobody remembers why a permission was granted,
 and every new project starts again from an empty folder.
 
-## What pctto is
+## What pctl-kit is
 
-A command-line kit that installs a working harness in any repository, plus an open repository
-where the community keeps improving it.
+A command-line kit (`pctl-kit`, exposing the `pctl` CLI) that installs a working harness in any
+repository, plus an open repository where the community keeps improving it.
 
 ```
-npx pctto init      # set up the harness in the current project
-npx pctto doctor    # audit it; text for people, --json for CI and agents
-npx pctto sync      # keep each agent's copy of the skills in step with .agents/
+npx pctl-kit init      # set up the harness in the current project
+npx pctl-kit doctor    # audit it; text for people, --json for CI and agents
+npx pctl-kit sync      # keep each agent's copy of the skills in step with .agents/
 ```
 
 After `init`, the agent itself finishes the job: the `adapt-harness` skill reads the project's
@@ -29,20 +29,22 @@ tool does the setup and the agent does the tailoring, with sources, under human 
 
 ## The name
 
-PCTTO stands for Persona, Context, Task, Techniques, Output: the five things a well-formed
-instruction to an agent contains. AGENTS.md and every task card follow that order.
+PCTL stands for **Persona, Context, Task, Limits** (and matches letter-for-letter in Portuguese:
+*Persona, Contexto, Tarefa, Limites*): the four pillars of a clear, predictable instruction to an
+agent. `AGENTS.md` and every task card follow that order.
 
-The structure is close to the six components of a structured prompt described in the ISTQB
+The structure maps cleanly to the six components of a structured prompt described in the ISTQB
 Certified Tester Testing with Generative AI syllabus (CT-GenAI v1.1, section 2.1.1): role, context,
-instruction, input data, constraints and output format. PCTTO maps role to Persona, instruction to
-Task and output format to Output. Input data and constraints live inside Context in the pctto
-templates, so none of the six is lost. Techniques corresponds to the prompting techniques in
-section 2.1.2 of the same syllabus (prompt chaining, few-shot and meta prompting).
+instruction, input data, constraints and output format. PCTL maps role to **Persona**, context and
+input data to **Context**, instruction to **Task**, and constraints plus output format /
+definition of done to **Limits**, so none of the six is lost. Prompting techniques from section
+2.1.2 of the same syllabus (prompt chaining, few-shot and meta prompting) are embedded directly
+into the Task workflow and the `.agents/skills/` playbooks rather than adding a fifth section.
 
 ## Principles
 
 1. **AGENTS.md is a map, not a manual.** It stays short and points to `docs/`, which is the
-   system of record. `pctto doctor` fails above 150 lines.
+   system of record. `pctl doctor` fails above 150 lines.
 2. **One source of rules.** AGENTS.md holds the rules; CLAUDE.md and GEMINI.md import it. Skills
    are written once in `.agents/` and copied, not linked, to each agent's folder, because links
    behave differently across operating systems.
@@ -63,13 +65,13 @@ section 2.1.2 of the same syllabus (prompt chaining, few-shot and meta prompting
 
 | Piece | Purpose |
 | ----- | ------- |
-| `AGENTS.md` | PCTTO-structured rules and a map of the repository |
+| `AGENTS.md` | PCTL-structured rules and a map of the repository |
 | `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes |
 | `.agents/skills/` | `help`, `resume`, `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
 | `.agents/agents/qa-reviewer.md` | Read-only reviewer: acceptance evidence, invented APIs, hidden signals, security and accessibility |
 | `docs/guides/` | Generic security and accessibility (WCAG 2.2 AA) guides, tailored later by `adapt-harness` |
 | `PROGRESS.md` | Plan, state and log; the memory that survives a context reset |
-| `docs/adr/`, `docs/tasks/` | Decision records and PCTTO task cards |
+| `docs/adr/`, `docs/tasks/` | Decision records and PCTL task cards |
 | `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Secrets out of git, LF everywhere, consistent formatting |
 
@@ -85,12 +87,12 @@ Two skills close the loop:
 
 Stack packs are the community part: a pack for Next.js, .NET, Django or Flutter holds the
 quality-gate command, the guide, the permissions and the doctor checks for that stack, each with
-its sources. `pctto init` will offer the packs that match what `detect` finds.
+its sources. `pctl init` will offer the packs that match what `detect` finds.
 
 ## Roadmap
 
 - **0.1** `init`, `doctor`, `sync`, `detect`; core templates; tests; CI. (This skeleton.)
-- **0.2** `pctto update` with managed blocks, so user edits survive template upgrades.
+- **0.2** `pctl update` with managed blocks, so user edits survive template upgrades.
 - **0.3** Stack packs: format, first packs (Node/TypeScript, .NET, Python), contribution guide.
 - **0.4** More agent targets (Codex, Cursor, Copilot), measured against their current docs.
 - **Later** Evaluation: measure whether a harness change actually reduces agent errors on a fixed

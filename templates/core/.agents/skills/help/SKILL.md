@@ -5,10 +5,10 @@ description: Orient the user. Use when they ask for help, seem lost, ask "where 
 
 # help
 
-The user may not be a developer. Read `pctto.json` and `pctto.local.json` (if present) and answer
-in the configured communication language (`language.communication`, with `pctto.local.json` taking
+The user may not be a developer. Read `pctl.json` and `pctl.local.json` (if present) and answer
+in the configured communication language (`language.communication`, with `pctl.local.json` taking
 precedence) — or the user's own language — in plain words, without jargon you do not explain. Adapt
-suggested shell commands to `pctto.local.json`'s `environment.shell` when present. Keep the whole
+suggested shell commands to `pctl.local.json`'s `environment.shell` when present. Keep the whole
 answer short enough to read in a minute.
 
 ## 1. Find out where things stand
@@ -17,7 +17,7 @@ Read, without changing anything:
 
 - `PROGRESS.md`: the current task (Now), what comes next (Next), the last log entries
 - `git status` and `git log --oneline -5`: unsaved work and recent changes
-- `npx pctto doctor`: whether the harness itself is healthy
+- `npx pctl-kit doctor`: whether the harness itself is healthy
 
 ## 2. Answer in four short parts
 
@@ -47,8 +47,8 @@ first and offer the fix.
 
 | Command | What it does |
 | ------- | ------------ |
-| `npx pctto doctor` | Checks the harness and says how to fix each problem |
-| `npx pctto sync` | Updates the agent copies after a skill in `.agents/` changes |
-| `npx pctto detect` | Shows which technologies and agents the project uses |
+| `npx pctl-kit doctor` | Checks the harness and says how to fix each problem |
+| `npx pctl-kit sync` | Updates the agent copies after a skill in `.agents/` changes |
+| `npx pctl-kit detect` | Shows which technologies and agents the project uses |
 
 Do not start any work from this skill. Wait for the user to choose.

@@ -1,4 +1,4 @@
-# pctto
+# pctl-kit
 
 Harness engineering kit for AI coding agents. One command gives any repository the instructions,
 skills, quality gates and safety rails that make Claude Code, Codex, Antigravity and other agents
@@ -9,9 +9,11 @@ work well, and keeps them in step as the project grows.
 ## Quick start
 
 ```sh
-npx pctto init      # set up the harness in the current project
-npx pctto doctor    # check it
+npx pctl-kit init      # set up the harness in the current project
+npx pctl-kit doctor    # check it
 ```
+
+Installing globally (`npm install -g pctl-kit`) also exposes the short `pctl` command (`pctl init`, `pctl doctor`, `pctl sync`, `pctl detect`).
 
 Then open your agent and ask it to run the `adapt-harness` skill. It reads your stack, checks the
 official documentation and proposes the quality gate, rules and permissions for you to approve.
@@ -21,24 +23,23 @@ Lost at any point? Ask your agent for `help`: it tells you where the work stands
 
 | Command | What it does |
 | ------- | ------------ |
-| `pctto init [dir] [options]` | Sets up the harness with an interactive wizard (or `--yes`, `--lang`, `--comm-lang`, `--docs-lang`, `--code-lang`, `--agents`, `--force`); keeps existing files unless `--force` |
-| `pctto doctor [dir] [--json]` | Audits the harness (`pctto.json`, `.gitignore`, `AGENTS.md`, skills sync); exits 1 on failure, so it fits CI |
-| `pctto sync [dir] [--verify]` | Copies `.agents/` skills to each configured agent folder, or verifies the copies |
-| `pctto detect [dir]` | Lists detected stacks, agents, project language and local OS/shell environment |
+| `pctl init [dir] [options]` | Sets up the harness with an interactive wizard (or `--yes`, `--lang`, `--comm-lang`, `--docs-lang`, `--code-lang`, `--agents`, `--force`); keeps existing files unless `--force` |
+| `pctl doctor [dir] [--json]` | Audits the harness (`pctl.json`, `.gitignore`, `AGENTS.md`, skills sync); exits 1 on failure, so it fits CI |
+| `pctl sync [dir] [--verify]` | Copies `.agents/` skills to each configured agent folder, or verifies the copies |
+| `pctl detect [dir]` | Lists detected stacks, agents, project language and local OS/shell environment |
 
 ## Configuration
 
-`pctto init` creates two JSON files:
+`pctl init` creates two JSON files:
 
-- `pctto.json` (committed): shared project settings (`language.communication`, `language.docs`, `language.code`, `agents`, and short `preferences`).
-- `pctto.local.json` (git-ignored): personal and machine-specific settings (`environment.os`, `environment.shell`, optional personal `language.communication` override, and personal workflow notes).
+- `pctl.json` (committed): shared project settings (`language.communication`, `language.docs`, `language.code`, `agents`, and short `preferences`).
+- `pctl.local.json` (git-ignored): personal and machine-specific settings (`environment.os`, `environment.shell`, optional personal `language.communication` override, and personal workflow notes).
 
-Project-facing templates ship natively in `en` and `pt-BR`; any other BCP 47 language is stored in `pctto.json` and localized by the `adapt-harness` skill on first run.
+Project-facing templates ship natively in `en` and `pt-BR`; any other BCP 47 language is stored in `pctl.json` and localized by the `adapt-harness` skill on first run.
 
-## Why "pctto"
+## Why "PCTL"
 
-Persona, Context, Task, Techniques, Output: the five parts of a well-formed instruction to an
-agent. See [docs/vision.md](docs/vision.md) for the full rationale and roadmap.
+**P**ersona, **C**ontext, **T**ask, **L**imits (in Portuguese: **P**ersona, **C**ontexto, **T**arefa, **L**imites): the four pillars of a clear, predictable instruction to an agent. See [docs/vision.md](docs/vision.md) for the full rationale and roadmap.
 
 ## Requirements
 

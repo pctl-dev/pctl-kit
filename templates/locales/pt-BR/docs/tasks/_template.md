@@ -11,22 +11,17 @@ Data: <aaaa-mm-dd>
 
 - Por que esta tarefa existe:
 - Dados de entrada (arquivos, especificações, telas, exemplos):
-- Restrições (desempenho, compatibilidade, prazos, o que não pode mudar):
 
 ## Tarefa
 
-<O que fazer, em frases imperativas.>
+<O que fazer, em frases imperativas. Inclua etapas de execução ou referências a seguir quando não for trivial.>
 
-## Técnicas
+## Limites
 
-<Como abordar: etapas verificadas uma por vez, exemplos a seguir, referências para leitura.>
-
-## Saída
-
-Critérios de aceitação (cada item verificável por teste ou comando):
-
-- [ ]
-- [ ]
+- Restrições (desempenho, compatibilidade, prazos, o que não pode mudar):
+- Critérios de aceitação (cada item verificável por teste ou comando):
+  - [ ]
+  - [ ]
 
 ## Notas
 

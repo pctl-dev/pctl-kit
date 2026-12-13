@@ -1,6 +1,6 @@
 ---
 name: adapt-harness
-description: Tailor this repository's agent harness to its stack, languages, preferences and environment. Use right after `pctto init`, when a new technology enters the project, or when agents keep making the same kind of mistake.
+description: Tailor this repository's agent harness to its stack, languages, preferences and environment. Use right after `npx pctl-kit init`, when a new technology enters the project, or when agents keep making the same kind of mistake.
 ---
 
 # adapt-harness
@@ -10,19 +10,19 @@ preferences, with every rule traceable to a source. You propose; a human approve
 
 ## Configuration
 
-Read `pctto.json` (shared project rules) and `pctto.local.json` (git-ignored personal overrides and
-local OS/shell) before starting. Apply `pctto.local.json` overrides only for `environment`,
+Read `pctl.json` (shared project rules) and `pctl.local.json` (git-ignored personal overrides and
+local OS/shell) before starting. Apply `pctl.local.json` overrides only for `environment`,
 `language.communication`, and personal workflow notes — never overwrite shared project `language.docs`
 or `language.code`. Communicate with the human in `language.communication`, write project documents
 in `language.docs`, and write code/commits in `language.code`.
 
 ## Steps
 
-1. **Read config and detect.** Read `pctto.json` and `pctto.local.json` (if present). Run
-   `npx pctto detect` and read the manifests it found (package.json, *.csproj, pyproject.toml,
+1. **Read config and detect.** Read `pctl.json` and `pctl.local.json` (if present). Run
+   `npx pctl-kit detect` and read the manifests it found (package.json, *.csproj, pyproject.toml,
    go.mod, compose.yaml and similar). List languages, frameworks, versions, test runner, linter,
    formatter and build tool. Write down what you could not determine.
-2. **Localize project-facing files if needed.** If `pctto.json` specifies a `language.docs` that
+2. **Localize project-facing files if needed.** If `pctl.json` specifies a `language.docs` that
    does not match the language of the scaffolded project-facing files (`AGENTS.md`, `PROGRESS.md`,
    `docs/`), include translating and adapting those project-facing files into `language.docs` as
    part of your proposal. Never translate internal `.agents/skills/` or `.agents/agents/`.
@@ -35,18 +35,18 @@ in `language.docs`, and write code/commits in `language.code`.
    - the quality gate: one command that runs format check, lint, type check and tests
    - stack rules to add to AGENTS.md (at most ten lines; everything longer goes to
      `docs/guides/<stack>.md`)
-   - language and shared preference rules from `pctto.json`
+   - language and shared preference rules from `pctl.json`
    - permissions to add to `.claude/settings.json` (commands the agent may run without asking)
    - checks that should be enforced by tools instead of by prose, and which tool
    - platform-specific project constraints only if the product itself targets a specific OS (never
-     copy the developer's local OS/shell from `pctto.local.json` into shared rules)
+     copy the developer's local OS/shell from `pctl.local.json` into shared rules)
 5. **Ask.** Present the ADR to the human in `language.communication` and stop. Do not change
    AGENTS.md, settings or CI before approval.
-6. **Apply.** After approval: update AGENTS.md (Context: Stack; Output: quality gate), write any
+6. **Apply.** After approval: update AGENTS.md (Context: Stack; Limits: quality gate), write any
    stack guides and approved localizations, adjust settings, mark the ADR as Accepted, log the
-   change in PROGRESS.md (in `language.docs`), and run `npx pctto doctor`.
+   change in PROGRESS.md (in `language.docs`), and run `npx pctl-kit doctor`.
 7. **Share (optional).** If the result is reusable beyond this project, offer to export it as a
-   stack pack for the pctto repository (see CONTRIBUTING.md there).
+   stack pack for the pctl-kit repository (see CONTRIBUTING.md there).
 
 ## Quality bar
 

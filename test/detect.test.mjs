@@ -8,7 +8,7 @@ import { detectEnvironment, detectProjectLanguage } from "../src/detect.mjs";
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-detect-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-detect-"));
 });
 
 afterEach(() => {

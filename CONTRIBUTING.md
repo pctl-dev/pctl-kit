@@ -1,15 +1,15 @@
-# Contributing to pctto
+# Contributing to pctl-kit
 
-Thank you for helping. pctto is small on purpose; the bar for new code is that it makes agents
+Thank you for helping. pctl-kit is small on purpose; the bar for new code is that it makes agents
 measurably better or setup measurably easier.
 
 ## Getting started
 
 ```sh
-git clone https://github.com/pctto-dev/pctto.git
-cd pctto
+git clone https://github.com/pctl-dev/pctl-kit.git
+cd pctl-kit
 npm test
-node bin/pctto.mjs doctor
+node bin/pctl.mjs doctor
 ```
 
 No install step: there are no dependencies.

@@ -8,7 +8,7 @@ import { MESSAGES, resolveCliLocale, t } from "../src/i18n.mjs";
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-i18n-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-i18n-"));
 });
 
 afterEach(() => {
@@ -34,14 +34,14 @@ describe("i18n catalog", () => {
     assert.equal(fallback, MESSAGES.en["doctor.summaryPass"]);
   });
 
-  it("resolves CLI locale by explicitLang -> pctto.local.json -> pctto.json -> envLocale -> en", () => {
-    writeFileSync(join(root, "pctto.json"), JSON.stringify({ language: { communication: "en" } }));
-    writeFileSync(join(root, "pctto.local.json"), JSON.stringify({ language: { communication: "pt-BR" } }));
+  it("resolves CLI locale by explicitLang -> pctl.local.json -> pctl.json -> envLocale -> en", () => {
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ language: { communication: "en" } }));
+    writeFileSync(join(root, "pctl.local.json"), JSON.stringify({ language: { communication: "pt-BR" } }));
     assert.equal(resolveCliLocale({ root, envLocale: "en" }), "pt-BR");
     assert.equal(resolveCliLocale({ root, explicitLang: "en", envLocale: "pt-BR" }), "en");
-    rmSync(join(root, "pctto.local.json"));
+    rmSync(join(root, "pctl.local.json"));
     assert.equal(resolveCliLocale({ root, envLocale: "pt-BR" }), "en");
-    rmSync(join(root, "pctto.json"));
+    rmSync(join(root, "pctl.json"));
     assert.equal(resolveCliLocale({ root, envLocale: "pt-BR" }), "pt-BR");
     assert.equal(resolveCliLocale({ root }), "en");
   });

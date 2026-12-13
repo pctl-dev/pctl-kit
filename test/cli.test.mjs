@@ -13,7 +13,7 @@ import { syncAgentCopies, verifyAgentCopies } from "../src/sync.mjs";
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-test-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-test-"));
 });
 
 afterEach(() => {
@@ -38,8 +38,8 @@ describe("init", () => {
     const result = initProject(root);
     assert.ok(result.created.includes("AGENTS.md"));
     assert.ok(result.created.includes(".gitignore"), "gitignore template is renamed");
-    assert.ok(result.created.includes("pctto.json"), "pctto.json is created");
-    assert.ok(result.created.includes("pctto.local.json"), "pctto.local.json is created");
+    assert.ok(result.created.includes("pctl.json"), "pctl.json is created");
+    assert.ok(result.created.includes("pctl.local.json"), "pctl.local.json is created");
     assert.ok(existsSync(join(root, ".claude", "skills", "adapt-harness", "SKILL.md")), "skills are synced");
     assert.ok(existsSync(join(root, ".claude", "skills", "help", "SKILL.md")), "help skill is installed");
     assert.ok(existsSync(join(root, "docs", "guides", "security.md")), "security guide is installed");
@@ -72,15 +72,15 @@ describe("init", () => {
     });
     assert.equal(result.bundledLocale, "en");
     assert.equal(result.needsAgentLocalization, true);
-    const saved = JSON.parse(readFileSync(join(root, "pctto.json"), "utf8"));
+    const saved = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
     assert.deepEqual(saved.language, { communication: "es-MX", docs: "es-MX", code: "en" });
     assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /communication=es-MX, docs=es-MX, code=en/);
     assert.deepEqual(runDoctor(root).filter((r) => !r.ok), []);
   });
 
-  it("reuses existing pctto.json on team onboarding without overwriting customized AGENTS.md", () => {
+  it("reuses existing pctl.json on team onboarding without overwriting customized AGENTS.md", () => {
     writeFileSync(
-      join(root, "pctto.json"),
+      join(root, "pctl.json"),
       JSON.stringify({
         schemaVersion: 1,
         language: { communication: "pt-BR", docs: "pt-BR", code: "en" },
@@ -93,20 +93,20 @@ describe("init", () => {
       environment: { os: "windows", shell: "powershell" },
       personalCommunicationLanguage: "pt-BR",
     });
-    assert.ok(result.skipped.includes("pctto.json"));
+    assert.ok(result.skipped.includes("pctl.json"));
     assert.ok(result.skipped.includes("AGENTS.md"));
     assert.equal(readFileSync(join(root, "AGENTS.md"), "utf8"), "# Custom team rules\n");
-    assert.ok(result.created.includes("pctto.local.json"));
+    assert.ok(result.created.includes("pctl.local.json"));
     assert.match(readFileSync(join(root, "PROGRESS.md"), "utf8"), /# Progresso/);
     assert.equal(existsSync(join(root, "GEMINI.md")), true);
     assert.equal(existsSync(join(root, "CLAUDE.md")), false);
   });
 
-  it("does not crash or overwrite malformed pctto.json unless forced", () => {
-    writeFileSync(join(root, "pctto.json"), "{ malformed");
+  it("does not crash or overwrite malformed pctl.json unless forced", () => {
+    writeFileSync(join(root, "pctl.json"), "{ malformed");
     const result = initProject(root);
-    assert.ok(result.skipped.includes("pctto.json"));
-    assert.equal(readFileSync(join(root, "pctto.json"), "utf8"), "{ malformed");
+    assert.ok(result.skipped.includes("pctl.json"));
+    assert.equal(readFileSync(join(root, "pctl.json"), "utf8"), "{ malformed");
   });
 
   it("filters agent files by resolved agents and ignores local-only .claude when claude-code is excluded", () => {
@@ -151,7 +151,7 @@ describe("doctor", () => {
   it("reports a missing AGENTS.md with a fix", () => {
     const result = runDoctor(root).find((r) => r.id === "agents-md");
     assert.equal(result.ok, false);
-    assert.match(result.fix, /pctto init/);
+    assert.match(result.fix, /pctl init/);
   });
 
   it("flags an AGENTS.md that grew into a manual", () => {
@@ -166,36 +166,36 @@ describe("doctor", () => {
     assert.equal(runDoctor(root).find((r) => r.id === "import-claude.md").ok, false);
   });
 
-  it("flags missing pctto.local.json or CLAUDE.local.md in .gitignore", () => {
+  it("flags missing pctl.local.json or CLAUDE.local.md in .gitignore", () => {
     initProject(root);
     writeFileSync(join(root, ".gitignore"), ".env\n.env.*\n!.env.example\n*.pem\n*.key\n.mcp.json\n.claude/settings.local.json\n.gemini/settings.local.json\n");
     const check = runDoctor(root).find((r) => r.id === "gitignore-secrets");
     assert.equal(check.ok, false);
-    assert.match(check.message, /pctto\.local\.json/);
+    assert.match(check.message, /pctl\.local\.json/);
     assert.match(check.message, /CLAUDE\.local\.md/);
   });
 
-  it("validates pctto.json presence, JSON syntax, and schema", () => {
+  it("validates pctl.json presence, JSON syntax, and schema", () => {
     initProject(root);
-    assert.equal(runDoctor(root).find((r) => r.id === "pctto-config").ok, true);
+    assert.equal(runDoctor(root).find((r) => r.id === "pctl-config").ok, true);
 
-    rmSync(join(root, "pctto.json"));
-    const missing = runDoctor(root).find((r) => r.id === "pctto-config");
+    rmSync(join(root, "pctl.json"));
+    const missing = runDoctor(root).find((r) => r.id === "pctl-config");
     assert.equal(missing.ok, false);
-    assert.match(missing.fix, /pctto init/);
+    assert.match(missing.fix, /pctl init/);
 
-    writeFileSync(join(root, "pctto.json"), "{ invalid");
-    const malformed = runDoctor(root).find((r) => r.id === "pctto-config");
+    writeFileSync(join(root, "pctl.json"), "{ invalid");
+    const malformed = runDoctor(root).find((r) => r.id === "pctl-config");
     assert.equal(malformed.ok, false);
     assert.match(malformed.message, /invalid JSON/i);
 
-    writeFileSync(join(root, "pctto.json"), JSON.stringify({ language: { docs: "" } }));
-    const invalid = runDoctor(root).find((r) => r.id === "pctto-config");
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ language: { docs: "" } }));
+    const invalid = runDoctor(root).find((r) => r.id === "pctl-config");
     assert.equal(invalid.ok, false);
     assert.match(invalid.message, /language\.docs/);
   });
 
-  it("passes agent-copies when pctto.json excludes claude-code despite a local .claude/settings.local.json", () => {
+  it("passes agent-copies when pctl.json excludes claude-code despite a local .claude/settings.local.json", () => {
     mkdirSync(join(root, ".claude"), { recursive: true });
     writeFileSync(join(root, ".claude", "settings.local.json"), "{}");
     initProject(root, { agents: ["antigravity"] });
@@ -205,12 +205,12 @@ describe("doctor", () => {
 
   it("renders localized pt-BR report via formatReport while keeping runDoctor results in English", () => {
     initProject(root);
-    rmSync(join(root, "pctto.json"));
+    rmSync(join(root, "pctl.json"));
     const results = runDoctor(root);
-    assert.equal(results.find((r) => r.id === "pctto-config").message, "pctto.json is missing");
+    assert.equal(results.find((r) => r.id === "pctl-config").message, "pctl.json is missing");
     const ptReport = formatReport(results, "pt-BR");
     assert.match(ptReport, /FALHA/);
-    assert.match(ptReport, /pctto\.json esta ausente/);
+    assert.match(ptReport, /pctl\.json esta ausente/);
     assert.match(ptReport, /correcao:/);
     assert.match(ptReport, /verificacoes falharam/);
   });
@@ -232,19 +232,19 @@ describe("cli integration", () => {
     return { code, stdout: out.join(""), stderr: err.join("") };
   }
 
-  it("falls back to OS locale in an empty folder on pctto init --yes", async () => {
+  it("falls back to OS locale in an empty folder on pctl init --yes", async () => {
     const res = await captureRun(["init", root, "--yes"], {
       env: { LANG: "pt_BR.UTF-8", PSModulePath: "C:\\Modules" },
       platform: "win32",
     });
     assert.equal(res.code, 0);
-    const config = JSON.parse(readFileSync(join(root, "pctto.json"), "utf8"));
+    const config = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
     assert.deepEqual(config.language, { communication: "pt-BR", docs: "pt-BR", code: "en" });
     assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /## Contexto/);
     assert.match(res.stdout, /Proximo passo/);
   });
 
-  it("prefers detected project language (en) over pt-BR OS locale on pctto init --yes", async () => {
+  it("prefers detected project language (en) over pt-BR OS locale on pctl init --yes", async () => {
     writeFileSync(
       join(root, "README.md"),
       "# Library\n\nThis project helps developers test and ship packages for every repository.\n",
@@ -253,7 +253,7 @@ describe("cli integration", () => {
       env: { LANG: "pt_BR.UTF-8" },
     });
     assert.equal(res.code, 0);
-    const config = JSON.parse(readFileSync(join(root, "pctto.json"), "utf8"));
+    const config = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
     assert.deepEqual(config.language, { communication: "en", docs: "en", code: "en" });
     assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /## Context/);
   });
@@ -263,7 +263,7 @@ describe("cli integration", () => {
       env: { LANG: "en_US.UTF-8" },
     });
     assert.equal(res.code, 0);
-    const config = JSON.parse(readFileSync(join(root, "pctto.json"), "utf8"));
+    const config = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
     assert.deepEqual(config.language, { communication: "es-MX", docs: "es-MX", code: "en" });
     assert.deepEqual(config.agents, ["claude-code"]);
     assert.equal(existsSync(join(root, "GEMINI.md")), false);
@@ -271,7 +271,7 @@ describe("cli integration", () => {
     assert.match(res.stdout, /adapt-harness/);
   });
 
-  it("outputs stacks, agents, language, and environment from pctto detect", async () => {
+  it("outputs stacks, agents, language, and environment from pctl detect", async () => {
     writeFileSync(join(root, "package.json"), JSON.stringify({ description: "Ferramenta para configuração de projetos" }));
     const res = await captureRun(["detect", root], {
       env: { SHELL: "/bin/zsh", LANG: "pt_BR.UTF-8" },
@@ -289,23 +289,23 @@ describe("cli integration", () => {
     const jsonRes = await captureRun(["doctor", root, "--json"], { env: { LANG: "pt_BR.UTF-8" } });
     assert.equal(jsonRes.code, 0);
     const parsed = JSON.parse(jsonRes.stdout);
-    assert.equal(parsed.find((r) => r.id === "pctto-config").message, "pctto.json is valid");
+    assert.equal(parsed.find((r) => r.id === "pctl-config").message, "pctl.json is valid");
 
     const textRes = await captureRun(["doctor", root], { env: { LANG: "en_US.UTF-8" } });
     assert.equal(textRes.code, 0);
     assert.match(textRes.stdout, /Todas as verificacoes passaram\./);
   });
 
-  it("warns on stderr and avoids silently entering team-onboarding when pctto.json is malformed or invalid", async () => {
-    writeFileSync(join(root, "pctto.json"), "{ broken json");
+  it("warns on stderr and avoids silently entering team-onboarding when pctl.json is malformed or invalid", async () => {
+    writeFileSync(join(root, "pctl.json"), "{ broken json");
     const malformed = await captureRun(["init", root, "--yes"], { env: { LANG: "en_US.UTF-8" } });
     assert.equal(malformed.code, 0);
-    assert.match(malformed.stderr, /pctto\.json/);
-    assert.equal(readFileSync(join(root, "pctto.json"), "utf8"), "{ broken json");
+    assert.match(malformed.stderr, /pctl\.json/);
+    assert.equal(readFileSync(join(root, "pctl.json"), "utf8"), "{ broken json");
 
-    writeFileSync(join(root, "pctto.json"), JSON.stringify({ language: { docs: "" }, preferences: { notes: 123 } }));
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ language: { docs: "" }, preferences: { notes: 123 } }));
     const invalid = await captureRun(["init", root, "--yes"], { env: { LANG: "en_US.UTF-8" } });
     assert.equal(invalid.code, 0);
-    assert.match(invalid.stderr, /pctto\.json/);
+    assert.match(invalid.stderr, /pctl\.json/);
   });
 });

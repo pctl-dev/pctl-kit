@@ -14,10 +14,10 @@ import { initProject } from "./init.mjs";
 import { runInitWizard } from "./prompt.mjs";
 import { syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
-const HELP = `pctto: harness engineering kit for AI coding agents
+const HELP = `pctl-kit (pctl): harness engineering kit for AI coding agents
 
 Usage:
-  pctto init [dir] [options]   Set up the harness in a project (default: current directory)
+  pctl init [dir] [options]    Set up the harness in a project (default: current directory)
     --yes, -y                  Skip interactive prompts and accept defaults/flags
     --lang <tag>               Set communication and docs language (e.g. en, pt-BR, es-MX)
     --comm-lang <tag>          Set agent communication language
@@ -25,12 +25,13 @@ Usage:
     --code-lang <tag>          Set code and commit language (default: en)
     --agents <csv>             Comma-separated coding agents (e.g. claude-code,antigravity)
     --force                    Overwrite existing files
-  pctto doctor [dir] [--json]  Audit a project against the harness practices
-  pctto sync [dir] [--verify]  Copy .agents/ skills to each agent folder, or check the copies
-  pctto detect [dir]           Show stacks, agents, language and local environment
-  pctto help | --version
+  pctl doctor [dir] [--json]   Audit a project against the harness practices
+  pctl sync [dir] [--verify]   Copy .agents/ skills to each agent folder, or check the copies
+  pctl detect [dir]            Show stacks, agents, language and local environment
+  pctl help | --version
 
-Persona, Context, Task, Techniques, Output: https://github.com/pctto-dev/pctto`;
+Also runnable without installing via: npx pctl-kit <command>
+Persona, Context, Task, Limits: https://github.com/pctl-dev/pctl-kit`;
 
 function readVersion() {
   const manifest = new URL("../package.json", import.meta.url);
@@ -183,7 +184,7 @@ function runSync(root, options, io) {
     log("ok: agent copies match .agents/");
     return 0;
   }
-  error("Agent copies differ from .agents/. Edit only .agents/ and run: pctto sync");
+  error("Agent copies differ from .agents/. Edit only .agents/ and run: pctl sync");
   problems.forEach((problem) => error(`  ${problem}`));
   return 1;
 }

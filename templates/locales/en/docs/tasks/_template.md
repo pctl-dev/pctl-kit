@@ -11,22 +11,17 @@ Date: <yyyy-mm-dd>
 
 - Why this task exists:
 - Input data (files, specs, screenshots, examples):
-- Constraints (performance, compatibility, deadlines, what must not change):
 
 ## Task
 
-<What to do, in imperative sentences.>
+<What to do, in imperative sentences. Include the step-by-step approach or references to follow if non-trivial.>
 
-## Techniques
+## Limits
 
-<How to approach it: steps to verify one at a time, examples to follow, references to read.>
-
-## Output
-
-Acceptance criteria (each one checkable by a test or a command):
-
-- [ ]
-- [ ]
+- Constraints (performance, compatibility, deadlines, what must not change):
+- Acceptance criteria (each one checkable by a test or a command):
+  - [ ]
+  - [ ]
 
 ## Notes
 

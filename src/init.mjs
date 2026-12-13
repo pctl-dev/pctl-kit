@@ -89,7 +89,7 @@ function writeJsonIfAllowed(root, filename, data, { force, created, skipped }) {
 
 /**
  * Copies the core and localized harness into a project. Existing files are kept unless force
- * is set, so running init twice, or onboarding onto a repo with pctto.json, is safe.
+ * is set, so running init twice, or onboarding onto a repo with pctl.json, is safe.
  */
 export function initProject(root, options = {}) {
   const {
@@ -165,8 +165,8 @@ export function initProject(root, options = {}) {
     created.push(name);
   }
 
-  writeJsonIfAllowed(root, "pctto.json", config, { force, created, skipped });
-  writeJsonIfAllowed(root, "pctto.local.json", localConfig, { force, created, skipped });
+  writeJsonIfAllowed(root, "pctl.json", config, { force, created, skipped });
+  writeJsonIfAllowed(root, "pctl.local.json", localConfig, { force, created, skipped });
   syncAgentCopies(root);
 
   return {

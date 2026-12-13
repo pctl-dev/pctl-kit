@@ -57,7 +57,7 @@ describe("runInitWizard", () => {
     assert.equal(result.personalCommunicationLanguage, "pt-BR");
   });
 
-  it("skips project questions (Q1-Q4) during team onboarding when pctto.json already exists", async () => {
+  it("skips project questions (Q1-Q4) during team onboarding when pctl.json already exists", async () => {
     const existing = {
       schemaVersion: 1,
       language: { communication: "en", docs: "en", code: "en" },
@@ -80,7 +80,7 @@ describe("runInitWizard", () => {
     assert.deepEqual(result.language, existing.language);
     assert.deepEqual(result.agents, ["claude-code"]);
     assert.equal(result.personalCommunicationLanguage, "pt-BR");
-    assert.match(printed, /pctto\.json/);
+    assert.match(printed, /pctl\.json/);
   });
 
   it("does not crash when existingProjectConfig has non-array preferences.notes", async () => {

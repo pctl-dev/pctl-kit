@@ -53,9 +53,9 @@ describe("templates parity and hygiene", () => {
     }
   });
 
-  it("includes pctto.local.json and CLAUDE.local.md in gitignore template and contains no emojis anywhere", () => {
+  it("includes pctl.local.json and CLAUDE.local.md in gitignore template and contains no emojis anywhere", () => {
     const gitignore = readFileSync(join(CORE_DIR, "gitignore"), "utf8");
-    assert.match(gitignore, /^pctto\.local\.json$/m);
+    assert.match(gitignore, /^pctl\.local\.json$/m);
     assert.match(gitignore, /^CLAUDE\.local\.md$/m);
 
     const emojiPattern = /\p{Extended_Pictographic}/u;
@@ -67,14 +67,29 @@ describe("templates parity and hygiene", () => {
     }
   });
 
-  it("instructs every .agents skill and qa-reviewer to honor pctto.json and pctto.local.json", () => {
+  it("structures AGENTS.md and task templates around the four PCTL pillars in every locale", () => {
+    const pillarsByLocale = {
+      en: ["## Persona", "## Context", "## Task", "## Limits"],
+      "pt-BR": ["## Persona", "## Contexto", "## Tarefa", "## Limites"],
+    };
+    for (const [locale, headings] of Object.entries(pillarsByLocale)) {
+      for (const file of ["AGENTS.md", "docs/tasks/_template.md"]) {
+        const text = readFileSync(join(LOCALES_DIR, locale, file), "utf8");
+        for (const heading of headings) {
+          assert.ok(text.includes(heading), `${locale}/${file} must include ${heading}`);
+        }
+      }
+    }
+  });
+
+  it("instructs every .agents skill and qa-reviewer to honor pctl.json and pctl.local.json", () => {
     const agentFiles = listFiles(join(CORE_DIR, ".agents"));
     for (const file of agentFiles) {
       const text = readFileSync(join(CORE_DIR, ".agents", file), "utf8");
-      assert.match(text, /pctto\.json/, `.agents/${file} must reference pctto.json`);
+      assert.match(text, /pctl\.json/, `.agents/${file} must reference pctl.json`);
     }
     const adapt = readFileSync(join(CORE_DIR, ".agents", "skills", "adapt-harness", "SKILL.md"), "utf8");
-    assert.match(adapt, /pctto\.local\.json/);
+    assert.match(adapt, /pctl\.local\.json/);
     assert.match(adapt, /language\.docs/);
   });
 });

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make `pctto` adapt cleanly to each project's language, active agents, shared/personal preferences, and local OS/shell environment through two JSON config layers (`pctto.json` and `pctto.local.json`), bundled `en`/`pt-BR` project templates, a short interactive `init` wizard, and updated agent skills.
+**Goal:** Make `pctl-kit` adapt cleanly to each project's language, active agents, shared/personal preferences, and local OS/shell environment through two JSON config layers (`pctl.json` and `pctl.local.json`), bundled `en`/`pt-BR` project templates, a short interactive `init` wizard, and updated agent skills.
 
-**Architecture:** Separate shared project config (`pctto.json`, committed) from personal/machine overrides (`pctto.local.json`, git-ignored), split templates into locale-neutral harness engine files (`templates/core/`) plus bundled project-facing locales (`templates/locales/en/` and `templates/locales/pt-BR/`), and resolve project language from repository prose first with host OS locale as CLI fallback for empty folders. Internal `.agents/` skills stay canonical English while reading both config files, and `sync`/`doctor` share one authoritative agent-selection rule from `pctto.json`.
+**Architecture:** Separate shared project config (`pctl.json`, committed) from personal/machine overrides (`pctl.local.json`, git-ignored), split templates into locale-neutral harness engine files (`templates/core/`) plus bundled project-facing locales (`templates/locales/en/` and `templates/locales/pt-BR/`), and resolve project language from repository prose first with host OS locale as CLI fallback for empty folders. Internal `.agents/` skills stay canonical English while reading both config files, and `sync`/`doctor` share one authoritative agent-selection rule from `pctl.json`.
 
 **Tech Stack:** Node.js >= 22, ES modules (`.mjs`), zero runtime dependencies (`node:fs`, `node:path`, `node:os`, `node:util`, `node:readline/promises`, `node:test`, `node:assert/strict`).
 
@@ -16,33 +16,33 @@
 - Must behave identically on Linux, macOS, and Windows: build paths with `node:path`, compare as POSIX strings, normalize CRLF on read, write LF line endings.
 - Generated `AGENTS.md` must stay under 150 lines in every supported locale.
 - No emojis in any code, template, CLI output, or documentation file.
-- Never overwrite any existing user file (including `pctto.json` or `pctto.local.json`) without `--force`.
+- Never overwrite any existing user file (including `pctl.json` or `pctl.local.json`) without `--force`.
 - Existing exported helpers (`initProject`, `detectProject`, `runDoctor`, `syncAgentCopies`, `verifyAgentCopies`) must keep working when called without the new options.
-- Done means `npm test` passes, `node bin/pctto.mjs doctor` passes on this repository, new behavior has tests, and `PROGRESS.md` is updated.
+- Done means `npm test` passes, `node bin/pctl.mjs doctor` passes on this repository, new behavior has tests, and `PROGRESS.md` is updated.
 
 ## Review Focus
 
 - **Portuguese README dominated by English fenced code blocks and URLs:** `detectProjectLanguage(root)` must strip fenced code blocks and URLs before scoring prose so a `pt-BR` repo with large English code examples still detects as `"pt-BR"` (pinned in Task 2).
-- **Malformed or corrupted `pctto.json`:** `readProjectConfig(root)` and `pctto doctor` (`pctto-config` check) must report a structured validation error with an actionable `fix` rather than throwing an uncaught `SyntaxError`, and `init` without `--force` must not silently overwrite it (pinned in Tasks 1, 5, and 6).
-- **Non-bundled or POSIX-formatted language tags (e.g., `--lang es-MX`, `pt_BR.UTF-8`):** Normalization converts `pt_BR.UTF-8` -> `pt-BR`; non-bundled tags like `es-MX` are preserved verbatim in `pctto.json`, scaffolded from `en` fallback templates, stamped into `AGENTS.md`, pass `doctor`, and print the `adapt-harness` localization note (pinned in Tasks 1, 5, and 7).
-- **Local-only `.claude/` directory (e.g., only `.claude/settings.local.json`) in a repo whose `pctto.json` excludes `"claude-code"`:** `syncAgentCopies(root)` and `verifyAgentCopies(root)` / `doctor` must ignore `.claude/` instead of failing `agent-copies` or creating stray `.claude/skills/` copies (pinned in Tasks 5 and 6).
-- **Re-running `pctto init` without `--force` in a repo that already has `pctto.json` and a customized `AGENTS.md`:** Must keep both untouched, skip Q1–Q4 in the interactive wizard, create `pctto.local.json` if missing, and restore any missing scaffold files using the existing `pctto.json`'s `language.docs` and `agents` (pinned in Tasks 5 and 7).
+- **Malformed or corrupted `pctl.json`:** `readProjectConfig(root)` and `pctl doctor` (`pctl-config` check) must report a structured validation error with an actionable `fix` rather than throwing an uncaught `SyntaxError`, and `init` without `--force` must not silently overwrite it (pinned in Tasks 1, 5, and 6).
+- **Non-bundled or POSIX-formatted language tags (e.g., `--lang es-MX`, `pt_BR.UTF-8`):** Normalization converts `pt_BR.UTF-8` -> `pt-BR`; non-bundled tags like `es-MX` are preserved verbatim in `pctl.json`, scaffolded from `en` fallback templates, stamped into `AGENTS.md`, pass `doctor`, and print the `adapt-harness` localization note (pinned in Tasks 1, 5, and 7).
+- **Local-only `.claude/` directory (e.g., only `.claude/settings.local.json`) in a repo whose `pctl.json` excludes `"claude-code"`:** `syncAgentCopies(root)` and `verifyAgentCopies(root)` / `doctor` must ignore `.claude/` instead of failing `agent-copies` or creating stray `.claude/skills/` copies (pinned in Tasks 5 and 6).
+- **Re-running `pctl init` without `--force` in a repo that already has `pctl.json` and a customized `AGENTS.md`:** Must keep both untouched, skip Q1–Q4 in the interactive wizard, create `pctl.local.json` if missing, and restore any missing scaffold files using the existing `pctl.json`'s `language.docs` and `agents` (pinned in Tasks 5 and 7).
 
 ## File Structure
 
 - `src/detect.mjs` (modify): Keep `detectProject(root)`; add `detectProjectLanguage(root)` and `detectEnvironment(opts)`.
-- `src/config.mjs` (create): Locale normalization, config defaults, safe JSON readers, `pctto.json` validator, agent/config resolution.
+- `src/config.mjs` (create): Locale normalization, config defaults, safe JSON readers, `pctl.json` validator, agent/config resolution.
 - `src/i18n.mjs` (create): Zero-dependency `en`/`pt-BR` message catalog and CLI locale resolver.
 - `src/prompt.mjs` (create): Short interactive `init` wizard using `node:readline/promises` with injectable streams.
-- `src/sync.mjs` (modify): Read `pctto.json` to decide whether `.claude/` is an active sync/verify target.
-- `src/init.mjs` (modify): Merge `templates/core/` + `templates/locales/<locale>/`, filter agent pointer files, render `AGENTS.md` language/preferences slots, write `pctto.json` and `pctto.local.json` safely, honor existing `pctto.json`.
-- `src/doctor.mjs` (modify): Add `pctto.local.json` and `CLAUDE.local.md` to `REQUIRED_IGNORES`, add `pctto-config` check, localize `formatReport(results, locale)`.
+- `src/sync.mjs` (modify): Read `pctl.json` to decide whether `.claude/` is an active sync/verify target.
+- `src/init.mjs` (modify): Merge `templates/core/` + `templates/locales/<locale>/`, filter agent pointer files, render `AGENTS.md` language/preferences slots, write `pctl.json` and `pctl.local.json` safely, honor existing `pctl.json`.
+- `src/doctor.mjs` (modify): Add `pctl.local.json` and `CLAUDE.local.md` to `REQUIRED_IGNORES`, add `pctl-config` check, localize `formatReport(results, locale)`.
 - `src/cli.mjs` (modify): Parse new `init` flags, wire project-language-first + OS-locale-fallback resolution, interactive wizard vs. non-interactive mode, localized CLI output, and expanded `detect` JSON.
-- `templates/core/` (modify): Keep locale-neutral files (`.editorconfig`, `.gitattributes`, `gitignore`, `.claude/settings.json`, `.agents/`); update `gitignore` and `.agents/` skills/agents to read `pctto.json` and `pctto.local.json`.
+- `templates/core/` (modify): Keep locale-neutral files (`.editorconfig`, `.gitattributes`, `gitignore`, `.claude/settings.json`, `.agents/`); update `gitignore` and `.agents/` skills/agents to read `pctl.json` and `pctl.local.json`.
 - `templates/locales/en/` (create/move): English project-facing templates (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `PROGRESS.md`, `docs/adr/*`, `docs/tasks/*`, `docs/guides/*`).
 - `templates/locales/pt-BR/` (create): Natural Brazilian Portuguese mirror of every file in `templates/locales/en/`.
 - `docs/adr/0002-config-layers-and-localization.md` (create): ADR recording JSON config layers and evolving the English-only template policy.
-- `AGENTS.md`, `.gitignore`, `pctto.json`, `docs/references.md`, `README.md`, `PROGRESS.md` (modify/create): Dogfooding and documentation updates.
+- `AGENTS.md`, `.gitignore`, `pctl.json`, `docs/references.md`, `README.md`, `PROGRESS.md` (modify/create): Dogfooding and documentation updates.
 - `test/detect.test.mjs`, `test/config.test.mjs`, `test/i18n.test.mjs`, `test/templates.test.mjs`, `test/prompt.test.mjs`, `test/cli.test.mjs` (create/modify): Full unit, parity, and CLI integration test coverage.
 
 ---
@@ -92,7 +92,7 @@ import {
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-config-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-config-"));
 });
 
 afterEach(() => {
@@ -120,12 +120,12 @@ describe("language normalization and bundled locale", () => {
 });
 
 describe("readProjectConfig and validateProjectConfig", () => {
-  it("reports exists: false when pctto.json is absent", () => {
+  it("reports exists: false when pctl.json is absent", () => {
     assert.deepEqual(readProjectConfig(root), { exists: false, data: null, error: null });
   });
 
   it("returns a structured error instead of throwing on malformed JSON", () => {
-    writeFileSync(join(root, "pctto.json"), "{ invalid json");
+    writeFileSync(join(root, "pctl.json"), "{ invalid json");
     const res = readProjectConfig(root);
     assert.equal(res.exists, true);
     assert.equal(res.data, null);
@@ -155,7 +155,7 @@ describe("resolveAgents and buildLocalConfig", () => {
     assert.deepEqual(resolveAgents({ detectedAgents: [] }), DEFAULT_AGENTS);
   });
 
-  it("builds pctto.local.json without language override when omitted", () => {
+  it("builds pctl.local.json without language override when omitted", () => {
     const local = buildLocalConfig({ environment: { os: "windows", shell: "powershell" } });
     assert.deepEqual(local, {
       environment: { os: "windows", shell: "powershell" },
@@ -166,7 +166,7 @@ describe("resolveAgents and buildLocalConfig", () => {
       communicationLanguage: "pt-BR",
     });
     assert.deepEqual(withOverride.language, { communication: "pt-BR" });
-    writeFileSync(join(root, "pctto.local.json"), JSON.stringify(withOverride));
+    writeFileSync(join(root, "pctl.local.json"), JSON.stringify(withOverride));
     assert.equal(readLocalConfig(root).data.language.communication, "pt-BR");
   });
 });
@@ -182,7 +182,7 @@ Expected: FAIL (`Cannot find module '../src/config.mjs'`).
 Implement the exact exported constants and functions:
 - `normalizeLanguageTag(tag)`: strip `.UTF-8` / `@euro` suffixes, replace `_` with `-`, return `"en"` for empty/`C`/`POSIX`, lowercase primary subtag and uppercase 2-letter region subtag (e.g., `pt-br` -> `pt-BR`, `es-mx` -> `es-MX`), normalize `en-*` to `"en"`, normalize bare `pt` to `"pt-BR"` only when mapping bundled locale (keep `"pt"` or `"pt-BR"` cleanly; `isBundledLanguage` returns `true` for `"en"`, `"pt"`, `"pt-BR"`).
 - `resolveBundledLocale(tag)`: returns `"pt-BR"` when `normalizeLanguageTag(tag)` starts with `"pt"`, else `"en"`.
-- `readJsonFile(path)`: shared helper used by `readProjectConfig(root)` (`pctto.json`) and `readLocalConfig(root)` (`pctto.local.json`) that catches `SyntaxError` and returns `{ exists: true, data: null, error }`.
+- `readJsonFile(path)`: shared helper used by `readProjectConfig(root)` (`pctl.json`) and `readLocalConfig(root)` (`pctl.local.json`) that catches `SyntaxError` and returns `{ exists: true, data: null, error }`.
 - `validateProjectConfig(data)`: verifies `data` is a non-null plain object; if `language` is present it must be an object whose present keys (`communication`, `docs`, `code`) are non-empty trimmed strings; if `agents` is present it must be an array of non-empty strings. Returns `{ ok: errors.length === 0, errors }`.
 - `resolveAgents({ existingAgents, explicitAgents, detectedAgents } = {})`: returns first non-empty array in order `existingAgents` -> `explicitAgents` -> `detectedAgents` -> `[...DEFAULT_AGENTS]`.
 - `buildProjectConfig(...)` and `buildLocalConfig(...)`: return clean JSON-serializable objects matching Section 4.1 of the spec.
@@ -196,7 +196,7 @@ Expected: PASS.
 
 ```powershell
 git add src/config.mjs test/config.test.mjs
-git commit -m "feat(config): add pctto.json and pctto.local.json schema, reader, and validator"
+git commit -m "feat(config): add pctl.json and pctl.local.json schema, reader, and validator"
 ```
 
 ---
@@ -227,7 +227,7 @@ import { detectEnvironment, detectProjectLanguage } from "../src/detect.mjs";
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-detect-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-detect-"));
 });
 
 afterEach(() => {
@@ -362,7 +362,7 @@ import { MESSAGES, resolveCliLocale, t } from "../src/i18n.mjs";
 let root;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "pctto-i18n-"));
+  root = mkdtempSync(join(tmpdir(), "pctl-i18n-"));
 });
 
 afterEach(() => {
@@ -388,14 +388,14 @@ describe("i18n catalog", () => {
     assert.equal(fallback, MESSAGES.en["doctor.summaryPass"]);
   });
 
-  it("resolves CLI locale by explicitLang -> pctto.local.json -> pctto.json -> envLocale -> en", () => {
-    writeFileSync(join(root, "pctto.json"), JSON.stringify({ language: { communication: "en" } }));
-    writeFileSync(join(root, "pctto.local.json"), JSON.stringify({ language: { communication: "pt-BR" } }));
+  it("resolves CLI locale by explicitLang -> pctl.local.json -> pctl.json -> envLocale -> en", () => {
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ language: { communication: "en" } }));
+    writeFileSync(join(root, "pctl.local.json"), JSON.stringify({ language: { communication: "pt-BR" } }));
     assert.equal(resolveCliLocale({ root, envLocale: "en" }), "pt-BR");
     assert.equal(resolveCliLocale({ root, explicitLang: "en", envLocale: "pt-BR" }), "en");
-    rmSync(join(root, "pctto.local.json"));
+    rmSync(join(root, "pctl.local.json"));
     assert.equal(resolveCliLocale({ root, envLocale: "pt-BR" }), "en");
-    rmSync(join(root, "pctto.json"));
+    rmSync(join(root, "pctl.json"));
     assert.equal(resolveCliLocale({ root, envLocale: "pt-BR" }), "pt-BR");
     assert.equal(resolveCliLocale({ root }), "en");
   });
@@ -411,8 +411,8 @@ Expected: FAIL (`Cannot find module '../src/i18n.mjs'`).
 
 Define `MESSAGES` for `en` and `pt-BR` covering:
 - `init` wizard prompts (Q1–Q5, team-onboarding banner, default hints) and `init` summary lines (`init.created`, `init.kept`, `init.stacks`, `init.next`, `init.lost`, `init.localizeFallbackNote`)
-- `doctor` report labels (`doctor.ok`, `doctor.fail`, `doctor.fixPrefix`, `doctor.summaryPass`, `doctor.summaryFail`) and check message/fix templates keyed by check `id` (`agents-md`, `agents-md-size`, `import-claude.md`, `import-gemini.md`, `gitignore-secrets`, `line-endings`, `editorconfig`, `agent-copies`, `progress`, `adr`, `deny-secret-reads`, `pctto-config`).
-Implement `resolveCliLocale` following the exact priority chain (`explicitLang` -> `pctto.local.json` `language.communication` -> `pctto.json` `language.communication` -> `envLocale` -> `"en"`), normalized via `resolveBundledLocale`, and `t(locale, key, params)` replacing `{name}` tokens.
+- `doctor` report labels (`doctor.ok`, `doctor.fail`, `doctor.fixPrefix`, `doctor.summaryPass`, `doctor.summaryFail`) and check message/fix templates keyed by check `id` (`agents-md`, `agents-md-size`, `import-claude.md`, `import-gemini.md`, `gitignore-secrets`, `line-endings`, `editorconfig`, `agent-copies`, `progress`, `adr`, `deny-secret-reads`, `pctl-config`).
+Implement `resolveCliLocale` following the exact priority chain (`explicitLang` -> `pctl.local.json` `language.communication` -> `pctl.json` `language.communication` -> `envLocale` -> `"en"`), normalized via `resolveBundledLocale`, and `t(locale, key, params)` replacing `{name}` tokens.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -504,9 +504,9 @@ describe("templates parity and hygiene", () => {
     }
   });
 
-  it("includes pctto.local.json and CLAUDE.local.md in gitignore template and contains no emojis anywhere", () => {
+  it("includes pctl.local.json and CLAUDE.local.md in gitignore template and contains no emojis anywhere", () => {
     const gitignore = readFileSync(join(CORE_DIR, "gitignore"), "utf8");
-    assert.match(gitignore, /^pctto\.local\.json$/m);
+    assert.match(gitignore, /^pctl-kit\.local\.json$/m);
     assert.match(gitignore, /^CLAUDE\.local\.md$/m);
 
     const emojiPattern = /\p{Extended_Pictographic}/u;
@@ -518,14 +518,14 @@ describe("templates parity and hygiene", () => {
     }
   });
 
-  it("instructs every .agents skill and qa-reviewer to honor pctto.json and pctto.local.json", () => {
+  it("instructs every .agents skill and qa-reviewer to honor pctl.json and pctl.local.json", () => {
     const agentFiles = listFiles(join(CORE_DIR, ".agents"));
     for (const file of agentFiles) {
       const text = readFileSync(join(CORE_DIR, ".agents", file), "utf8");
-      assert.match(text, /pctto\.json/, `.agents/${file} must reference pctto.json`);
+      assert.match(text, /pctl-kit\.json/, `.agents/${file} must reference pctl.json`);
     }
     const adapt = readFileSync(join(CORE_DIR, ".agents", "skills", "adapt-harness", "SKILL.md"), "utf8");
-    assert.match(adapt, /pctto\.local\.json/);
+    assert.match(adapt, /pctl-kit\.local\.json/);
     assert.match(adapt, /language\.docs/);
   });
 });
@@ -540,13 +540,13 @@ Expected: FAIL (`templates/locales/en` does not exist yet).
 
 1. Copy the 9 project-facing files into `templates/locales/en/` (leave the legacy copies in `templates/core/` until Task 5 updates `src/init.mjs`, so `npm test` stays green on Task 4's commit).
 2. Update `templates/locales/en/AGENTS.md` `## Context` section to include:
-   - `- Languages: communication={{LANG_COMMUNICATION}}, docs={{LANG_DOCS}}, code={{LANG_CODE}} (see pctto.json; personal overrides and local OS/shell live in pctto.local.json)`
+   - `- Languages: communication={{LANG_COMMUNICATION}}, docs={{LANG_DOCS}}, code={{LANG_CODE}} (see pctl.json; personal overrides and local OS/shell live in pctl.local.json)`
    - `{{PREFERENCES_LINE}}`
-   - Also mention `pctto.json` in `## Map`.
-3. Create natural, professional, emoji-free Brazilian Portuguese translations for all 9 files in `templates/locales/pt-BR/`, preserving PCTTO headings (`Persona`, `Contexto`, `Tarefa`, `Técnicas`, `Saída`, `Regras`, `Mapa`), all `@AGENTS.md` imports in `CLAUDE.md` and `GEMINI.md`, all URLs/standards references (OWASP ASVS, WCAG 2.2 AA, ISTQB CT-GenAI) in `security.md` and `accessibility.md`, and the exact 4 placeholders in `AGENTS.md`.
-4. Add `pctto.local.json` and `CLAUDE.local.md` under `# Local agent settings` in `templates/core/gitignore`.
-5. Update `templates/core/.agents/skills/adapt-harness/SKILL.md` to implement the 6 steps from Spec Section 4.3 (read `pctto.json` and `pctto.local.json`, localize project-facing files when `language.docs` does not match scaffolded prose without translating `.agents/`, research stack with URLs, propose ADR in `language.docs`, ask in `language.communication`, apply and run `npx pctto doctor`).
-6. Add a concise language/environment directive referencing `pctto.json` and `pctto.local.json` to `help`, `resume`, `new-task`, `new-decision`, `log-progress`, `retrospective`, and `qa-reviewer.md`.
+   - Also mention `pctl.json` in `## Map`.
+3. Create natural, professional, emoji-free Brazilian Portuguese translations for all 9 files in `templates/locales/pt-BR/`, preserving PCTL headings (`Persona`, `Contexto`, `Tarefa`, `Limites`, `Mapa`), all `@AGENTS.md` imports in `CLAUDE.md` and `GEMINI.md`, all URLs/standards references (OWASP ASVS, WCAG 2.2 AA, ISTQB CT-GenAI) in `security.md` and `accessibility.md`, and the exact 4 placeholders in `AGENTS.md`.
+4. Add `pctl.local.json` and `CLAUDE.local.md` under `# Local agent settings` in `templates/core/gitignore`.
+5. Update `templates/core/.agents/skills/adapt-harness/SKILL.md` to implement the 6 steps from Spec Section 4.3 (read `pctl.json` and `pctl.local.json`, localize project-facing files when `language.docs` does not match scaffolded prose without translating `.agents/`, research stack with URLs, propose ADR in `language.docs`, ask in `language.communication`, apply and run `npx pctl-kit doctor`).
+6. Add a concise language/environment directive referencing `pctl.json` and `pctl.local.json` to `help`, `resume`, `new-task`, `new-decision`, `log-progress`, `retrospective`, and `qa-reviewer.md`.
 
 - [ ] **Step 4: Run full test suite to verify it passes**
 
@@ -576,50 +576,50 @@ git commit -m "feat(templates): add en and pt-BR locale templates and config-awa
   - `detectProject`, `detectProjectLanguage` from `src/detect.mjs`
   - `buildLocalConfig`, `buildProjectConfig`, `isBundledLanguage`, `normalizeLanguageTag`, `readProjectConfig`, `resolveAgents`, `resolveBundledLocale` from `src/config.mjs`
 - Produces:
-  - `syncAgentCopies(root: string) -> string[]` (syncs `.claude/` iff `pctto.json` includes `"claude-code"`, or legacy behavior when `pctto.json` is absent)
+  - `syncAgentCopies(root: string) -> string[]` (syncs `.claude/` iff `pctl.json` includes `"claude-code"`, or legacy behavior when `pctl.json` is absent)
   - `verifyAgentCopies(root: string) -> string[]` (same single rule as `syncAgentCopies`)
   - `initProject(root: string, options?: { force?: boolean, language?: { communication?: string, docs?: string, code?: string }, agents?: string[], preferences?: { tone?: string, noEmojis?: boolean, notes?: string[] }, environment?: { os: string, shell: string }, personalCommunicationLanguage?: string }) -> { created: string[], skipped: string[], detected: { stacks: string[], agents: string[], language: string | null }, config: object, localConfig: object, bundledLocale: "en" | "pt-BR", needsAgentLocalization: boolean }`
 
 - [ ] **Step 1: Write the failing tests in `test/cli.test.mjs`**
 
 Add tests inside `describe("init", ...)` and `describe("sync", ...)` asserting:
-1. Default `initProject(root)` on an empty folder creates `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.gitignore`, `pctto.json` (`en` / `claude-code, antigravity`), `pctto.local.json`, stamps `communication=en, docs=en, code=en` in `AGENTS.md`, and passes `runDoctor(root)`.
-2. `initProject(root)` on a repo with a Portuguese `README.md` (and no options passed) automatically detects `pt-BR`, generates Portuguese `AGENTS.md` / `PROGRESS.md` / `docs/guides/security.md`, writes `pctto.json` with `docs: "pt-BR"`, `communication: "pt-BR"`, `code: "en"`, and passes `runDoctor(root)`.
-3. Non-bundled language (`language: { communication: "es-MX", docs: "es-MX", code: "en" }`) writes `es-MX` in `pctto.json` and `AGENTS.md`, scaffolds from `en` (`bundledLocale: "en"`), sets `needsAgentLocalization: true`, and passes `runDoctor(root)`.
-4. Team onboarding (existing `pctto.json` + customized `AGENTS.md`, `force: false`): keeps both untouched, creates missing `pctto.local.json` and restores missing `PROGRESS.md` in the existing `pctto.json`'s `language.docs` (`pt-BR`) and `agents` (`["antigravity"]`).
-5. Malformed existing `pctto.json` with `force: false`: does not crash and does not overwrite the broken `pctto.json` (lists `"pctto.json"` in `skipped`).
+1. Default `initProject(root)` on an empty folder creates `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.gitignore`, `pctl.json` (`en` / `claude-code, antigravity`), `pctl.local.json`, stamps `communication=en, docs=en, code=en` in `AGENTS.md`, and passes `runDoctor(root)`.
+2. `initProject(root)` on a repo with a Portuguese `README.md` (and no options passed) automatically detects `pt-BR`, generates Portuguese `AGENTS.md` / `PROGRESS.md` / `docs/guides/security.md`, writes `pctl.json` with `docs: "pt-BR"`, `communication: "pt-BR"`, `code: "en"`, and passes `runDoctor(root)`.
+3. Non-bundled language (`language: { communication: "es-MX", docs: "es-MX", code: "en" }`) writes `es-MX` in `pctl.json` and `AGENTS.md`, scaffolds from `en` (`bundledLocale: "en"`), sets `needsAgentLocalization: true`, and passes `runDoctor(root)`.
+4. Team onboarding (existing `pctl.json` + customized `AGENTS.md`, `force: false`): keeps both untouched, creates missing `pctl.local.json` and restores missing `PROGRESS.md` in the existing `pctl.json`'s `language.docs` (`pt-BR`) and `agents` (`["antigravity"]`).
+5. Malformed existing `pctl.json` with `force: false`: does not crash and does not overwrite the broken `pctl.json` (lists `"pctl.json"` in `skipped`).
 6. Agent filtering (`agents: ["antigravity"]`): creates `GEMINI.md` and `.agents/`, does NOT create `CLAUDE.md`, `.claude/settings.json`, or `.claude/skills/`; even if a local `.claude/settings.local.json` exists, `syncAgentCopies(root)` returns `[]` and `verifyAgentCopies(root)` returns `[]`.
 7. In `test/templates.test.mjs`: assert none of the 9 project-facing files exist under `templates/core/`.
 
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `node --test test/cli.test.mjs`
-Expected: FAIL (existing `initProject` still looks only at `templates/core/` and ignores `pctto.json`).
+Expected: FAIL (existing `initProject` still looks only at `templates/core/` and ignores `pctl.json`).
 
 - [ ] **Step 3: Update `src/sync.mjs` and `src/init.mjs`**
 
 - In `src/sync.mjs`: add helper `resolveTargetDirs(root)` that calls `readProjectConfig(root)`:
   - When `exists && data && Array.isArray(data.agents)`: include `".claude"` iff `data.agents.includes("claude-code")`.
-  - Otherwise (legacy repo without `pctto.json`): return `[".claude"]`.
+  - Otherwise (legacy repo without `pctl.json`): return `[".claude"]`.
   - Use `resolveTargetDirs(root)` inside `folderPairs(root)` so `syncAgentCopies` and `verifyAgentCopies` share the single authoritative rule.
 - In `src/init.mjs`:
-  1. Read existing `pctto.json` (when `!force` and valid `data` exists, reuse its `language`, `agents`, and `preferences`).
+  1. Read existing `pctl.json` (when `!force` and valid `data` exists, reuse its `language`, `agents`, and `preferences`).
   2. Run `detectProject(root)` and `detectProjectLanguage(root)`.
   3. Resolve `agents` via `resolveAgents({ existingAgents, explicitAgents: options.agents, detectedAgents: detected.agents })`.
-  4. Resolve `language`: when reusing existing `pctto.json`, keep its values; otherwise use `options.language` fields falling back to `detectedLanguage ?? "en"` for `communication`/`docs` and `"en"` for `code`, normalized via `normalizeLanguageTag`.
+  4. Resolve `language`: when reusing existing `pctl.json`, keep its values; otherwise use `options.language` fields falling back to `detectedLanguage ?? "en"` for `communication`/`docs` and `"en"` for `code`, normalized via `normalizeLanguageTag`.
   5. Resolve `bundledLocale = resolveBundledLocale(config.language.docs)` and `needsAgentLocalization = !isBundledLanguage(config.language.docs)`.
   6. Remove the 9 legacy project-facing files from `templates/core/` so `templates/core/` holds only locale-neutral files.
   7. Filter candidate files from `templates/core/` and `templates/locales/<bundledLocale>/`:
      - Skip `CLAUDE.md` and `.claude/settings.json` unless `agents.includes("claude-code")`.
      - Skip `GEMINI.md` unless `agents.includes("antigravity")`.
   8. When writing `AGENTS.md`, replace `{{LANG_COMMUNICATION}}`, `{{LANG_DOCS}}`, `{{LANG_CODE}}`, and `{{PREFERENCES_LINE}}` (omitting empty preferences line cleanly so there are no blank placeholder lines) and write with LF line endings.
-  9. Write `pctto.json` and `pctto.local.json` (2-space indented JSON + trailing `\n`), skipping each if it already exists on disk (even if malformed) and `!force`.
+  9. Write `pctl.json` and `pctl.local.json` (2-space indented JSON + trailing `\n`), skipping each if it already exists on disk (even if malformed) and `!force`.
   10. Call `syncAgentCopies(root)` and return `{ created, skipped, detected: { ...detected, language: detectedLanguage }, config, localConfig, bundledLocale, needsAgentLocalization }`.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `node --test test/cli.test.mjs test/templates.test.mjs`
-Expected: PASS (note: if `runDoctor` does not yet have `pctto-config`, all existing + new `init`/`sync` assertions pass; Task 6 adds the `doctor` checks).
+Expected: PASS (note: if `runDoctor` does not yet have `pctl-config`, all existing + new `init`/`sync` assertions pass; Task 6 adds the `doctor` checks).
 
 - [ ] **Step 5: Commit**
 
@@ -641,31 +641,31 @@ git commit -m "feat(init,sync): support locale templates, config files, and agen
   - `readProjectConfig`, `validateProjectConfig` from `src/config.mjs`
   - `t` from `src/i18n.mjs`
 - Produces:
-  - `runDoctor(root: string) -> Array<{ id: string, ok: boolean, message: string, fix?: string }>` (adds `pctto-config` check and `pctto.local.json` + `CLAUDE.local.md` in `gitignore-secrets`; keeps stable English `id`, `message`, `fix` for `--json`)
+  - `runDoctor(root: string) -> Array<{ id: string, ok: boolean, message: string, fix?: string }>` (adds `pctl-config` check and `pctl.local.json` + `CLAUDE.local.md` in `gitignore-secrets`; keeps stable English `id`, `message`, `fix` for `--json`)
   - `formatReport(results, locale?: string) -> string` (renders localized human output for `en` / `pt-BR`; defaults to `"en"` when `locale` omitted)
 
 - [ ] **Step 1: Write the failing tests in `test/cli.test.mjs`**
 
 Add tests inside `describe("doctor", ...)` asserting:
-1. `gitignore-secrets` fails when `pctto.local.json` or `CLAUDE.local.md` is missing from `.gitignore`.
-2. `pctto-config` passes for valid `pctto.json` (including non-bundled language `es-MX`), fails cleanly with actionable `fix` when `pctto.json` is missing, and fails cleanly (no crash) when `pctto.json` contains malformed JSON or empty `language.docs`.
-3. `agent-copies` passes when `pctto.json` has `agents: ["antigravity"]` and `.claude/settings.local.json` exists locally.
+1. `gitignore-secrets` fails when `pctl.local.json` or `CLAUDE.local.md` is missing from `.gitignore`.
+2. `pctl-config` passes for valid `pctl.json` (including non-bundled language `es-MX`), fails cleanly with actionable `fix` when `pctl.json` is missing, and fails cleanly (no crash) when `pctl.json` contains malformed JSON or empty `language.docs`.
+3. `agent-copies` passes when `pctl.json` has `agents: ["antigravity"]` and `.claude/settings.local.json` exists locally.
 4. `formatReport(results, "pt-BR")` renders Portuguese summary and labels without altering `runDoctor(root)` English IDs/messages.
 
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `node --test test/cli.test.mjs`
-Expected: FAIL (`pctto-config` check missing; `gitignore-secrets` does not check `pctto.local.json`; `formatReport` ignores `locale`).
+Expected: FAIL (`pctl-config` check missing; `gitignore-secrets` does not check `pctl.local.json`; `formatReport` ignores `locale`).
 
 - [ ] **Step 3: Update `src/doctor.mjs`**
 
-1. Append `"pctto.local.json"` and `"CLAUDE.local.md"` to `REQUIRED_IGNORES`.
+1. Append `"pctl.local.json"` and `"CLAUDE.local.md"` to `REQUIRED_IGNORES`.
 2. Add `checkConfig(root)`:
    - Call `readProjectConfig(root)`.
-   - If `!exists`: return `[check("pctto-config", false, "pctto.json is missing", "Run: pctto init")]`.
-   - If `error`: return `[check("pctto-config", false, \`pctto.json is invalid JSON: ${error}\`, "Fix the JSON syntax in pctto.json or re-create it with: pctto init --force")]`.
-   - Run `validateProjectConfig(data)`; if `!ok`, return `[check("pctto-config", false, \`pctto.json is invalid: ${errors.join("; ")}\`, "Fix the reported fields in pctto.json.")]`.
-   - Otherwise return `[check("pctto-config", true, "pctto.json is valid")]`.
+   - If `!exists`: return `[check("pctl-config", false, "pctl.json is missing", "Run: pctl init")]`.
+   - If `error`: return `[check("pctl-config", false, \`pctl.json is invalid JSON: ${error}\`, "Fix the JSON syntax in pctl.json or re-create it with: pctl init --force")]`.
+   - Run `validateProjectConfig(data)`; if `!ok`, return `[check("pctl-config", false, \`pctl.json is invalid: ${errors.join("; ")}\`, "Fix the reported fields in pctl.json.")]`.
+   - Otherwise return `[check("pctl-config", true, "pctl.json is valid")]`.
 3. Include `...checkConfig(root)` in `runDoctor(root)`.
 4. Update `formatReport(results, locale = "en")`: when `locale === "pt-BR"`, translate the status labels (`ok` / `FALHA`), `correcao:` prefix, summary line, and known check messages/fixes via `t("pt-BR", ...)` (passing through dynamic details like missing ignore list or line count); keep `"en"` output identical to existing format.
 
@@ -678,7 +678,7 @@ Expected: PASS.
 
 ```powershell
 git add src/doctor.mjs test/cli.test.mjs
-git commit -m "feat(doctor): validate pctto.json, require local ignores, and localize report"
+git commit -m "feat(doctor): validate pctl.json, require local ignores, and localize report"
 ```
 
 ---
@@ -741,7 +741,7 @@ describe("runInitWizard", () => {
     assert.equal(result.personalCommunicationLanguage, undefined);
   });
 
-  it("skips project questions (Q1-Q4) during team onboarding when pctto.json already exists", async () => {
+  it("skips project questions (Q1-Q4) during team onboarding when pctl.json already exists", async () => {
     const existing = {
       schemaVersion: 1,
       language: { communication: "en", docs: "en", code: "en" },
@@ -759,17 +759,17 @@ describe("runInitWizard", () => {
     assert.deepEqual(result.language, existing.language);
     assert.deepEqual(result.agents, ["claude-code"]);
     assert.equal(result.personalCommunicationLanguage, "pt-BR");
-    assert.match(printed, /pctto\.json/);
+    assert.match(printed, /pctl-kit\.json/);
   });
 });
 ```
 
-In `test/cli.test.mjs`, add CLI integration tests (invoking `run(argv, io)` or `execFileSync(process.execPath, ["bin/pctto.mjs", ...])`):
-1. `pctto init <dir> --yes` in an empty folder with `LANG=pt_BR.UTF-8` uses the OS locale fallback (`pt-BR`) for `docs`/`communication` and `"en"` for `code`.
-2. `pctto init <dir> --yes` in a folder with an English `README.md` and `LANG=pt_BR.UTF-8` detects `"en"` from the project (NOT `pt-BR` from OS!).
-3. `pctto init <dir> --yes --lang es-MX --agents claude-code` writes `es-MX` in `pctto.json`, omits `GEMINI.md`, and prints the `adapt-harness` localization note.
-4. `pctto detect <dir>` outputs JSON containing `stacks`, `agents`, `language`, and `environment`.
-5. `pctto doctor <dir> --json` always outputs English check IDs/messages even in a `pt-BR` project, while `pctto doctor <dir>` (text mode) prints Portuguese output in a `pt-BR` project.
+In `test/cli.test.mjs`, add CLI integration tests (invoking `run(argv, io)` or `execFileSync(process.execPath, ["bin/pctl.mjs", ...])`):
+1. `pctl init <dir> --yes` in an empty folder with `LANG=pt_BR.UTF-8` uses the OS locale fallback (`pt-BR`) for `docs`/`communication` and `"en"` for `code`.
+2. `pctl init <dir> --yes` in a folder with an English `README.md` and `LANG=pt_BR.UTF-8` detects `"en"` from the project (NOT `pt-BR` from OS!).
+3. `pctl init <dir> --yes --lang es-MX --agents claude-code` writes `es-MX` in `pctl.json`, omits `GEMINI.md`, and prints the `adapt-harness` localization note.
+4. `pctl detect <dir>` outputs JSON containing `stacks`, `agents`, `language`, and `environment`.
+5. `pctl doctor <dir> --json` always outputs English check IDs/messages even in a `pt-BR` project, while `pctl doctor <dir>` (text mode) prints Portuguese output in a `pt-BR` project.
 
 - [ ] **Step 2: Run tests to verify they fail**
 
@@ -786,8 +786,8 @@ Expected: FAIL (`Cannot find module '../src/prompt.mjs'`; new CLI flags unrecogn
   1. Add options to `parseArgs`: `yes` (`short: "y"`), `lang`, `comm-lang`, `docs-lang`, `code-lang`, `agents`.
   2. Update `HELP` text with the new `init` flags.
   3. Make `runInit(root, options, io)` async:
-     - Detect project (`detectProject`, `detectProjectLanguage`), host environment (`detectEnvironment({ env: io?.env })`), and existing `pctto.json` (when `!options.force`).
-     - Resolve default project language strictly in spec order: existing `pctto.json` -> explicit flags (`--lang`, `--docs-lang`, `--comm-lang`) -> `detectProjectLanguage(root)` -> `detectEnvironment().locale` -> `"en"`.
+     - Detect project (`detectProject`, `detectProjectLanguage`), host environment (`detectEnvironment({ env: io?.env })`), and existing `pctl.json` (when `!options.force`).
+     - Resolve default project language strictly in spec order: existing `pctl.json` -> explicit flags (`--lang`, `--docs-lang`, `--comm-lang`) -> `detectProjectLanguage(root)` -> `detectEnvironment().locale` -> `"en"`.
      - Run `runInitWizard` iff `(io.isTTY ?? (process.stdin.isTTY && process.stdout.isTTY)) && !options.yes`.
      - Call `initProject(root, resolvedOptions)`.
      - Print localized summary (`t(cliLocale, ...)`), including `init.localizeFallbackNote` when `result.needsAgentLocalization` is true.
@@ -812,7 +812,7 @@ git commit -m "feat(cli): add interactive init wizard, language flags, and local
 
 **Files:**
 - Create: `docs/adr/0002-config-layers-and-localization.md`
-- Create: `pctto.json`
+- Create: `pctl.json`
 - Modify: `.gitignore`
 - Modify: `AGENTS.md`
 - Modify: `docs/references.md`
@@ -820,23 +820,23 @@ git commit -m "feat(cli): add interactive init wizard, language flags, and local
 - Modify: `PROGRESS.md`
 
 **Interfaces:**
-- Consumes: completed CLI (`bin/pctto.mjs doctor`, `npm test`)
-- Produces: compliant `pctto` repository that passes `npm test` and `node bin/pctto.mjs doctor` with zero warnings/failures.
+- Consumes: completed CLI (`bin/pctl.mjs doctor`, `npm test`)
+- Produces: compliant `pctl-kit` repository that passes `npm test` and `node bin/pctl.mjs doctor` with zero warnings/failures.
 
 - [ ] **Step 1: Create `docs/adr/0002-config-layers-and-localization.md`**
 
 Follow `docs/adr/_template.md` style (matching `docs/adr/0001-zero-dependencies.md`), Status: `Accepted`, Date: `2026-12-12`, documenting:
 - Context: mixed-language files in non-English repositories; need for shared vs. personal/machine configuration without adding runtime dependencies.
-- Options considered: (1) English-only static templates; (2) YAML/TOML config + full N-language translation of skills and templates; (3) Two JSON config layers (`pctto.json` / `pctto.local.json`) + hybrid localization (`en` and `pt-BR` bundled project-facing templates with parity tests, English `.agents/` engine, `adapt-harness` fallback for other languages).
+- Options considered: (1) English-only static templates; (2) YAML/TOML config + full N-language translation of skills and templates; (3) Two JSON config layers (`pctl.json` / `pctl.local.json`) + hybrid localization (`en` and `pt-BR` bundled project-facing templates with parity tests, English `.agents/` engine, `adapt-harness` fallback for other languages).
 - Decision: Option 3; updates the `AGENTS.md` constraint from "every template is in English" to "bundled project-facing templates in `en` and `pt-BR` kept in parity by tests; internal `.agents/` skills remain English".
-- Consequences: parity test required on template changes; easy migration path for `0.2` (`pctto update`) via `schemaVersion: 1`.
+- Consequences: parity test required on template changes; easy migration path for `0.2` (`pctl update`) via `schemaVersion: 1`.
 
-- [ ] **Step 2: Dogfood `pctto.json` and update `.gitignore`, `AGENTS.md`, `README.md`, `docs/references.md`, and `PROGRESS.md`**
+- [ ] **Step 2: Dogfood `pctl.json` and update `.gitignore`, `AGENTS.md`, `README.md`, `docs/references.md`, and `PROGRESS.md`**
 
-1. Create `pctto.json` at repository root with `schemaVersion: 1`, `language: { communication: "en", docs: "en", code: "en" }`, `agents: ["claude-code", "antigravity"]`, `preferences: { tone: "direct", noEmojis: true, notes: [] }`.
-2. Add `pctto.local.json` and `CLAUDE.local.md` to root `.gitignore`.
+1. Create `pctl.json` at repository root with `schemaVersion: 1`, `language: { communication: "en", docs: "en", code: "en" }`, `agents: ["claude-code", "antigravity"]`, `preferences: { tone: "direct", noEmojis: true, notes: [] }`.
+2. Add `pctl.local.json` and `CLAUDE.local.md` to root `.gitignore`.
 3. Update root `AGENTS.md`: replace `every template is in English` with `bundled project-facing templates ship in en and pt-BR with parity tests (ADR 0002); internal .agents/ skills stay in English` (keeping `AGENTS.md` well under 150 lines).
-4. Update `README.md` command table to document the new `pctto init` flags (`--yes`, `--lang`, `--docs-lang`, `--comm-lang`, `--code-lang`, `--agents`), `pctto.json` / `pctto.local.json`, and updated `pctto detect`.
+4. Update `README.md` command table to document the new `pctl init` flags (`--yes`, `--lang`, `--docs-lang`, `--comm-lang`, `--code-lang`, `--agents`), `pctl.json` / `pctl.local.json`, and updated `pctl detect`.
 5. Update `docs/references.md` adding only verified URLs consulted during brainstorming (BMAD Method `https://bmad-method.org`, GitHub Spec Kit `https://github.com/github/spec-kit`, OpenSpec `https://openspec.dev`, Claude Code memory/config docs — mark `[SOURCE REQUIRED]` for any URL not directly verified).
 6. Update `PROGRESS.md` Log table with date `2026-12-12`, summary of changes, and verification commands run.
 
@@ -845,17 +845,17 @@ Follow `docs/adr/_template.md` style (matching `docs/adr/0001-zero-dependencies.
 Run:
 ```powershell
 npm test
-node bin/pctto.mjs doctor
-node bin/pctto.mjs doctor --json
+node bin/pctl.mjs doctor
+node bin/pctl.mjs doctor --json
 ```
 Expected:
 - `npm test`: exit 0, all tests pass.
-- `node bin/pctto.mjs doctor`: exit 0, `All checks passed.` (including `pctto.json is valid` and `.gitignore covers secrets and local agent settings`).
-- `node bin/pctto.mjs doctor --json`: valid JSON array where every item has `"ok": true`.
+- `node bin/pctl.mjs doctor`: exit 0, `All checks passed.` (including `pctl.json is valid` and `.gitignore covers secrets and local agent settings`).
+- `node bin/pctl.mjs doctor --json`: valid JSON array where every item has `"ok": true`.
 
 - [ ] **Step 4: Commit**
 
 ```powershell
-git add docs/adr/0002-config-layers-and-localization.md pctto.json .gitignore AGENTS.md README.md docs/references.md PROGRESS.md
-git commit -m "docs: record ADR 0002 and dogfood pctto.json in repository"
+git add docs/adr/0002-config-layers-and-localization.md pctl.json .gitignore AGENTS.md README.md docs/references.md PROGRESS.md
+git commit -m "docs: record ADR 0002 and dogfood pctl.json in repository"
 ```

@@ -11,7 +11,7 @@
 .claude/settings.local.json
 .gemini/settings.local.json
 .mcp.json
-pctto.local.json
+pctl.local.json
 CLAUDE.local.md
 
 # Dependencies and build output

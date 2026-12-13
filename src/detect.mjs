@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { normalizeLanguageTag } from "./config.mjs";
 
 // Only the project root is inspected: manifests deeper in the tree usually belong to
-// sub-projects, and a monorepo is better served by running pctto in each package.
+// sub-projects, and a monorepo is better served by running pctl in each package.
 const STACK_MARKERS = [
   { id: "node", files: ["package.json"] },
   { id: "dotnet", extensions: [".csproj", ".sln", ".slnx", ".fsproj"] },
@@ -188,7 +188,7 @@ function detectShell(platform, env) {
 }
 
 /**
- * Detects host OS, shell, and normalized locale for pctto.local.json and CLI fallback.
+ * Detects host OS, shell, and normalized locale for pctl.local.json and CLI fallback.
  */
 export function detectEnvironment({
   platform = process.platform,

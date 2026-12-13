@@ -16,7 +16,7 @@ const REQUIRED_IGNORES = [
   ".mcp.json",
   ".claude/settings.local.json",
   ".gemini/settings.local.json",
-  "pctto.local.json",
+  "pctl.local.json",
   "CLAUDE.local.md",
 ];
 
@@ -32,7 +32,7 @@ function check(id, ok, message, fix) {
 function checkAgentsMd(root) {
   const content = read(root, "AGENTS.md");
   if (content === null) {
-    return [check("agents-md", false, "AGENTS.md is missing", "Run: pctto init")];
+    return [check("agents-md", false, "AGENTS.md is missing", "Run: pctl init")];
   }
   const lines = content.split("\n").length;
   return [
@@ -85,7 +85,7 @@ function checkPortability(root) {
       ".gitattributes normalizes line endings to LF",
       "Add `* text=auto eol=lf` to .gitattributes.",
     ),
-    check("editorconfig", existsSync(join(root, ".editorconfig")), ".editorconfig exists", "Run: pctto init"),
+    check("editorconfig", existsSync(join(root, ".editorconfig")), ".editorconfig exists", "Run: pctl init"),
   ];
 }
 
@@ -96,15 +96,15 @@ function checkAgentCopies(root) {
       "agent-copies",
       problems.length === 0,
       problems.length === 0 ? "Agent copies match .agents/" : `Agent copies differ: ${problems.join("; ")}`,
-      "Edit only .agents/ and run: pctto sync",
+      "Edit only .agents/ and run: pctl sync",
     ),
   ];
 }
 
 function checkMemory(root) {
   return [
-    check("progress", existsSync(join(root, "PROGRESS.md")), "PROGRESS.md exists", "Run: pctto init"),
-    check("adr", existsSync(join(root, "docs", "adr")), "docs/adr exists", "Run: pctto init"),
+    check("progress", existsSync(join(root, "PROGRESS.md")), "PROGRESS.md exists", "Run: pctl init"),
+    check("adr", existsSync(join(root, "docs", "adr")), "docs/adr exists", "Run: pctl init"),
   ];
 }
 
@@ -125,15 +125,15 @@ function checkSecretReads(root) {
 function checkConfig(root) {
   const { exists, data, error } = readProjectConfig(root);
   if (!exists) {
-    return [check("pctto-config", false, "pctto.json is missing", "Run: pctto init")];
+    return [check("pctl-config", false, "pctl.json is missing", "Run: pctl init")];
   }
   if (error) {
     return [
       check(
-        "pctto-config",
+        "pctl-config",
         false,
-        `pctto.json is invalid JSON: ${error}`,
-        "Fix the JSON syntax in pctto.json or re-create it with: pctto init --force",
+        `pctl.json is invalid JSON: ${error}`,
+        "Fix the JSON syntax in pctl.json or re-create it with: pctl init --force",
       ),
     ];
   }
@@ -141,14 +141,14 @@ function checkConfig(root) {
   if (!validation.ok) {
     return [
       check(
-        "pctto-config",
+        "pctl-config",
         false,
-        `pctto.json is invalid: ${validation.errors.join("; ")}`,
-        "Fix the reported fields in pctto.json.",
+        `pctl.json is invalid: ${validation.errors.join("; ")}`,
+        "Fix the reported fields in pctl.json.",
       ),
     ];
   }
-  return [check("pctto-config", true, "pctto.json is valid")];
+  return [check("pctl-config", true, "pctl.json is valid")];
 }
 
 /** Runs every check and returns one result per check: { id, ok, message, fix? }. */
@@ -233,29 +233,29 @@ function localizeCheckResult(result, locale) {
         message: t(locale, "doctor.check.deny-secret-reads.msg"),
         fix: result.fix ? t(locale, "doctor.check.deny-secret-reads.fix") : undefined,
       };
-    case "pctto-config": {
+    case "pctl-config": {
       if (result.ok) {
-        return { message: t(locale, "doctor.check.pctto-config.ok"), fix: undefined };
+        return { message: t(locale, "doctor.check.pctl-config.ok"), fix: undefined };
       }
-      if (result.message === "pctto.json is missing") {
+      if (result.message === "pctl.json is missing") {
         return {
-          message: t(locale, "doctor.check.pctto-config.missing"),
-          fix: t(locale, "doctor.check.pctto-config.missingFix"),
+          message: t(locale, "doctor.check.pctl-config.missing"),
+          fix: t(locale, "doctor.check.pctl-config.missingFix"),
         };
       }
-      if (result.message.startsWith("pctto.json is invalid JSON: ")) {
+      if (result.message.startsWith("pctl.json is invalid JSON: ")) {
         return {
-          message: t(locale, "doctor.check.pctto-config.malformed", {
-            error: result.message.slice("pctto.json is invalid JSON: ".length),
+          message: t(locale, "doctor.check.pctl-config.malformed", {
+            error: result.message.slice("pctl.json is invalid JSON: ".length),
           }),
-          fix: t(locale, "doctor.check.pctto-config.malformedFix"),
+          fix: t(locale, "doctor.check.pctl-config.malformedFix"),
         };
       }
       return {
-        message: t(locale, "doctor.check.pctto-config.invalid", {
-          errors: result.message.replace(/^pctto\.json is invalid:\s*/, ""),
+        message: t(locale, "doctor.check.pctl-config.invalid", {
+          errors: result.message.replace(/^pctl\.json is invalid:\s*/, ""),
         }),
-        fix: t(locale, "doctor.check.pctto-config.invalidFix"),
+        fix: t(locale, "doctor.check.pctl-config.invalidFix"),
       };
     }
     default:
