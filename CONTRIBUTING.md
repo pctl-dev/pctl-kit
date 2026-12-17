@@ -30,10 +30,42 @@ No install step: there are no dependencies.
 1. A release pull request moves the `Unreleased` entries in `CHANGELOG.md` under the new version and
    date, and sets the same version in `package.json`. `npm test` fails if the entry or its upgrade
    notes are missing.
-2. After it is merged, the maintainer tags the merge commit `v<version>` and pushes the tag.
+2. After it is merged, the maintainer tags the resulting commit on `main` `v<version>` and pushes the
+   tag.
 3. `.github/workflows/release.yml` runs the tests, checks the tag, and waits for the maintainer's
    approval in the `npm-publish` environment. It then publishes through npm trusted publishing, with
    provenance and no stored token.
+
+## How main is protected
+
+Every change reaches `main` through a pull request, including the maintainer's own and, from 0.3,
+the ones `pctl loop` opens. The ruleset lives in `.github/rulesets/main.json` and applies to the
+default branch:
+
+- **Require a pull request before merging**, with 0 required approvals while there is one
+  maintainer; raise it to 1 and require code owner review when a second maintainer joins. Merge
+  methods: merge commit or rebase, not squash, so each task card keeps its own commit and
+  `PCTL-Task` trailer.
+- **Require status checks to pass**: the nine `test (<os>, <node>)` jobs of `ci.yml`, reported by
+  the GitHub Actions app (`integration_id` 15368, as seen on this repository's check runs), with the
+  branch up to date. `test/repository.test.mjs` fails if the list and the CI matrix drift apart.
+- **Block force pushes** and **Restrict deletions**.
+- Bypass: organization admins, for pull requests only, so even the maintainer cannot push to
+  `main` directly. A merge that bypasses a failing check is an emergency measure and is logged in
+  `PROGRESS.md` with the reason.
+
+`.github/CODEOWNERS` names the maintainer as owner of every path. Tags are not covered by this
+ruleset, so the release flow above is unchanged; `release.yml` still refuses a tag whose commit is
+not on `main`.
+
+To apply or update the ruleset (repository admin):
+
+```sh
+gh api -X POST repos/pctl-dev/pctl-kit/rulesets --input .github/rulesets/main.json
+```
+
+To change an existing ruleset, use `-X PUT` on `repos/pctl-dev/pctl-kit/rulesets/<id>`; the id is
+listed by `gh api repos/pctl-dev/pctl-kit/rulesets`.
 
 ## Loop adapters (coming in 0.3)
 

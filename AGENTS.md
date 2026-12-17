@@ -52,7 +52,8 @@ Non-negotiable boundaries:
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item
 - `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans
-- `CONTRIBUTING.md`: how to contribute, how releases are made, stack packs and loop adapters
+- `CONTRIBUTING.md`: how to contribute, how `main` is protected, how releases are made, stack packs
+  and loop adapters
 - `CHANGELOG.md`: releases, each with upgrade notes for installed harnesses
 - `SECURITY.md`: supported versions and private vulnerability reports
 - `CREDITS.md`: contributors and the ideas PCTL adopted
