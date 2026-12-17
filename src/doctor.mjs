@@ -108,16 +108,35 @@ function checkMemory(root) {
   ];
 }
 
+// Deny rules that make Claude Code refuse to read .env and .env.* files. Read rules use gitignore
+// syntax, so a bare name or a **/ prefix matches at any depth (T-0010 records the experiment).
+const ENV_READ_RULES = ["Read(**/.env)", "Read(.env)", "Read(./.env)", "Read(./**/.env)"];
+const ENV_VARIANT_READ_RULES = ["Read(**/.env.*)", "Read(.env.*)", "Read(./.env.*)", "Read(./**/.env.*)"];
+
 function checkSecretReads(root) {
-  const settings = read(root, ".claude/settings.json");
-  if (settings === null) return [];
-  const blocksEnv = settings.includes("Read(./.env)") || settings.includes("Read(.env)");
+  const text = read(root, ".claude/settings.json");
+  if (text === null) return [];
+  let settings;
+  try {
+    settings = JSON.parse(text.replace(/^\uFEFF/, ""));
+  } catch (error) {
+    return [
+      check(
+        "deny-secret-reads",
+        false,
+        `.claude/settings.json is invalid JSON: ${error.message}`,
+        "Fix the JSON syntax in .claude/settings.json: Claude Code ignores a file it cannot parse.",
+      ),
+    ];
+  }
+  const deny = Array.isArray(settings?.permissions?.deny) ? settings.permissions.deny : [];
+  const blocks = (rules) => rules.some((rule) => deny.includes(rule));
   return [
     check(
       "deny-secret-reads",
-      blocksEnv,
-      ".claude/settings.json denies reading .env",
-      'Add "Read(./.env)" and "Read(./.env.*)" to permissions.deny.',
+      blocks(ENV_READ_RULES) && blocks(ENV_VARIANT_READ_RULES),
+      ".claude/settings.json denies reading .env and .env.*",
+      'Add "Read(**/.env)" and "Read(**/.env.*)" to permissions.deny.',
     ),
   ];
 }
@@ -228,11 +247,19 @@ function localizeCheckResult(result, locale) {
         message: t(locale, "doctor.check.adr.msg"),
         fix: result.fix ? t(locale, "doctor.check.adr.fix") : undefined,
       };
-    case "deny-secret-reads":
+    case "deny-secret-reads": {
+      const m = result.message.match(/is invalid JSON: (.*)$/s);
+      if (m) {
+        return {
+          message: t(locale, "doctor.check.deny-secret-reads.invalid", { error: m[1] }),
+          fix: t(locale, "doctor.check.deny-secret-reads.invalidFix"),
+        };
+      }
       return {
         message: t(locale, "doctor.check.deny-secret-reads.msg"),
         fix: result.fix ? t(locale, "doctor.check.deny-secret-reads.fix") : undefined,
       };
+    }
     case "pctl-config": {
       if (result.ok) {
         return { message: t(locale, "doctor.check.pctl-config.ok"), fix: undefined };

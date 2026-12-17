@@ -34,6 +34,13 @@ included here.
 
 - Node.js 22 or later is required (Node 20 reached end of life).
 - Templates follow the four PCTL pillars: Persona, Context, Task, Limits.
+- `.claude/settings.json` template: secret-read rules use `**/` patterns; force pushes are denied
+  with `--force` or `-f` in any position, `--force-with-lease` and `+branch` (combined short
+  flags such as `-fu` still ask); every rule has a PowerShell counterpart, because Bash rules do not
+  cover Claude Code's PowerShell tool, and `curl`/`wget` also ask as `Invoke-WebRequest`,
+  `Invoke-RestMethod`, `curl.exe` and `wget.exe`.
+- `doctor` check `deny-secret-reads` parses `.claude/settings.json`: it requires deny rules for
+  both `.env` and `.env.*`, and fails with its own message when the file is not valid JSON.
 
 ### Upgrade notes
 
@@ -41,6 +48,11 @@ included here.
 - Repositories that copied the harness from the git repository before this release can check it
   with `npx pctl-kit doctor`. Automatic updates (`pctl update`, with `--adopt` for existing
   installs) arrive in 0.2.
+- Those repositories keep a passing `deny-secret-reads` check with the old `Read(./.env)` and
+  `Read(./.env.*)` rules. To deny force pushes in any form and cover the PowerShell tool, copy the
+  `deny` and `ask` lists from `templates/core/.claude/settings.json` into
+  `.claude/settings.json`, keeping your own entries. These rules guard against mistakes; they are
+  not a security boundary (ADR 0005).
 
 [Unreleased]: https://github.com/pctl-dev/pctl-kit/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/pctl-dev/pctl-kit/releases/tag/v0.1.0

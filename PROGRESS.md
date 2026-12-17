@@ -37,3 +37,4 @@
 | 2026-12-17 | T-0004: issue templates (bug, feature request as a PCTL card), blank issues off, security routed to `SECURITY.md`; pull-request checklist mirrors "Done means" | Review |
 | 2026-12-17 | T-0005: `release.yml` (tag, test matrix via `workflow_call`, tag on `main`, npm version, skip if published, trusted publishing from the `npm-publish` environment) | `node scripts/release-check.mjs`; YAML parse; first run pending (T-0007) |
 | 2026-12-17 | T-0006: README status and links, `AGENTS.md` map (and a joined-line defect fixed), release process and upgrade-notes rule in `CONTRIBUTING.md` | Map paths checked; `npm test`; doctor |
+| 2026-12-17 | T-0010: Claude Code permission rules checked against the docs and by experiment; template denies force pushes in any position and covers the PowerShell tool; `deny-secret-reads` parses the settings JSON | Headless `claude -p` experiment (card notes); `npm test`; doctor |

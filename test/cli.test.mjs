@@ -175,6 +175,48 @@ describe("doctor", () => {
     assert.match(check.message, /CLAUDE\.local\.md/);
   });
 
+  it("checks that .claude/settings.json denies reading .env and .env.* at any depth", () => {
+    initProject(root);
+    const settingsPath = join(root, ".claude", "settings.json");
+    const find = () => runDoctor(root).find((r) => r.id === "deny-secret-reads");
+    assert.equal(find().ok, true);
+
+    const deny = (rules) => JSON.stringify({ permissions: { deny: rules } });
+    writeFileSync(settingsPath, deny(["Read(./.env)", "Read(./.env.*)"]));
+    assert.equal(find().ok, true, "the 0.0.x template rules still count");
+
+    writeFileSync(settingsPath, deny(["Read(**/.env)"]));
+    const partial = find();
+    assert.equal(partial.ok, false, ".env.* must be denied too");
+    assert.match(partial.fix, /Read\(\*\*\/\.env\.\*\)/);
+
+    writeFileSync(settingsPath, JSON.stringify({ permissions: { allow: ["Read(./.env)"] } }));
+    assert.equal(find().ok, false, "a rule outside permissions.deny does not count");
+
+    writeFileSync(settingsPath, `\uFEFF${deny(["Read(**/.env)", "Read(**/.env.*)"])}`);
+    assert.equal(find().ok, true, "a byte order mark does not break parsing");
+
+    writeFileSync(settingsPath, '{ "permissions": { "deny": ["Read(./.env)", ] } }');
+    const malformed = find();
+    assert.equal(malformed.ok, false);
+    assert.match(malformed.message, /invalid JSON/);
+    assert.match(formatReport([malformed], "pt-BR"), /JSON invalido/);
+  });
+
+  it("ships deny rules that cover force pushes in any position, for Bash and PowerShell", () => {
+    const template = JSON.parse(
+      readFileSync(new URL("../templates/core/.claude/settings.json", import.meta.url), "utf8"),
+    );
+    const { deny, ask } = template.permissions;
+    for (const tool of ["Bash", "PowerShell"]) {
+      for (const rule of ["git push *--force*", "git push -f *", "git push * -f *", "git push * -f", "git push * +*"]) {
+        assert.ok(deny.includes(`${tool}(${rule})`), `${tool}(${rule}) is denied`);
+      }
+      assert.ok(ask.includes(`${tool}(git push *)`), `${tool}(git push *) asks`);
+    }
+    assert.ok(deny.includes("Read(**/.env)") && deny.includes("Read(**/.env.*)"));
+  });
+
   it("validates pctl.json presence, JSON syntax, and schema", () => {
     initProject(root);
     assert.equal(runDoctor(root).find((r) => r.id === "pctl-config").ok, true);

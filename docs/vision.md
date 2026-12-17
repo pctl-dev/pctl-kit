@@ -72,7 +72,7 @@ into the Task workflow and the `.agents/skills/` playbooks rather than adding a 
 | `docs/guides/` | Generic security and accessibility (WCAG 2.2 AA) guides, tailored later by `adapt-harness` |
 | `PROGRESS.md` | Plan, state and log; the memory that survives a context reset |
 | `docs/adr/`, `docs/tasks/` | Decision records and PCTL task cards |
-| `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing |
+| `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing (a guard against mistakes, not a security boundary: ADR 0005) |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Secrets out of git, LF everywhere, consistent formatting |
 
 ## How the harness improves itself
