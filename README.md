@@ -4,7 +4,9 @@ Harness engineering kit for AI coding agents. One command gives any repository t
 skills, quality gates and safety rails that make Claude Code, Codex, Antigravity and other agents
 work well, and keeps them in step as the project grows.
 
-> Status: early skeleton (0.0.x). Interfaces will change. Feedback and contributions are welcome.
+> Status: 0.1.x, the first releases on npm. Interfaces may still change between minor versions;
+> [CHANGELOG.md](CHANGELOG.md) says what changes and how to upgrade. Feedback and contributions are
+> welcome.
 
 ## Quick start
 
@@ -48,7 +50,8 @@ Node.js 22 or later. No other dependencies. Works on Linux, macOS and Windows.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Stack packs for your favorite framework are the most
-valuable contribution.
+valuable contribution. Security issues: [SECURITY.md](SECURITY.md). People and ideas behind the
+project: [CREDITS.md](CREDITS.md).
 
 ## License
 

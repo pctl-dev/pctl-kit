@@ -21,6 +21,19 @@ No install step: there are no dependencies.
 - No new runtime dependency without an ADR (`docs/adr/`).
 - Everything must work on Linux, macOS and Windows.
 - Cite sources for any claim about how a tool or framework behaves.
+- If your change alters what `pctl init` installs in other repositories, add an entry under
+  `Unreleased` in `CHANGELOG.md` with **Upgrade notes**: what users who already installed the
+  harness must do.
+
+## How a release is made
+
+1. A release pull request moves the `Unreleased` entries in `CHANGELOG.md` under the new version and
+   date, and sets the same version in `package.json`. `npm test` fails if the entry or its upgrade
+   notes are missing.
+2. After it is merged, the maintainer tags the merge commit `v<version>` and pushes the tag.
+3. `.github/workflows/release.yml` runs the tests, checks the tag, and waits for the maintainer's
+   approval in the `npm-publish` environment. It then publishes through npm trusted publishing, with
+   provenance and no stored token.
 
 ## Loop adapters (coming in 0.3)
 
