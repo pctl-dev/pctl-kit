@@ -1,6 +1,6 @@
 {
   "name": "pctl-kit",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "description": "Harness engineering kit for AI coding agents. One command sets up instructions, skills, quality gates and safety rails that work across Claude Code, Codex, Antigravity and others.",
   "type": "module",
   "bin": {
