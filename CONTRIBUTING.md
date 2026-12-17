@@ -44,5 +44,5 @@ and export the approved result.
 
 ## Reporting problems
 
-Open an issue with the command you ran, what you expected and what happened. For security issues,
-see `SECURITY.md` once it exists, or open an issue asking for a private contact.
+Open an issue with the command you ran, what you expected and what happened. Security issues are
+never reported in public: follow [SECURITY.md](SECURITY.md).
