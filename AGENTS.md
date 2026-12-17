@@ -12,6 +12,8 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
 - `pctl-kit` (`pctl`) installs and audits an agent harness in other repositories. See `docs/vision.md`.
 - Stack: Node.js >= 22, ES modules, `node:test`. Zero runtime dependencies.
 - Layout: `bin/` entry point, `src/` commands, `templates/core/` locale-neutral files and `templates/locales/{en,pt-BR}/` project-facing files copied by `init`, `test/`.
+- This repository is the reference implementation of PCTL: it follows the workflow it ships, so
+  task cards, ADRs and `PROGRESS.md` here are examples people will copy.
 
 ## Task
 
@@ -19,7 +21,8 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
   for anything larger than a bug fix.
 - Use only Node built-ins. A new dependency needs an ADR.
 - Paths: build with `node:path`, compare as POSIX strings. Text: compare with CRLF normalized.
-- Each doctor check returns `{ id, ok, message, fix }`; `fix` tells the user the exact next step.
+- Each doctor check returns `{ id, ok, message, fix, level? }`; `fix` tells the user the exact next
+  step; `level: "warn"` reports without failing (ADR 0007).
 - Templates are what users receive: change them as carefully as code, and keep every
   `templates/locales/*/AGENTS.md` under 150 lines.
 
@@ -31,8 +34,9 @@ Done means:
 - `node bin/pctl.mjs doctor` passes on this repository
 - new behavior has a test; `PROGRESS.md` is updated
 
-Project constraints: must run identically on Linux, macOS and Windows; must never overwrite a user
-file without `--force`; bundled project-facing templates ship in `en` and `pt-BR` with parity tests
+Project constraints: must run identically on Linux, macOS and Windows (unattended `loop` on Windows
+needs WSL 2 or a container, or warns: ADR 0005); must never overwrite a user file without `--force`
+(`update` never writes to one; ADR 0003 defines "user file"); bundled project-facing templates ship in `en` and `pt-BR` with parity tests
 (ADR 0002), while internal `.agents/` skills stay in English.
 
 Non-negotiable boundaries:
@@ -46,4 +50,5 @@ Non-negotiable boundaries:
 - `docs/vision.md`: why and where `pctl-kit` is going
 - `docs/references.md`: sources
 - `docs/adr/`: decisions
-- `CONTRIBUTING.md`: how to contribute, including stack packs
+- `docs/tasks/`: PCTL task cards, one per roadmap item
+- `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans- `CONTRIBUTING.md`: how to contribute, including stack packs

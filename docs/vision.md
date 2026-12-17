@@ -91,12 +91,20 @@ its sources. `pctl init` will offer the packs that match what `detect` finds.
 
 ## Roadmap
 
-- **0.1** `init`, `doctor`, `sync`, `detect`; core templates; tests; CI. (This skeleton.)
-- **0.2** `pctl update` with managed blocks, so user edits survive template upgrades.
-- **0.3** Stack packs: format, first packs (Node/TypeScript, .NET, Python), contribution guide.
-- **0.4** More agent targets (Codex, Cursor, Copilot), measured against their current docs.
+The detailed design is
+[docs/superpowers/specs/2026-12-17-verified-loop-update-security-design.md](superpowers/specs/2026-12-17-verified-loop-update-security-design.md).
+
+- **0.1** `init`, `doctor`, `sync`, `detect`; core templates; tests; CI. First release on npm with
+  provenance, `CHANGELOG.md`, `SECURITY.md`, `CREDITS.md`.
+- **0.2** `pctl update` with an install manifest and managed blocks, so user edits survive template
+  upgrades; update notice inside the agent session; `update-harness` skill (ADR 0003).
+- **0.3** `pctl loop`: one task card per fresh agent session, verified by `pctl`, reviewed by an
+  independent session, delivered as a pull request for a human to merge. Claude Code and
+  Antigravity first; other agents through a documented adapter contract (ADR 0004, ADR 0005).
+- **0.4** Agent-era security checks and crypto-agility guidance (ADR 0005, ADR 0006).
 - **Later** Evaluation: measure whether a harness change actually reduces agent errors on a fixed
-  set of tasks, using metrics such as those in CT-GenAI section 2.3.1.
+  set of tasks, using metrics such as those in CT-GenAI section 2.3.1. Stack packs: format, first
+  packs (Node/TypeScript, .NET, Python), contribution guide.
 
 ## Known risks
 
