@@ -4,8 +4,13 @@
 
 - 0.1.x: first npm release and open-source hygiene. Plan:
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
-  T-0007 (first publication) is run by the maintainer, last: T-0009 and T-0010 verify the
-  Antigravity and Claude Code setups before they ship.
+- State on 2026-12-17, branch `release/0.1.x`, pull request #3 (open, not merged): T-0001, T-0003,
+  T-0004, T-0006 and T-0010 done; T-0002, T-0005, T-0008 and T-0009 wait on maintainer steps listed
+  in the pull request and in each card (enable private vulnerability reporting, create the
+  `npm-publish` environment, apply the `main` ruleset, run the five `agy` checks on Linux or
+  macOS). CI: the last runs were slowed by macOS runner capacity; one job was cancelled by GitHub
+  for that reason, not by a test.
+- Next: merge #3 after CI is green, the maintainer steps above, then T-0007 (first publication).
 
 ## Next
 
