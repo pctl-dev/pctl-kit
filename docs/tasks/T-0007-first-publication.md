@@ -16,7 +16,7 @@ The maintainer, acting in the browser on npmjs.com and GitHub. Not for an agent.
 
 ## Task
 
-Follow the plan, T-0007, steps 1 to 8, after T-0001 to T-0006 are merged.
+Follow the plan, T-0007, steps 1 to 8, after T-0001 to T-0006 and T-0008 to T-0010 are merged.
 
 ## Limits
 
