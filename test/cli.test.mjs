@@ -160,6 +160,23 @@ describe("doctor", () => {
     assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, false);
   });
 
+  it("fails when AGENTS.md is longer than the 24,000 bytes Antigravity reads", () => {
+    initProject(root);
+    const find = () => runDoctor(root).find((r) => r.id === "agents-md-bytes");
+    assert.equal(find().ok, true);
+
+    const line = `${"x".repeat(199)}\n`;
+    writeFileSync(join(root, "AGENTS.md"), line.repeat(120));
+    assert.equal(find().ok, true, "exactly 24,000 bytes is still read whole");
+
+    writeFileSync(join(root, "AGENTS.md"), `${line.repeat(120)}y`);
+    const over = find();
+    assert.equal(over.ok, false);
+    assert.match(over.message, /24001 bytes/);
+    assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, true, "the line limit alone misses it");
+    assert.match(formatReport([over], "pt-BR"), /24001 bytes \(o Antigravity le ate 24000\)/);
+  });
+
   it("flags a CLAUDE.md that does not import AGENTS.md", () => {
     initProject(root);
     writeFileSync(join(root, "CLAUDE.md"), "my own rules");

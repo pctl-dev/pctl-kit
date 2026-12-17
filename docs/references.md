@@ -66,3 +66,10 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
   https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets.
   About code owners:
   https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+## Agent configuration (read 2026-12-17)
+
+- Claude Code. Configure permissions: https://code.claude.com/docs/en/permissions. Settings:
+  https://code.claude.com/docs/en/settings (T-0010)
+- Antigravity. Rules: https://antigravity.google/docs/rules (T-0009, ADR 0008)
+- Gemini CLI. GEMINI.md files: https://geminicli.com/docs/cli/gemini-md/ (ADR 0008)

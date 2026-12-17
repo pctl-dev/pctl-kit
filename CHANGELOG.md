@@ -29,6 +29,8 @@ included here.
   `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective`; `qa-reviewer`
   subagent; security and accessibility guides.
 - Release checks: `CHANGELOG.md` upgrade notes and tag version (`scripts/release-check.mjs`).
+- `doctor` check `agents-md-bytes`: fails when `AGENTS.md` exceeds 24,000 bytes, the most
+  Antigravity reads of a rule file (ADR 0008).
 
 ### Changed
 
@@ -39,6 +41,8 @@ included here.
   flags such as `-fu` still ask); every rule has a PowerShell counterpart, because Bash rules do not
   cover Claude Code's PowerShell tool, and `curl`/`wget` also ask as `Invoke-WebRequest`,
   `Invoke-RestMethod`, `curl.exe` and `wget.exe`.
+- `GEMINI.md` template: says that Antigravity reads `AGENTS.md` directly and that the `@AGENTS.md`
+  line serves Gemini CLI.
 - `doctor` check `deny-secret-reads` parses `.claude/settings.json`: it requires deny rules for
   both `.env` and `.env.*`, and fails with its own message when the file is not valid JSON.
 
@@ -53,6 +57,8 @@ included here.
   `deny` and `ask` lists from `templates/core/.claude/settings.json` into
   `.claude/settings.json`, keeping your own entries. These rules guard against mistakes; they are
   not a security boundary (ADR 0005).
+- `pctl doctor` may now fail on an `AGENTS.md` over 24,000 bytes even when it has fewer than 150
+  lines: move detail into `docs/`.
 
 [Unreleased]: https://github.com/pctl-dev/pctl-kit/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/pctl-dev/pctl-kit/releases/tag/v0.1.0

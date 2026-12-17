@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readProjectConfig, resolveBundledLocale, validateProjectConfig } from "./config.mjs";
 import { t } from "./i18n.mjs";
@@ -6,6 +6,8 @@ import { verifyAgentCopies } from "./sync.mjs";
 
 // An AGENTS.md is a map, not a manual: past this size it starts to crowd out the task itself.
 const AGENTS_MD_MAX_LINES = 150;
+// Antigravity reads at most this many bytes of each rule file and drops the rest (ADR 0008).
+const AGENTS_MD_MAX_BYTES = 24000;
 
 const REQUIRED_IGNORES = [
   ".env",
@@ -35,8 +37,15 @@ function checkAgentsMd(root) {
     return [check("agents-md", false, "AGENTS.md is missing", "Run: pctl init")];
   }
   const lines = content.split("\n").length;
+  const bytes = statSync(join(root, "AGENTS.md")).size;
   return [
     check("agents-md", true, "AGENTS.md exists"),
+    check(
+      "agents-md-bytes",
+      bytes <= AGENTS_MD_MAX_BYTES,
+      `AGENTS.md has ${bytes} bytes (Antigravity reads up to ${AGENTS_MD_MAX_BYTES})`,
+      "Move detail into docs/: Antigravity drops the rest of AGENTS.md past the limit.",
+    ),
     check(
       "agents-md-size",
       lines <= AGENTS_MD_MAX_LINES,
@@ -199,6 +208,15 @@ function localizeCheckResult(result, locale) {
           ? t(locale, "doctor.check.agents-md-size.msg", { lines: m[1], limit: m[2] })
           : result.message,
         fix: result.fix ? t(locale, "doctor.check.agents-md-size.fix") : undefined,
+      };
+    }
+    case "agents-md-bytes": {
+      const m = result.message.match(/(\d+) bytes \(Antigravity reads up to (\d+)\)/);
+      return {
+        message: m
+          ? t(locale, "doctor.check.agents-md-bytes.msg", { bytes: m[1], limit: m[2] })
+          : result.message,
+        fix: result.fix ? t(locale, "doctor.check.agents-md-bytes.fix") : undefined,
       };
     }
     case "import-claude.md":

@@ -45,9 +45,9 @@ into the Task workflow and the `.agents/skills/` playbooks rather than adding a 
 
 1. **AGENTS.md is a map, not a manual.** It stays short and points to `docs/`, which is the
    system of record. `pctl doctor` fails above 150 lines.
-2. **One source of rules.** AGENTS.md holds the rules; CLAUDE.md and GEMINI.md import it. Skills
-   are written once in `.agents/` and copied, not linked, to each agent's folder, because links
-   behave differently across operating systems.
+2. **One source of rules.** AGENTS.md holds the rules; CLAUDE.md and GEMINI.md import it, and
+   Antigravity reads it directly (ADR 0008). Skills are written once in `.agents/` and copied, not
+   linked, to each agent's folder, because links behave differently across operating systems.
 3. **Enforce with tools, not prose.** A rule a linter, a test or a permission setting can enforce
    belongs there. Prose only explains which tool and why.
 4. **Fix the problem; never hide the signal.** No skipped tests, disabled lint rules or swallowed
@@ -66,7 +66,7 @@ into the Task workflow and the `.agents/skills/` playbooks rather than adding a 
 | Piece | Purpose |
 | ----- | ------- |
 | `AGENTS.md` | PCTL-structured rules and a map of the repository |
-| `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes |
+| `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes (Antigravity also reads AGENTS.md directly) |
 | `.agents/skills/` | `help`, `resume`, `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
 | `.agents/agents/qa-reviewer.md` | Read-only reviewer: acceptance evidence, invented APIs, hidden signals, security and accessibility |
 | `docs/guides/` | Generic security and accessibility (WCAG 2.2 AA) guides, tailored later by `adapt-harness` |
