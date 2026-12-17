@@ -35,3 +35,4 @@
 | 2026-12-17 | T-0002: `SECURITY.md` (scope, private reporting, response goals); `CONTRIBUTING.md` links it. Pending: maintainer enables private vulnerability reporting | Review; doctor |
 | 2026-12-17 | T-0003: `CREDITS.md` (contributors and adopted ideas); `docs/references.md` gains the sources read for the 2026-12-17 design and release work | Review |
 | 2026-12-17 | T-0004: issue templates (bug, feature request as a PCTL card), blank issues off, security routed to `SECURITY.md`; pull-request checklist mirrors "Done means" | Review |
+| 2026-12-17 | T-0005: `release.yml` (tag, test matrix via `workflow_call`, tag on `main`, npm version, skip if published, trusted publishing from the `npm-publish` environment) | `node scripts/release-check.mjs`; YAML parse; first run pending (T-0007) |
