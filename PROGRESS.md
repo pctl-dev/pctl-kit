@@ -34,3 +34,4 @@
 | 2026-12-17 | T-0001: version 0.1.0, `CHANGELOG.md` with upgrade notes enforced by `scripts/release-check.mjs` and `test/release.test.mjs` | `npm test`; `node scripts/release-check.mjs v0.1.0`; doctor |
 | 2026-12-17 | T-0002: `SECURITY.md` (scope, private reporting, response goals); `CONTRIBUTING.md` links it. Pending: maintainer enables private vulnerability reporting | Review; doctor |
 | 2026-12-17 | T-0003: `CREDITS.md` (contributors and adopted ideas); `docs/references.md` gains the sources read for the 2026-12-17 design and release work | Review |
+| 2026-12-17 | T-0004: issue templates (bug, feature request as a PCTL card), blank issues off, security routed to `SECURITY.md`; pull-request checklist mirrors "Done means" | Review |

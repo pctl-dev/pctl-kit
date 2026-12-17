@@ -1,6 +1,6 @@
 # Task: T-0004 Issue and pull-request templates
 
-Status: Proposed
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -20,7 +20,10 @@ Create the bug report, feature request (PCTL form), `config.yml` and pull-reques
 
 - Constraints: English; no emojis; short.
 - Acceptance criteria:
-  - [ ] the pull-request checklist mirrors "Done means" in `AGENTS.md` (check: review)
-  - [ ] blank issues disabled and security reports routed to `SECURITY.md` (check: review)
+  - [x] the pull-request checklist mirrors "Done means" in `AGENTS.md` (check: review)
+  - [x] blank issues disabled and security reports routed to `SECURITY.md` (check: review)
 
 ## Notes
+
+- The security contact link points to `SECURITY.md` on `main`, not to a guessed advisory URL.
+- Labels `bug` and `enhancement` are GitHub defaults; check they exist after merging.
