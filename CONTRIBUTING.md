@@ -22,7 +22,14 @@ No install step: there are no dependencies.
 - Everything must work on Linux, macOS and Windows.
 - Cite sources for any claim about how a tool or framework behaves.
 
-## Stack packs (coming in 0.3)
+## Loop adapters (coming in 0.3)
+
+`pctl loop` will ship adapters for Claude Code and Antigravity. Adapters for other agents (Codex,
+Cursor, Copilot and others) are open for contributors. The adapter contract (`probe()`, `run()`,
+`parse()`) and the probe an adapter must pass will be documented here with the 0.3 release; see
+`docs/adr/0004-verified-loop.md` for the design.
+
+## Stack packs (planned after 0.4)
 
 A stack pack teaches the harness one technology. It will contain:
 

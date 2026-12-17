@@ -2,13 +2,23 @@
 
 ## Now
 
-- 0.1: CLI skeleton (`init`, `doctor`, `sync`, `detect`), core templates, tests, CI.
+- 0.1.x: first npm release and open-source hygiene. Plan:
+  `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
+  T-0007 (first publication) is run by the maintainer, last: T-0009 and T-0010 verify the
+  Antigravity and Claude Code setups before they ship.
 
 ## Next
 
-- Publish `pctl-kit` to npm and set up trusted publishing.
-- 0.2: `pctl update` with managed blocks.
-- 0.3: stack pack format and the first packs.
+- Before 0.2: T-0011, doctor checks return message keys instead of English text.
+- 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
+  skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
+  (list kept by the maintainer, outside this repository).
+- 0.3: `pctl loop` for Claude Code and Antigravity, sandbox policy, pull-request delivery and
+  notifications (ADR 0004, ADR 0005).
+- 0.4: agent-era security checks and crypto-agility (ADR 0005, ADR 0006).
+- Later: evaluation workstream and stack packs.
+- Open `[SOURCE REQUIRED]` items are listed in the spec, section 13; each is resolved before the
+  step that depends on it.
 
 ## Log
 
@@ -19,3 +29,5 @@
 | 2026-12-02 | Security and accessibility guides; qa-reviewer with attack checklist (both generalized from a real project) | `npm test`; CI run |
 | 2026-12-12 | Two-layer config (`pctl.json`, `pctl.local.json`), `en`/`pt-BR` bundled templates with parity tests, project-language & OS/shell detection, interactive `init` wizard & flags, localized `doctor` output, ADR 0002 | `npm test`; `node bin/pctl.mjs doctor` |
 | 2026-12-13 | Rebranded to `pctl-kit` (`pctl`) and simplified templates to the 4-pillar PCTL framework (Persona, Context, Task, Limits) | `npm test`; `node bin/pctl.mjs doctor` |
+| 2026-12-17 | Spec for updates, verified loop and security reviewed against AGENTS.md and accepted; ADRs 0003 to 0007 accepted (0005 split into agent security and 0006 crypto-agility; 0007 doctor warning level); roadmap aligned in vision.md and CONTRIBUTING.md; npm trusted publishing facts verified; 0.1.x plan and cards T-0001 to T-0007 | npm docs read; `npm test`; `node bin/pctl.mjs doctor` |
+| 2026-12-17 | Cards T-0008 (protect main), T-0009 (Antigravity instruction loading), T-0010 (Claude Code permission syntax) added to 0.1.x as blockers of the first release; T-0011 (doctor message keys) before 0.2 | Review; `npm test`; `node bin/pctl.mjs doctor` |
