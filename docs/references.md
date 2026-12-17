@@ -25,3 +25,44 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
   https://github.com/github/spec-kit
 - OpenSpec (centralized configuration rules for multilingual docs vs. English code):
   https://openspec.dev
+
+## Verified loop, updates and security (read for the 2026-12-17 design)
+
+- Thoughtworks Technology Radar. Spec-driven development:
+  https://www.thoughtworks.com/radar/techniques/spec-driven-development. GitHub Spec Kit:
+  https://www.thoughtworks.com/radar/languages-and-frameworks/github-spec-kit. Ralph loop:
+  https://www.thoughtworks.com/radar/techniques/ralph-loop
+- Abdo, R. F.; Brom, P. C. *A Gated Spec-Driven Workflow*. arXiv:2611.05094, 2026.
+- Elyasaf, A.; Farchi, E.; Ziskind, R. *The Paradigm Mismatch in AI Programming*. arXiv:2612.00410,
+  2026.
+- Bhati, H. *Beyond Code Generation*. arXiv:2609.04681, 2026.
+- de Macedo, S. O. *From Prompt to Process*. arXiv:2606.04967, 2026.
+- Red Hat. *Eval-driven development*, 2026:
+  https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents
+- BMAD Method. Autonomous loop contract:
+  https://docs.bmad-method.org/reference/autonomous-loop-contract/
+- Akita, F. *ai-jail*, 2026:
+  https://akitaonrails.com/en/2026/03/01/ai-jail-sandbox-for-ai-agents-from-shell-script-to-real-tool/.
+  *ai-memory*: https://github.com/akitaonrails/ai-memory
+- Pocock, M. *skills*: https://github.com/mattpocock/skills
+- Copier. Updating a project: https://copier.readthedocs.io/en/latest/updating/
+- Claude Code. Headless mode: https://code.claude.com/docs/en/headless
+- Antigravity CLI. Headless mode: https://antigravity.google/docs/cli/headless
+- OpenAI Codex. Non-interactive mode: https://developers.openai.com/codex/noninteractive
+- NIST. Post-quantum cryptography standardization:
+  https://csrc.nist.gov/projects/post-quantum-cryptography/post_quantum_cryptography_standardization
+
+## Release and repository practice (read 2026-12-17)
+
+- npm. Trusted publishing for npm packages: https://docs.npmjs.com/trusted-publishers. Generating
+  provenance statements: https://docs.npmjs.com/generating-provenance-statements. `npm trust`:
+  https://docs.npmjs.com/cli/v12/commands/npm-trust
+- Keep a Changelog 1.1.0: https://keepachangelog.com/en/1.1.0/
+- GitHub Docs. Adding a security policy to your repository:
+  https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository.
+  Configuring private vulnerability reporting:
+  https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository
+- GitHub Docs. Available rules for rulesets:
+  https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets.
+  About code owners:
+  https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners

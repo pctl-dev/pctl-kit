@@ -33,3 +33,4 @@
 | 2026-12-17 | Cards T-0008 (protect main), T-0009 (Antigravity instruction loading), T-0010 (Claude Code permission syntax) added to 0.1.x as blockers of the first release; T-0011 (doctor message keys) before 0.2 | Review; `npm test`; `node bin/pctl.mjs doctor` |
 | 2026-12-17 | T-0001: version 0.1.0, `CHANGELOG.md` with upgrade notes enforced by `scripts/release-check.mjs` and `test/release.test.mjs` | `npm test`; `node scripts/release-check.mjs v0.1.0`; doctor |
 | 2026-12-17 | T-0002: `SECURITY.md` (scope, private reporting, response goals); `CONTRIBUTING.md` links it. Pending: maintainer enables private vulnerability reporting | Review; doctor |
+| 2026-12-17 | T-0003: `CREDITS.md` (contributors and adopted ideas); `docs/references.md` gains the sources read for the 2026-12-17 design and release work | Review |
