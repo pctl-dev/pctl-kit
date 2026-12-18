@@ -4,13 +4,10 @@
 
 - 0.1.x: first npm release and open-source hygiene. Plan:
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
-- State on 2026-12-17, branch `release/0.1.x`, pull request #3 (open, not merged): T-0001, T-0003,
-  T-0004, T-0006 and T-0010 done; T-0002, T-0005, T-0008 and T-0009 wait on maintainer steps listed
-  in the pull request and in each card (enable private vulnerability reporting, create the
-  `npm-publish` environment, apply the `main` ruleset, run the five `agy` checks on Linux or
-  macOS). CI: the last runs were slowed by macOS runner capacity; one job was cancelled by GitHub
-  for that reason, not by a test.
-- Next: merge #3 after CI is green, the maintainer steps above, then T-0007 (first publication).
+- State on 2026-12-18: pull request #3 merged; private vulnerability reporting, the `npm-publish`
+  environment and the `main` ruleset are active. `pctl-kit` is not on npm yet.
+- Next: T-0009, the five `agy` runs on Linux or macOS (blocks the first release); then T-0007,
+  first publication. T-0005 closes with the `v0.1.0` tag; T-0008 has two criteria to exercise.
 
 ## Next
 
@@ -45,3 +42,4 @@
 | 2026-12-17 | T-0010: Claude Code permission rules checked against the docs and by experiment; template denies force pushes in any position and covers the PowerShell tool; `deny-secret-reads` parses the settings JSON | Headless `claude -p` experiment (card notes); `npm test`; doctor |
 | 2026-12-17 | T-0009 (Windows part): Antigravity reads `AGENTS.md` directly and treats a bare `@` line as a file reference, not an import; ADR 0008; doctor check `agents-md-bytes` (24,000-byte limit); `GEMINI.md` notes corrected. Pending: Linux or macOS run | Antigravity docs; five `agy -p` runs (card notes); `npm test`; doctor |
 | 2026-12-17 | T-0008: `.github/CODEOWNERS`, ruleset for `main` in `.github/rulesets/main.json` (pull request, nine CI checks, no force push or deletion, bypass for pull requests only), documented in `CONTRIBUTING.md` and checked against `ci.yml` by `test/repository.test.mjs`. Pending: maintainer applies the ruleset | GitHub docs; `npm test`; doctor |
+| 2026-12-18 | Pull request #3 merged (its red CI was a macOS runner GitHub never allocated; the re-run passed). T-0002 done; `npm-publish` environment created; `main` ruleset applied | `gh api` reads of each setting; `npm test`; doctor |

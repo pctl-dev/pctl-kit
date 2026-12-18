@@ -1,6 +1,6 @@
 # Task: T-0008 Protect main: pull requests, CI and code owners
 
-Status: In progress (waiting for the maintainer to apply the ruleset)
+Status: In progress (ruleset applied; two criteria still to be exercised)
 Date: 2026-12-17
 
 ## Persona
@@ -30,7 +30,7 @@ reviewed pull request.
 - Acceptance criteria:
   - [ ] a direct push to `main` is rejected (check: `git push` of a test commit to `main` fails)
   - [ ] a pull request cannot merge while CI fails (check: pull request page)
-  - [ ] `CODEOWNERS` is recognized (check: GitHub shows no error on the file)
+  - [x] `CODEOWNERS` is recognized (check: GitHub shows no error on the file)
 
 ## Notes
 
@@ -82,6 +82,12 @@ reviewed pull request.
 2. Apply: `gh api -X POST repos/pctl-dev/pctl-kit/rulesets --input .github/rulesets/main.json`.
 3. Check the three criteria above: a test commit pushed to `main` is rejected; a pull request with
    a failing check cannot merge; `.github/CODEOWNERS` shows no error on GitHub.
+
+### Applied (2026-12-18)
+
+Ruleset `main` (id 29951846) is active, and `gh api repos/pctl-dev/pctl-kit/rules/branches/main` lists
+its four rules. The CODEOWNERS errors endpoint returns no errors on `main`. Still to exercise: a
+rejected direct push, and a pull request with a failing check.
 
 ### Review
 

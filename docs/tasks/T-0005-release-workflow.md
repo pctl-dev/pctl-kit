@@ -25,7 +25,7 @@ Add `workflow_call` to `ci.yml` and create `release.yml` as listed in the plan.
 - Acceptance criteria:
   - [x] `node scripts/release-check.mjs v0.1.0` passes and `v0.1.1` fails with a fix
     (check: those commands)
-  - [ ] CI still passes on the pull request (check: CI run)
+  - [x] CI still passes on the pull request (check: CI run)
   - [ ] the workflow runs end to end on `v0.1.0` and skips publishing (check: T-0007, step 3)
 
 ## Notes
@@ -37,4 +37,6 @@ Add `workflow_call` to `ci.yml` and create `release.yml` as listed in the plan.
   before publishing.
 - Maintainer configuration (T-0007): create the `npm-publish` environment with the maintainer as
   required reviewer and, if offered, restrict it to tags matching `v*`.
+- 2026-12-18: all nine CI jobs passed on pull request #3. The `npm-publish` environment exists with
+  the maintainer as required reviewer; it is not restricted to `v*` tags yet.
 - YAML parsed with PyYAML; the workflow itself is exercised for the first time by the `v0.1.0` tag.

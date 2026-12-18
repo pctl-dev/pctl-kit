@@ -1,6 +1,6 @@
 # Task: T-0002 SECURITY.md
 
-Status: In progress
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -25,7 +25,7 @@ Write `SECURITY.md` as listed in the plan and point `CONTRIBUTING.md` to it.
   - [x] `SECURITY.md` states supported versions, private reporting, expected response and scope
     (check: review in the pull request)
   - [x] `CONTRIBUTING.md` links `SECURITY.md` (check: `git grep -n "SECURITY.md" CONTRIBUTING.md`)
-  - [ ] maintainer enabled private vulnerability reporting (check: repository Security tab shows
+  - [x] maintainer enabled private vulnerability reporting (check: repository Security tab shows
     "Report a vulnerability")
 
 ## Notes
@@ -34,4 +34,5 @@ Write `SECURITY.md` as listed in the plan and point `CONTRIBUTING.md` to it.
   "Private vulnerability reporting", Enable. Reporters then see "Report a vulnerability".
 - The docs read do not give a direct URL for the report form, so `SECURITY.md` points to the
   Security tab instead of a guessed link.
-- Status stays "In progress" until the maintainer enables reporting (last criterion).
+- Enabled on 2026-12-18; `gh api repos/pctl-dev/pctl-kit/private-vulnerability-reporting` returns
+  `{"enabled":true}`.
