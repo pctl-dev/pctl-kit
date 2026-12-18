@@ -1,6 +1,6 @@
 # Task: T-0005 Release workflow with trusted publishing
 
-Status: Proposed
+Status: In progress
 Date: 2026-12-17
 
 ## Persona
@@ -23,9 +23,18 @@ Add `workflow_call` to `ci.yml` and create `release.yml` as listed in the plan.
 - Constraints: actions pinned by SHA; `id-token: write` only on the publish job; publish only from
   the `npm-publish` environment; never publish a version that already exists.
 - Acceptance criteria:
-  - [ ] `node scripts/release-check.mjs v0.1.0` passes and `v0.1.1` fails with a fix
+  - [x] `node scripts/release-check.mjs v0.1.0` passes and `v0.1.1` fails with a fix
     (check: those commands)
   - [ ] CI still passes on the pull request (check: CI run)
   - [ ] the workflow runs end to end on `v0.1.0` and skips publishing (check: T-0007, step 3)
 
 ## Notes
+
+- Node 24 currently ships npm 11.21.3 (nodejs.org/dist/index.json, 2026-12-17), above the 11.5.1
+  minimum; the workflow still checks the version and fails with a fix if it drops.
+- Added beyond the plan: the tagged commit must be on `main` (reviewed through a pull request), and
+  a `release` concurrency group prevents two publishes at once. `npm pack --dry-run` is logged
+  before publishing.
+- Maintainer configuration (T-0007): create the `npm-publish` environment with the maintainer as
+  required reviewer and, if offered, restrict it to tags matching `v*`.
+- YAML parsed with PyYAML; the workflow itself is exercised for the first time by the `v0.1.0` tag.

@@ -1,6 +1,6 @@
 # Task: T-0002 SECURITY.md
 
-Status: Proposed
+Status: In progress
 Date: 2026-12-17
 
 ## Persona
@@ -12,7 +12,7 @@ Maintainer responsible for how vulnerabilities in the CLI and its templates are 
 - Why this task exists: `CONTRIBUTING.md` points to a `SECURITY.md` that does not exist; a published
   package needs a private reporting channel.
 - Input data: plan T-0002; GitHub documentation on private vulnerability reporting
-  [SOURCE REQUIRED: read before writing].
+  (read 2026-12-17: https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository, https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository).
 
 ## Task
 
@@ -22,10 +22,16 @@ Write `SECURITY.md` as listed in the plan and point `CONTRIBUTING.md` to it.
 
 - Constraints: no personal e-mail address; reports go through GitHub security advisories.
 - Acceptance criteria:
-  - [ ] `SECURITY.md` states supported versions, private reporting, expected response and scope
+  - [x] `SECURITY.md` states supported versions, private reporting, expected response and scope
     (check: review in the pull request)
-  - [ ] `CONTRIBUTING.md` links `SECURITY.md` (check: `git grep -n "SECURITY.md" CONTRIBUTING.md`)
+  - [x] `CONTRIBUTING.md` links `SECURITY.md` (check: `git grep -n "SECURITY.md" CONTRIBUTING.md`)
   - [ ] maintainer enabled private vulnerability reporting (check: repository Security tab shows
     "Report a vulnerability")
 
 ## Notes
+
+- To enable (maintainer): repository Settings, "Security and quality", "Advanced Security",
+  "Private vulnerability reporting", Enable. Reporters then see "Report a vulnerability".
+- The docs read do not give a direct URL for the report form, so `SECURITY.md` points to the
+  Security tab instead of a guessed link.
+- Status stays "In progress" until the maintainer enables reporting (last criterion).

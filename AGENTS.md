@@ -11,7 +11,7 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
 
 - `pctl-kit` (`pctl`) installs and audits an agent harness in other repositories. See `docs/vision.md`.
 - Stack: Node.js >= 22, ES modules, `node:test`. Zero runtime dependencies.
-- Layout: `bin/` entry point, `src/` commands, `templates/core/` locale-neutral files and `templates/locales/{en,pt-BR}/` project-facing files copied by `init`, `test/`.
+- Layout: `bin/` entry point, `src/` commands, `templates/core/` locale-neutral files and `templates/locales/{en,pt-BR}/` project-facing files copied by `init`, `test/`, `scripts/` release tooling.
 - This repository is the reference implementation of PCTL: it follows the workflow it ships, so
   task cards, ADRs and `PROGRESS.md` here are examples people will copy.
 
@@ -51,4 +51,10 @@ Non-negotiable boundaries:
 - `docs/references.md`: sources
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item
-- `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans- `CONTRIBUTING.md`: how to contribute, including stack packs
+- `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans
+- `CONTRIBUTING.md`: how to contribute, how `main` is protected, how releases are made, stack packs
+  and loop adapters
+- `CHANGELOG.md`: releases, each with upgrade notes for installed harnesses
+- `SECURITY.md`: supported versions and private vulnerability reports
+- `CREDITS.md`: contributors and the ideas PCTL adopted
+- `scripts/`: release tooling, not published to npm

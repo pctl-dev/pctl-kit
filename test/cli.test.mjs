@@ -160,6 +160,23 @@ describe("doctor", () => {
     assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, false);
   });
 
+  it("fails when AGENTS.md is longer than the 24,000 bytes Antigravity reads", () => {
+    initProject(root);
+    const find = () => runDoctor(root).find((r) => r.id === "agents-md-bytes");
+    assert.equal(find().ok, true);
+
+    const line = `${"x".repeat(199)}\n`;
+    writeFileSync(join(root, "AGENTS.md"), line.repeat(120));
+    assert.equal(find().ok, true, "exactly 24,000 bytes is still read whole");
+
+    writeFileSync(join(root, "AGENTS.md"), `${line.repeat(120)}y`);
+    const over = find();
+    assert.equal(over.ok, false);
+    assert.match(over.message, /24001 bytes/);
+    assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, true, "the line limit alone misses it");
+    assert.match(formatReport([over], "pt-BR"), /24001 bytes \(o Antigravity le ate 24000\)/);
+  });
+
   it("flags a CLAUDE.md that does not import AGENTS.md", () => {
     initProject(root);
     writeFileSync(join(root, "CLAUDE.md"), "my own rules");
@@ -173,6 +190,48 @@ describe("doctor", () => {
     assert.equal(check.ok, false);
     assert.match(check.message, /pctl\.local\.json/);
     assert.match(check.message, /CLAUDE\.local\.md/);
+  });
+
+  it("checks that .claude/settings.json denies reading .env and .env.* at any depth", () => {
+    initProject(root);
+    const settingsPath = join(root, ".claude", "settings.json");
+    const find = () => runDoctor(root).find((r) => r.id === "deny-secret-reads");
+    assert.equal(find().ok, true);
+
+    const deny = (rules) => JSON.stringify({ permissions: { deny: rules } });
+    writeFileSync(settingsPath, deny(["Read(./.env)", "Read(./.env.*)"]));
+    assert.equal(find().ok, true, "the 0.0.x template rules still count");
+
+    writeFileSync(settingsPath, deny(["Read(**/.env)"]));
+    const partial = find();
+    assert.equal(partial.ok, false, ".env.* must be denied too");
+    assert.match(partial.fix, /Read\(\*\*\/\.env\.\*\)/);
+
+    writeFileSync(settingsPath, JSON.stringify({ permissions: { allow: ["Read(./.env)"] } }));
+    assert.equal(find().ok, false, "a rule outside permissions.deny does not count");
+
+    writeFileSync(settingsPath, `\uFEFF${deny(["Read(**/.env)", "Read(**/.env.*)"])}`);
+    assert.equal(find().ok, true, "a byte order mark does not break parsing");
+
+    writeFileSync(settingsPath, '{ "permissions": { "deny": ["Read(./.env)", ] } }');
+    const malformed = find();
+    assert.equal(malformed.ok, false);
+    assert.match(malformed.message, /invalid JSON/);
+    assert.match(formatReport([malformed], "pt-BR"), /JSON invalido/);
+  });
+
+  it("ships deny rules that cover force pushes in any position, for Bash and PowerShell", () => {
+    const template = JSON.parse(
+      readFileSync(new URL("../templates/core/.claude/settings.json", import.meta.url), "utf8"),
+    );
+    const { deny, ask } = template.permissions;
+    for (const tool of ["Bash", "PowerShell"]) {
+      for (const rule of ["git push *--force*", "git push -f *", "git push * -f *", "git push * -f", "git push * +*"]) {
+        assert.ok(deny.includes(`${tool}(${rule})`), `${tool}(${rule}) is denied`);
+      }
+      assert.ok(ask.includes(`${tool}(git push *)`), `${tool}(git push *) asks`);
+    }
+    assert.ok(deny.includes("Read(**/.env)") && deny.includes("Read(**/.env.*)"));
   });
 
   it("validates pctl.json presence, JSON syntax, and schema", () => {

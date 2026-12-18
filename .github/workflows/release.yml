@@ -1,0 +1,82 @@
+name: release
+
+# Publishes pctl-kit to npm when a v* tag is pushed, through npm trusted publishing (OIDC): no npm
+# token is stored in this repository, and npm adds provenance automatically for a public repository.
+# The publish job runs in the npm-publish environment, which requires the maintainer's approval, so
+# a tag alone never publishes. See docs/superpowers/plans/2026-12-17-release-0.1.x.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Check tag, version and changelog
+        run: node scripts/release-check.mjs "$GITHUB_REF_NAME"
+
+      - name: Check the tagged commit is on main (reviewed through a pull request)
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The tag $GITHUB_REF_NAME points to a commit that is not on main."
+            echo "fix: merge the release pull request first, then tag the merge commit."
+            exit 1
+          fi
+
+      - name: Check npm supports trusted publishing (11.5.1 or later)
+        run: |
+          NPM_VERSION="$(npm --version)"
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            const ok = a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1)));
+            if (!ok) {
+              console.error(`npm ${process.argv[1]} is too old for trusted publishing (needs 11.5.1).`);
+              console.error("fix: raise node-version in this workflow, or install a pinned npm before publishing.");
+              process.exit(1);
+            }
+          ' "$NPM_VERSION"
+          echo "npm $NPM_VERSION"
+
+      - name: Skip if this version is already on npm
+        id: registry
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "pctl-kit@$VERSION" version > /dev/null 2>&1; then
+            echo "pctl-kit@$VERSION is already published; nothing to do."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: List package contents
+        if: steps.registry.outputs.published == 'false'
+        run: npm pack --dry-run
+
+      - name: Publish
+        if: steps.registry.outputs.published == 'false'
+        run: npm publish --access public

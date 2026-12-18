@@ -1,6 +1,6 @@
 # Task: T-0006 Documentation alignment for 0.1.x
 
-Status: Proposed
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -20,7 +20,11 @@ Update `README.md`, `AGENTS.md` and `CONTRIBUTING.md` as listed in the plan.
 
 - Constraints: `AGENTS.md` under 150 lines.
 - Acceptance criteria:
-  - [ ] every path named in the `AGENTS.md` map exists (check: review)
-  - [ ] `node bin/pctl.mjs doctor` passes (check: that command)
+  - [x] every path named in the `AGENTS.md` map exists (check: review)
+  - [x] `node bin/pctl.mjs doctor` passes (check: that command)
 
 ## Notes
+
+- Fixed a defect from the design review commit: two `AGENTS.md` map entries had been joined on one
+  line (`...plans- CONTRIBUTING.md`).
+- Verified: every path in the map exists; `AGENTS.md` has 59 lines; `npm test` (67 passed); doctor.
