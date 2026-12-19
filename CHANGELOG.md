@@ -56,7 +56,8 @@ included here.
 
 - `pctl init` deleted skills and subagents the user already had in `.claude/skills/` and
   `.claude/agents/`. It now adds only what is missing; `--force` replaces the files of the kit and
-  still deletes nothing.
+  still deletes nothing. It does not write skills or
+  subagents through a link, which could lead outside the project.
 
 ### Upgrade notes
 

@@ -11,7 +11,9 @@ export const MESSAGES = {
     "init.sentence":
       "Read .agents/skills/adapt-harness/SKILL.md and follow it to prepare this project. Explain each step in plain words and ask for my approval before changing anything.",
     "init.attention":
-      "Something in this project still needs attention, such as passwords that Git could include. To see what and how to fix it, run: npx pctl-kit doctor",
+      "Something in this project still needs attention. To see what and how to fix it, run: npx pctl-kit doctor",
+    "init.attentionSecrets":
+      "Important: Git could include files with passwords or keys from this project. To see what and how to fix it, run: npx pctl-kit doctor",
     "init.lost": 'Lost at any point? Send your agent: "Help, where are we and what can I do next?"',
     "init.guide": "Step-by-step guide: {url}",
     "init.localizeFallbackNote":
@@ -98,7 +100,9 @@ export const MESSAGES = {
     "init.sentence":
       "Leia .agents/skills/adapt-harness/SKILL.md e siga as instruções para preparar este projeto. Explique cada etapa em palavras simples e peça minha aprovação antes de mudar qualquer coisa.",
     "init.attention":
-      "Algo neste projeto ainda precisa de atenção, como senhas que o Git poderia incluir. Para ver o que é e como corrigir, execute: npx pctl-kit doctor",
+      "Algo neste projeto ainda precisa de atenção. Para ver o que é e como corrigir, execute: npx pctl-kit doctor",
+    "init.attentionSecrets":
+      "Importante: o Git poderia incluir arquivos deste projeto com senhas ou chaves. Para ver o que é e como corrigir, execute: npx pctl-kit doctor",
     "init.lost": 'Ficou em dúvida? Envie ao seu agente: "Ajuda, onde estamos e o que posso fazer agora?"',
     "init.guide": "Guia passo a passo: {url}",
     "init.localizeFallbackNote":

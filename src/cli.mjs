@@ -173,8 +173,10 @@ async function runInit(root, options, io) {
   if (result.needsAgentLocalization) {
     log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs, used: result.bundledLocale }));
   }
-  if (runDoctor(root).some((check) => !check.ok)) {
-    log(`\n${t(outputLocale, "init.attention")}`);
+  const failed = runDoctor(root).filter((check) => !check.ok);
+  if (failed.length > 0) {
+    const secrets = failed.some((check) => check.id === "gitignore-secrets");
+    log(`\n${t(outputLocale, secrets ? "init.attentionSecrets" : "init.attention")}`);
   }
   log(`\n${t(outputLocale, "init.next")}`);
   log(`\n${t(outputLocale, "init.sentence")}\n`);

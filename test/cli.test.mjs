@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -167,10 +167,43 @@ describe("init on a project with its own agent files", () => {
     writeFileSync(join(root, ".claude", "skills"), "my own");
     for (const force of [false, true]) {
       const { skipped } = initProject(root, { force });
-      assert.ok(skipped.includes(".claude/skills/help/SKILL.md"));
+      assert.ok(skipped.includes(".claude/skills"), "names the path in the way");
       assert.ok(skipped.includes(".claude/agents/qa-reviewer.md"));
       assert.equal(readFileSync(join(root, ".claude", "skills"), "utf8"), "my own");
-      assert.equal(runDoctor(root).find((r) => r.id === "agent-copies").ok, false);
+      assert.match(runDoctor(root).find((r) => r.id === "agent-copies").message, /rename it before running sync/);
+    }
+  });
+
+  it("accepts a single skill linked to .agents/ and a broken link", () => {
+    initProject(root);
+    const help = join(root, ".claude", "skills", "help");
+    rmSync(help, { recursive: true });
+    symlinkSync(join(root, ".agents", "skills", "help"), help, "junction");
+    symlinkSync(join(root, "gone"), join(root, ".claude", "skills", "broken"), "junction");
+    for (const force of [false, true]) {
+      initProject(root, { force });
+      assert.notEqual(readFileSync(join(help, "SKILL.md"), "utf8"), "my own");
+      runDoctor(root);
+    }
+  });
+
+  it("never writes through a link to a folder elsewhere", () => {
+    const outside = mkdtempSync(join(tmpdir(), "pctl-outside-"));
+    try {
+      writeFileSync(join(outside, "SKILL.md"), "shared");
+      const skills = join(root, ".claude", "skills");
+      rmSync(join(skills, "help"), { recursive: true });
+      symlinkSync(outside, join(skills, "help"), "junction");
+      assert.ok(initProject(root, { force: true }).skipped.includes(".claude/skills/help"));
+      rmSync(skills, { recursive: true });
+      symlinkSync(outside, skills, "junction");
+      for (const force of [false, true]) {
+        assert.ok(initProject(root, { force }).skipped.includes(".claude/skills"));
+      }
+      assert.deepEqual(readdirSync(outside), ["SKILL.md"]);
+      assert.equal(readFileSync(join(outside, "SKILL.md"), "utf8"), "shared");
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
     }
   });
 
@@ -407,7 +440,11 @@ describe("cli integration", () => {
     writeFileSync(join(root, ".gitignore"), "node_modules\n");
     const kept = await captureRun(["init", root, "--yes", "--lang", "en"]);
     assert.equal(kept.code, 0);
-    assert.ok(kept.stdout.includes(MESSAGES.en["init.attention"]));
+    assert.ok(kept.stdout.includes(MESSAGES.en["init.attentionSecrets"]));
+    mkdirSync(join(root, "clean", ".claude", "skills", "mine"));
+    writeFileSync(join(root, "clean", ".claude", "skills", "mine", "SKILL.md"), "my own");
+    const extra = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(extra.stdout.includes(MESSAGES.en["init.attention"]));
   });
 
   it("prefers detected project language (en) over pt-BR OS locale on pctl init --yes", async () => {
