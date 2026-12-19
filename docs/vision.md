@@ -101,6 +101,7 @@ The detailed design is
 - **0.3** `pctl loop`: one task card per fresh agent session, verified by `pctl`, reviewed by an
   independent session, delivered as a pull request for a human to merge. Claude Code and
   Antigravity first; other agents through a documented adapter contract (ADR 0004, ADR 0005).
+  Attended by default; isolation recommended, and required only to skip permission checks (ADR 0009).
 - **0.4** Agent-era security checks and crypto-agility guidance (ADR 0005, ADR 0006).
 - **Later** Evaluation: measure whether a harness change actually reduces agent errors on a fixed
   set of tasks, using metrics such as those in CT-GenAI section 2.3.1. Stack packs: format, first
