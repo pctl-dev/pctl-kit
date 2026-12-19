@@ -1,5 +1,5 @@
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { readProjectConfig } from "./config.mjs";
 
 // .agents/ is the single place where skills and subagents are edited. Each agent that reads
@@ -62,6 +62,28 @@ export function verifyAgentCopies(root) {
   return folderPairs(root).flatMap(({ source, target, label }) =>
     compareFolders(source, target).map((problem) => `${label}: ${problem}`),
   );
+}
+
+/**
+ * Adds the .agents/ files to each agent folder without deleting anything, for `init`: the folder may
+ * already hold the user's own skills. Files with other content are kept unless force is set.
+ * Returns the paths kept.
+ */
+export function installAgentCopies(root, { force = false } = {}) {
+  const kept = [];
+  for (const { source, target, label } of folderPairs(root)) {
+    for (const file of listFiles(source)) {
+      const from = join(source, file);
+      const to = join(target, file);
+      if (existsSync(to) && !force) {
+        if (readNormalized(from) !== readNormalized(to)) kept.push(`${label}/${file}`);
+        continue;
+      }
+      mkdirSync(dirname(to), { recursive: true });
+      cpSync(from, to);
+    }
+  }
+  return kept;
 }
 
 /** Replaces each agent copy with the current content of .agents/. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { run } from "../src/cli.mjs";
@@ -128,6 +128,36 @@ describe("init", () => {
     assert.equal(readFileSync(join(root, "AGENTS.md"), "utf8"), "mine");
     initProject(root, { force: true });
     assert.notEqual(readFileSync(join(root, "AGENTS.md"), "utf8"), "mine");
+  });
+});
+
+describe("init on a project with its own agent files", () => {
+  const own = () => [
+    join(root, ".claude", "skills", "mine", "SKILL.md"),
+    join(root, ".claude", "agents", "mine.md"),
+    join(root, ".claude", "skills", "help", "SKILL.md"),
+  ];
+
+  beforeEach(() => {
+    for (const file of own()) {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "my own");
+    }
+  });
+
+  it("keeps the user's skills and subagents, and reports the ones it did not replace", () => {
+    const result = initProject(root);
+    for (const file of own()) assert.equal(readFileSync(file, "utf8"), "my own");
+    assert.ok(result.skipped.includes(".claude/skills/help/SKILL.md"));
+    assert.ok(existsSync(join(root, ".claude", "skills", "adapt-harness", "SKILL.md")), "missing ones are added");
+  });
+
+  it("overwrites only its own files with --force, never deleting the others", () => {
+    initProject(root, { force: true });
+    const [skill, agent, help] = own();
+    assert.equal(readFileSync(skill, "utf8"), "my own");
+    assert.equal(readFileSync(agent, "utf8"), "my own");
+    assert.notEqual(readFileSync(help, "utf8"), "my own");
   });
 });
 
