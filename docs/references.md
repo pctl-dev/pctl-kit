@@ -52,8 +52,13 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
 - NIST. Post-quantum cryptography standardization:
   https://csrc.nist.gov/projects/post-quantum-cryptography/post_quantum_cryptography_standardization
 
-## Agent isolation (read 2026-12-18)
+## Agent loops and isolation (read 2026-12-18 and 2026-12-19)
 
+- Huntley, G. *Ralph*: https://ghuntley.com/ralph/. Playbook:
+  https://github.com/ghuntley/how-to-ralph-wiggum
+- BMAD. *bmad-loop*: https://github.com/bmad-code-org/bmad-loop
+- Cowe, L. *bmalph*: https://github.com/LarsCowe/bmalph
+- Claude Code. Permission modes: https://code.claude.com/docs/en/permission-modes
 - Claude Code. Sandboxing: https://code.claude.com/docs/en/sandboxing. Sandbox environments:
   https://code.claude.com/docs/en/sandbox-environments
 - Claude Code and Antigravity CLI headless pages: listed above, read again on 2026-12-18.

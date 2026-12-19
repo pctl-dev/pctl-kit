@@ -216,10 +216,10 @@ See ADR 0003.
 
 See ADR 0004.
 
-> Proposed change (2026-12-18): ADR 0009 makes an attended loop the default and the first mode
-> delivered. While it is "Proposed", this section and 7.3 describe the accepted design; if it is
-> accepted, it prevails over the isolation rules in 2, 3, 6.2, 6.4, 7.1, 7.3
-> and 11.
+> Proposed change (2026-12-19): ADR 0009 makes an attended loop the default, keeps the agent's
+> permission checks on, and recommends isolation instead of requiring it. While it is "Proposed",
+> this section and 7.3 describe the accepted design; if it is accepted, it prevails over the
+> isolation rules in 2, 3, 6.2, 6.4, 7.1, 7.3 and 11.
 
 ### 6.1 Task cards as the backlog
 
@@ -435,6 +435,7 @@ Read for this design:
 - Thoughtworks Radar, Spec-driven development: https://www.thoughtworks.com/radar/techniques/spec-driven-development
 - Thoughtworks Radar, GitHub Spec Kit: https://www.thoughtworks.com/radar/languages-and-frameworks/github-spec-kit
 - Thoughtworks Radar, Ralph loop: https://www.thoughtworks.com/radar/techniques/ralph-loop
+- Huntley, G. Ralph loop, original write-up (read 2026-12-18): https://ghuntley.com/ralph/
 - Abdo, R. F.; Brom, P. C. A Gated Spec-Driven Workflow. arXiv:2611.05094, 2026.
 - Elyasaf, A.; Farchi, E.; Ziskind, R. The Paradigm Mismatch in AI Programming. arXiv:2612.00410, 2026.
 - Bhati, H. Beyond Code Generation. arXiv:2609.04681, 2026.
@@ -455,7 +456,6 @@ Read for this design:
 
 Cited but not yet located or read; each must be read before the step that relies on it:
 
-- Huntley, G. Ralph loop, original write-up. [SOURCE REQUIRED: URL]
 - `bmad-loop` community write-up. [SOURCE REQUIRED: URL]
 - NIST IR 8547, FIPS 203, FIPS 204, FIPS 205 and the HQC selection report. [SOURCE REQUIRED: URLs and
   current status]
@@ -466,7 +466,7 @@ Cited but not yet located or read; each must be read before the step that relies
 
 ## 14. Revision history
 
-- 2026-12-18: Note in section 6 pointing to ADR 0009 (Proposed).
+- 2026-12-19: Note in section 6 pointing to ADR 0009 (Proposed).
 - 2026-12-17: Proposed.
 - 2026-12-17: Reviewed against `AGENTS.md` and accepted. Changes: rule 2 reworded (worker never
   grades itself; review can only veto; merge is the human gate); agent never commits or pushes,
