@@ -216,6 +216,11 @@ See ADR 0003.
 
 See ADR 0004.
 
+> Proposed change (2026-12-18): ADR 0009 makes an attended loop the default and the first mode
+> delivered. While it is "Proposed", this section and 7.3 describe the accepted design; if it is
+> accepted, it prevails over the isolation rules in 2, 3, 6.2, 6.4, 7.1, 7.3
+> and 11.
+
 ### 6.1 Task cards as the backlog
 
 Cards in `docs/tasks/` gain front matter that `pctl` parses (a minimal subset, no YAML library). The
@@ -461,6 +466,7 @@ Cited but not yet located or read; each must be read before the step that relies
 
 ## 14. Revision history
 
+- 2026-12-18: Note in section 6 pointing to ADR 0009 (Proposed).
 - 2026-12-17: Proposed.
 - 2026-12-17: Reviewed against `AGENTS.md` and accepted. Changes: rule 2 reworded (worker never
   grades itself; review can only veto; merge is the human gate); agent never commits or pushes,

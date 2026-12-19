@@ -52,6 +52,14 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
 - NIST. Post-quantum cryptography standardization:
   https://csrc.nist.gov/projects/post-quantum-cryptography/post_quantum_cryptography_standardization
 
+## Agent isolation (read 2026-12-18)
+
+- Claude Code. Sandboxing: https://code.claude.com/docs/en/sandboxing. Sandbox environments:
+  https://code.claude.com/docs/en/sandbox-environments
+- Claude Code and Antigravity CLI headless pages: listed above, read again on 2026-12-18.
+- Antigravity CLI. Sandbox: https://antigravity.google/docs/cli/sandbox
+- OpenAI Codex. Windows sandbox: https://learn.chatgpt.com/docs/windows/windows-sandbox.md
+
 ## Release and repository practice (read 2026-12-17)
 
 - npm. Trusted publishing for npm packages: https://docs.npmjs.com/trusted-publishers. Generating

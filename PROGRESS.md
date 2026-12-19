@@ -11,12 +11,13 @@
 
 ## Next
 
+- 0.1.1: T-0012, a first run that a non-developer can follow.
 - Before 0.2: T-0011, doctor checks return message keys instead of English text.
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
 - 0.3: `pctl loop` for Claude Code and Antigravity, sandbox policy, pull-request delivery and
-  notifications (ADR 0004, ADR 0005).
+  notifications (ADR 0004, ADR 0005). ADR 0009 (proposed): attended mode first, no WSL requirement.
 - 0.4: agent-era security checks and crypto-agility (ADR 0005, ADR 0006).
 - Later: evaluation workstream and stack packs.
 - Open `[SOURCE REQUIRED]` items are listed in the spec, section 13; each is resolved before the
@@ -43,3 +44,4 @@
 | 2026-12-17 | T-0009 (Windows part): Antigravity reads `AGENTS.md` directly and treats a bare `@` line as a file reference, not an import; ADR 0008; doctor check `agents-md-bytes` (24,000-byte limit); `GEMINI.md` notes corrected. Pending: Linux or macOS run | Antigravity docs; five `agy -p` runs (card notes); `npm test`; doctor |
 | 2026-12-17 | T-0008: `.github/CODEOWNERS`, ruleset for `main` in `.github/rulesets/main.json` (pull request, nine CI checks, no force push or deletion, bypass for pull requests only), documented in `CONTRIBUTING.md` and checked against `ci.yml` by `test/repository.test.mjs`. Pending: maintainer applies the ruleset | GitHub docs; `npm test`; doctor |
 | 2026-12-18 | Pull request #3 merged (its red CI was a macOS runner GitHub never allocated; the re-run passed). T-0002 done; `npm-publish` environment created; `main` ruleset applied | `gh api` reads of each setting; `npm test`; doctor |
+| 2026-12-18 | ADR 0009 proposed (attended loop by default, isolation by capability instead of WSL); card T-0012 (first-run usability) for 0.1.1 | Agent documentation read (ADR 0009); `npm test`; doctor |

@@ -1,0 +1,51 @@
+# Task: T-0012 First run that a non-developer can follow
+
+Status: Proposed
+Date: 2026-12-18
+
+## Persona
+
+Maintainer writing for someone who uses a coding agent but does not know terms such as ADR, harness
+or quality gate.
+
+## Context
+
+- Why this task exists: the persona in `AGENTS.md` includes people who are not developers, but the
+  first run does not serve them. Seen on 2026-12-18 with `init --yes --lang pt-BR` in an empty
+  folder: 31 files appear, the Portuguese messages have no accents ("Proximo passo", "peca"), and the
+  next step is to "run the skill `adapt-harness`".
+- Input data: `src/i18n.mjs`, `src/doctor.mjs`, `test/cli.test.mjs` (asserts "Proximo passo"),
+  `README.md`.
+
+## Task
+
+1. Correct the Portuguese spelling of every `pt-BR` message.
+2. End `init` with one sentence the person can copy and paste into the agent, in both locales.
+3. Explain or replace jargon in `init` and `doctor` messages; every `fix` says the exact next step.
+4. Write a getting-started guide in English and Brazilian Portuguese: what to install, the one
+   command, what to say to the agent, what the files are for, what to do when lost. Link it from
+   `README.md`.
+5. Watch two or three people from the target audience do the first run without help, and record
+   where they stop, with no personal data.
+
+## Limits
+
+- Constraints: no new dependency; messages stay in parity between locales; no file removed from
+  `init` in this task. If the observations show that 31 files are the obstacle, open a card for a
+  minimal `init`.
+- Out of scope: the `doctor` message structure. T-0011 changes it and runs after this card, so it
+  moves the corrected text.
+- Acceptance criteria:
+  - [ ] `pt-BR` messages are spelled with accents (check: `npm test`, with a list of unaccented
+    words that must not appear)
+  - [ ] accented output is readable in PowerShell, Command Prompt and a macOS or Linux terminal
+    (check: manual run, recorded in the notes)
+  - [ ] `init` prints a sentence to paste into the agent, in both locales (check: `npm test`)
+  - [ ] no `init` or `doctor` message uses a listed jargon term without explaining it, and every
+    `fix` names a command or an edit (check: `npm test` with the term list; review)
+  - [ ] the guide exists in both languages and is linked from `README.md` (check: review)
+  - [ ] observations recorded and turned into cards or discarded with a reason (check: review)
+- Planned for 0.1.1. The observations (last criterion) may finish after the release, but before work
+  on 0.3 starts.
+
+## Notes
