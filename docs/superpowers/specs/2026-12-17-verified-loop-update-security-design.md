@@ -91,8 +91,8 @@ This position is a hypothesis, not a proven result. Workstream E exists to test 
   GitLab merge request), and notify the owner, who decides from the forge or a phone.
 - Support Claude Code and Antigravity (`agy`) as first-class loop targets; publish an adapter
   contract so contributors can add Codex and others.
-- Keep the agent's permission checks on in every mode; recommend isolation, and refuse to skip the
-  checks without it.
+- Keep the agent's permission checks on by default in every mode; recommend isolation, and refuse
+  to skip the checks unless isolation is detected.
 - Extend the security guide with agent-era risks and crypto-agility, including post-quantum
   migration dates from NIST.
 - Credit every project and person whose ideas PCTL adopts.
@@ -256,7 +256,8 @@ max-diff-lines: 300
 4. **Build step** (fresh session, same card): the agent edits files. It must not run `git commit` or
    `git push`; the adapter passes deny rules for both. Such rules can be bypassed, so `pctl` records
    `HEAD`, the local and remote branches and the remote configuration before each session, compares
-   them after it, and stops the run if any changed (ADR 0009).
+   them after it, and stops the run if any changed; when only a remote
+   branch changed, it says that another person may have pushed (ADR 0009).
 5. **Verify step** (`pctl`, no model):
    - changed files are a subset of the approved declaration (content hashes before and after);
    - no protected path changed: the card itself, `pctl.json`, `pctl.local.json`, `.pctl/`,
@@ -313,9 +314,10 @@ max-diff-lines: 300
 An adapter is a module that exports `probe()`, `run({ prompt, cwd, tools, limits })` and
 `parse(output)`. `pctl doctor --loop` calls `probe()`, which runs a real, cheap headless prompt
 and checks the output contract, the deny rules and, where it applies, the shell block, in the mode
-used and with the person's real settings. Only adapters that pass are offered. Every adapter must deny
-`git commit`, `git push` and writes to protected paths through the agent's own permission system,
-in addition to the checks in 6.2.
+used and with the person's real settings. Only adapters that pass are offered. Every adapter must pass
+deny rules for `git commit`, `git push`, secret files and writes to protected paths through the
+agent's own permission system, in addition to the checks in 6.2. These rules can be bypassed, so they
+are never the only control.
 
 | Adapter | Invocation | Status |
 | ------- | ---------- | ------ |
@@ -331,7 +333,8 @@ See ADR 0005 (agent security), amended by ADR 0009, and ADR 0006 (crypto-agility
 
 ### 7.1 Agent-era risks
 
-- **Permission checks always on; isolation recommended, and required only to skip them** (7.3).
+- **Permission checks on**, unless isolation is detected and the person chooses to skip them;
+  isolation is otherwise recommended (7.3).
 - **Lethal trifecta check:** `doctor --loop` warns when a session combines access to private data,
   untrusted content and an exfiltration channel (network egress, MCP servers that write externally).
 - **Docker socket:** `doctor --loop` fails when the Docker socket is reachable inside the isolation layer
@@ -365,7 +368,7 @@ ADR 0009 is the decision; this is its summary.
 | Level | Permission mode | Pauses | Isolation |
 | ----- | --------------- | ------ | --------- |
 | Attended (default) | `auto` | after every card | not required |
-| Unattended (opt-in) | `auto` | only on the stops in 6.3 | recommended |
+| Unattended (opt-in) | `auto` | only on the stops in 6.2 and 6.3 | recommended |
 | Unattended, isolated (opt-in) | `auto`, or permissions skipped | same as above | required and detected |
 
 - Skipping the agent's permission checks is refused unless `pctl` detects a container, a virtual
@@ -375,7 +378,8 @@ ADR 0009 is the decision; this is its summary.
   [SOURCE REQUIRED: how each layer can be detected reliably.]
 - Where `auto` mode is not available, only the attended level is offered, and the agent edits files
   without running commands; `pctl` runs the gate.
-- Consent comes from a person at an interactive terminal. Unattended mode needs its option on every
+- Consent comes from a person at an interactive terminal. The first unattended run without isolation
+  asks for a typed confirmation, and `pctl` refuses to start from inside a session it launched. Unattended mode needs its option on every
   run, and every run without isolation prints a one-line warning.
 - The interactive (non-loop) workflow is unaffected.
 
@@ -425,7 +429,8 @@ accepted.
   push that gets through is detected, not undone. The documentation says so and recommends isolation
   for repositories with valuable credentials or untrusted content.
 - **Remote delivery.** Pushing and notifying add credentials to the run. They stay on the host,
-  outside any isolation layer, and are off by default.
+  outside any isolation layer, and are off by default; without isolation, the agent and the gate run
+  on that same host.
 - **The position in 1.2 may be wrong.** Workstream E measures it; this spec is revised if it is.
 
 ## 12. Credits
@@ -473,11 +478,13 @@ Cited but not yet located or read; each must be read before the step that relies
 - ISTQB CTFL 4.0, CT-TAE, CT-AI and CT-SEC syllabi. [SOURCE REQUIRED: editions and sections]
 - Claude Code hooks reference (`SessionStart`). [SOURCE REQUIRED: URL]
 - `ai-jail` issue #88, `agy` issues #76 and #318, openai/codex issue #34958. [SOURCE REQUIRED: URLs]
+- From ADR 0009: deny rules for `agy -p`; how to run each agent without push credentials on the three
+  systems; how each isolation layer, and a session launched by `pctl`, is detected. [SOURCE REQUIRED]
 - Keep a Changelog 1.1.0. [SOURCE REQUIRED: read before writing `CHANGELOG.md`]
 
 ## 14. Revision history
 
-- 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks always on,
+- 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks on by default,
   isolation recommended and required only to skip them. Sections 1.2, 2, 3, 6, 7.1, 7.3, 10 and 11.
 - 2026-12-17: Proposed.
 - 2026-12-17: Reviewed against `AGENTS.md` and accepted. Changes: rule 2 reworded (worker never

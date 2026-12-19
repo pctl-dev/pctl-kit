@@ -77,7 +77,7 @@ Option 5. Three levels, the same command:
 | Level | Permission mode | Pauses | Isolation |
 | ----- | --------------- | ------ | --------- |
 | Attended (default) | `auto` | after every card | not required |
-| Unattended (opt-in) | `auto` | only on the stops of the design, 6.3 | recommended |
+| Unattended (opt-in) | `auto` | only on the stops of the design, 6.2 and 6.3 | recommended |
 | Unattended, isolated (opt-in) | `auto`, or permissions skipped | same as above | required and detected |
 
 - **Needs** Node.js, `git` and the agent. No WSL, container or Bash on Windows.
