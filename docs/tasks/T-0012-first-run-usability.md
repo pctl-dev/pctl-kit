@@ -61,8 +61,8 @@ or quality gate.
   there; the guide uses Command Prompt. Source: Microsoft Learn, "about_Execution_Policies".
 - 2026-12-19, accented output: correct in PowerShell 5.1 and Command Prompt with captured output and
   code page 65001. Later the same day the maintainer ran `init --lang pt-BR` in a Command Prompt window
-  on Windows 11: accents correct (code page not recorded). Pending: a PowerShell window, and a macOS or
-  Linux terminal.
+  and `doctor` in a Windows PowerShell 5.1 window, both on Windows 11: accents correct (code page not
+  recorded). Pending: a macOS or Linux terminal.
 - 2026-12-19, independent review: two false messages corrected (document language for `pt-PT`;
   `pctl.local.json` described as private when the project's own `.gitignore` does not cover it), and
   `init` now points to `doctor` when something needs attention. Left for T-0011, which restructures
