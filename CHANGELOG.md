@@ -31,6 +31,8 @@ included here.
 - Release checks: `CHANGELOG.md` upgrade notes and tag version (`scripts/release-check.mjs`).
 - `doctor` check `agents-md-bytes`: fails when `AGENTS.md` exceeds 24,000 bytes, the most
   Antigravity reads of a rule file (ADR 0008).
+- Getting-started guide for people who do not program, in English and Brazilian Portuguese; `init`
+  ends with its address and with a sentence to paste into the agent.
 
 ### Changed
 
@@ -46,6 +48,16 @@ included here.
 - `doctor` check `deny-secret-reads` parses `.claude/settings.json`: it requires deny rules for
   both `.env` and `.env.*`, and fails with its own message when the file is not valid JSON.
 
+- `init`, wizard and `doctor` messages in plain words, with correct Portuguese spelling. Every
+  `doctor` fix gives the exact next step, as an `npx pctl-kit` command that works without a global
+  install, and none recommends `--force`, which replaces every installed file.
+
+### Fixed
+
+- `pctl init` deleted skills and subagents the user already had in `.claude/skills/` and
+  `.claude/agents/`. It now adds only what is missing; `--force` replaces the files of the kit and
+  still deletes nothing.
+
 ### Upgrade notes
 
 - First published release: there is nothing to upgrade from the registry.
@@ -57,6 +69,10 @@ included here.
   `deny` and `ask` lists from `templates/core/.claude/settings.json` into
   `.claude/settings.json`, keeping your own entries. These rules guard against mistakes; they are
   not a security boundary (ADR 0005).
+- Scripts that compare the `message` or `fix` text of `doctor --json` must use `id` and `ok`
+  instead: the text changed.
+- `pctl sync` still replaces `.claude/skills/` and `.claude/agents/` with the content of `.agents/`.
+  Copy your own skills to `.agents/` before running it.
 - `pctl doctor` may now fail on an `AGENTS.md` over 24,000 bytes even when it has fewer than 150
   lines: move detail into `docs/`.
 

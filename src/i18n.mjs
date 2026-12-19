@@ -3,130 +3,172 @@ import { readLocalConfig, readProjectConfig, resolveBundledLocale } from "./conf
 export const MESSAGES = {
   en: {
     "init.created": "created  {file}",
-    "init.kept": "kept     {file} (exists; use --force to overwrite)",
-    "init.stacks": "Stacks: {stacks}",
-    "init.noneDetected": "none detected",
-    "init.next": "Next: open your agent and ask it to run the `adapt-harness` skill.",
-    "init.lost": "Lost at any point? Ask your agent for `help`.",
+    "init.kept": "kept     {file} (already there, not changed)",
+    "init.stacks": "Technologies found in this project: {stacks}",
+    "init.noneDetected": "none yet",
+    "init.next":
+      "Next: open your coding agent (Claude Code, Antigravity or another) in this folder, then copy and send it this sentence:",
+    "init.sentence":
+      "Read .agents/skills/adapt-harness/SKILL.md and follow it to prepare this project. Explain each step in plain words and ask for my approval before changing anything.",
+    "init.lost": 'Lost at any point? Send your agent: "Help, where are we and what can I do next?"',
+    "init.guide": "Step-by-step guide: {url}",
     "init.localizeFallbackNote":
-      "Note: `{lang}` is not a bundled locale yet; `adapt-harness` will localize the project docs on first run.",
+      "Note: the project documents were created in English, because there is no `{lang}` version yet. Your agent will propose a translation when you send it the sentence below.",
     "init.invalidExistingConfig":
-      "Warning: existing pctl.json is invalid ({reason}); keeping it untouched. Fix pctl.json or re-run with --force.",
-    "wizard.header": "pctl setup (press Enter to accept defaults)",
-    "wizard.onboarding": "Existing pctl.json detected; keeping shared project settings and configuring local machine preferences.",
-    "wizard.q1Language": "Project language for agent chat and docs [{default}]: ",
-    "wizard.q2CodeLanguage": "Code and commit language [{default}]: ",
-    "wizard.q3Agents": "Coding agents in this repo, comma-separated [{default}]: ",
-    "wizard.q4NoEmojis": "Disallow emojis in project files? (y/N) [{default}]: ",
-    "wizard.q4Note": "Optional short project preference note (Enter to skip): ",
-    "wizard.q5EnvInfo": "Local environment detected: os={os}, shell={shell} (saved to pctl.local.json).",
-    "wizard.q5PersonalLang": "Personal chat language override (Enter to use project language `{projectLang}`): ",
+      "Warning: the existing pctl.json has an error ({reason}) and was not changed. Correct it, or rename it and run: npx pctl-kit init",
+    "wizard.header":
+      "pctl setup: a few questions about this project (press Enter to accept the answer in brackets)",
+    "wizard.onboarding":
+      "This project already has a pctl.json: its settings are kept, and only the settings of this computer will be asked.",
+    "wizard.q1Language":
+      "Language for the conversation with the agent and the documents, such as en or pt-BR [{default}]: ",
+    "wizard.q2CodeLanguage":
+      "Language for names in the code and for the change history (commits) [{default}]: ",
+    "wizard.q3Agents": "Coding agents you use here, separated by commas [{default}]: ",
+    "wizard.q4NoEmojis": "Forbid emojis in project files? (y/N) [{default}]: ",
+    "wizard.q4Note": "Anything else the agent should always follow, in one sentence (Enter to skip): ",
+    "wizard.q5EnvInfo":
+      "Found on this computer: system {os}, terminal {shell} (saved in pctl.local.json, which stays only on this computer).",
+    "wizard.q5PersonalLang":
+      "Language the agent should use with you (Enter to use the project language, `{projectLang}`): ",
     "wizard.q5PersonalLangSuggest":
-      "Personal chat language override [{suggested}] (or `-` to use project language `{projectLang}`): ",
+      "Language the agent should use with you [{suggested}] (or `-` to use the project language, `{projectLang}`): ",
     "doctor.okLabel": "ok  ",
     "doctor.failLabel": "FAIL",
     "doctor.fixPrefix": "fix:",
     "doctor.summaryPass": "All checks passed.",
     "doctor.summaryFail": "{failed} of {total} checks failed.",
-    "doctor.check.agents-md.ok": "AGENTS.md exists",
-    "doctor.check.agents-md.fail": "AGENTS.md is missing",
-    "doctor.check.agents-md.fix": "Run: pctl init",
+    "doctor.check.agents-md.ok": "AGENTS.md, the rules your agent follows, exists",
+    "doctor.check.agents-md.fail": "AGENTS.md, the rules your agent follows, is missing",
+    "doctor.check.agents-md.fix":
+      "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
     "doctor.check.agents-md-size.msg": "AGENTS.md has {lines} lines (limit {limit})",
-    "doctor.check.agents-md-size.fix": "Move detail into docs/ and keep AGENTS.md as a map that points there.",
+    "doctor.check.agents-md-size.fix":
+      'Ask your agent: "Move the details of AGENTS.md to files in docs/ and leave a link to each one."',
     "doctor.check.agents-md-bytes.msg": "AGENTS.md has {bytes} bytes (Antigravity reads up to {limit})",
-    "doctor.check.agents-md-bytes.fix": "Move detail into docs/: Antigravity drops the rest of AGENTS.md past the limit.",
-    "doctor.check.import.msg": "{file} imports AGENTS.md",
-    "doctor.check.import.fix": "Add a line with @AGENTS.md to {file} so the rules live in one place.",
-    "doctor.check.gitignore-secrets.ok": ".gitignore covers secrets and local agent settings",
+    "doctor.check.agents-md-bytes.fix":
+      'Antigravity ignores the text past the limit. Ask your agent: "Move the details of AGENTS.md to files in docs/ and leave a link to each one."',
+    "doctor.check.import.msg": "{file}: line that loads the rules from AGENTS.md",
+    "doctor.check.import.fix": "Add this line to {file}: @AGENTS.md",
+    "doctor.check.gitignore-secrets.ok": ".gitignore keeps passwords, keys and personal settings out of Git",
     "doctor.check.gitignore-secrets.fail": ".gitignore lacks: {missing}",
-    "doctor.check.gitignore-secrets.fix": "Add the missing entries to .gitignore.",
-    "doctor.check.line-endings.msg": ".gitattributes normalizes line endings to LF",
-    "doctor.check.line-endings.fix": "Add `* text=auto eol=lf` to .gitattributes.",
-    "doctor.check.editorconfig.msg": ".editorconfig exists",
-    "doctor.check.editorconfig.fix": "Run: pctl init",
-    "doctor.check.agent-copies.ok": "Agent copies match .agents/",
+    "doctor.check.gitignore-secrets.fix":
+      "Add each missing entry to .gitignore, one per line, so that passwords and keys stay out of Git.",
+    "doctor.check.line-endings.msg": ".gitattributes: same line endings on Windows, macOS and Linux",
+    "doctor.check.line-endings.fix": "Add this line to .gitattributes: * text=auto eol=lf",
+    "doctor.check.editorconfig.msg": ".editorconfig: text formatting for code editors",
+    "doctor.check.editorconfig.fix":
+      "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
+    "doctor.check.agent-copies.ok": "Instructions copied for each agent match the originals in .agents/",
     "doctor.check.agent-copies.fail": "Agent copies differ: {problems}",
-    "doctor.check.agent-copies.fix": "Edit only .agents/ and run: pctl sync",
-    "doctor.check.progress.msg": "PROGRESS.md exists",
-    "doctor.check.progress.fix": "Run: pctl init",
-    "doctor.check.adr.msg": "docs/adr exists",
-    "doctor.check.adr.fix": "Run: pctl init",
-    "doctor.check.deny-secret-reads.msg": ".claude/settings.json denies reading .env and .env.*",
-    "doctor.check.deny-secret-reads.fix": 'Add "Read(**/.env)" and "Read(**/.env.*)" to permissions.deny.',
+    "doctor.check.agent-copies.fix":
+      "If you created or edited one of these files, copy it to the same place in .agents/ first. Then run: npx pctl-kit sync (it replaces the copies and deletes extra files)",
+    "doctor.check.progress.msg": "PROGRESS.md: what was done and what comes next",
+    "doctor.check.progress.fix":
+      "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
+    "doctor.check.adr.msg": "docs/adr: folder with the decisions made in the project",
+    "doctor.check.adr.fix": "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
+    "doctor.check.deny-secret-reads.msg":
+      ".claude/settings.json: block on reading .env files, where passwords are kept",
+    "doctor.check.deny-secret-reads.fix":
+      'In .claude/settings.json, add to the permissions.deny list: "Read(**/.env)", "Read(**/.env.*)"',
     "doctor.check.deny-secret-reads.invalid": ".claude/settings.json is invalid JSON: {error}",
     "doctor.check.deny-secret-reads.invalidFix":
-      "Fix the JSON syntax in .claude/settings.json: Claude Code ignores a file it cannot parse.",
+      'Claude Code ignores this file while it has the error. Ask your agent: "Fix the JSON syntax of .claude/settings.json without changing the rules."',
     "doctor.check.pctl-config.ok": "pctl.json is valid",
     "doctor.check.pctl-config.missing": "pctl.json is missing",
-    "doctor.check.pctl-config.missingFix": "Run: pctl init",
+    "doctor.check.pctl-config.missingFix":
+      "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
     "doctor.check.pctl-config.malformed": "pctl.json is invalid JSON: {error}",
-    "doctor.check.pctl-config.malformedFix": "Fix the JSON syntax in pctl.json or re-create it with: pctl init --force",
+    "doctor.check.pctl-config.malformedFix":
+      'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file and run: npx pctl-kit init',
     "doctor.check.pctl-config.invalid": "pctl.json is invalid: {errors}",
-    "doctor.check.pctl-config.invalidFix": "Fix the reported fields in pctl.json.",
+    "doctor.check.pctl-config.invalidFix":
+      "Edit pctl.json and correct the fields above. Or rename the file and run: npx pctl-kit init",
   },
   "pt-BR": {
     "init.created": "criado   {file}",
-    "init.kept": "mantido  {file} (ja existe; use --force para sobrescrever)",
-    "init.stacks": "Stacks: {stacks}",
-    "init.noneDetected": "nenhuma detectada",
-    "init.next": "Proximo passo: abra seu agente e peca para executar a skill `adapt-harness`.",
-    "init.lost": "Ficou em duvida em algum ponto? Peca `help` ao seu agente.",
+    "init.kept": "mantido  {file} (já existia, não foi alterado)",
+    "init.stacks": "Tecnologias encontradas neste projeto: {stacks}",
+    "init.noneDetected": "nenhuma ainda",
+    "init.next":
+      "Próximo passo: abra seu agente de código (Claude Code, Antigravity ou outro) nesta pasta, copie e envie esta frase:",
+    "init.sentence":
+      "Leia .agents/skills/adapt-harness/SKILL.md e siga as instruções para preparar este projeto. Explique cada etapa em palavras simples e peça minha aprovação antes de mudar qualquer coisa.",
+    "init.lost": 'Ficou em dúvida? Envie ao seu agente: "Ajuda, onde estamos e o que posso fazer agora?"',
+    "init.guide": "Guia passo a passo: {url}",
     "init.localizeFallbackNote":
-      "Nota: `{lang}` ainda nao possui templates nativos; a skill `adapt-harness` vai localizar a documentacao do projeto na primeira execucao.",
+      "Nota: os documentos do projeto foram criados em inglês, porque ainda não há versão em `{lang}`. Seu agente vai propor a tradução quando você enviar a frase abaixo.",
     "init.invalidExistingConfig":
-      "Aviso: pctl.json existente esta invalido ({reason}); mantendo o arquivo sem alteracoes. Corrija o pctl.json ou execute novamente com --force.",
-    "wizard.header": "Configuracao do pctl (aperte Enter para aceitar os padroes)",
+      "Aviso: o pctl.json existente tem um erro ({reason}) e não foi alterado. Corrija o arquivo, ou mude o nome dele e execute: npx pctl-kit init",
+    "wizard.header":
+      "Configuração do pctl: algumas perguntas sobre este projeto (aperte Enter para aceitar a resposta entre colchetes)",
     "wizard.onboarding":
-      "pctl.json ja existe neste repositorio; mantendo as regras do projeto e configurando apenas o ambiente local.",
-    "wizard.q1Language": "Idioma do projeto para conversa e documentacao [{default}]: ",
-    "wizard.q2CodeLanguage": "Idioma do codigo e commits [{default}]: ",
-    "wizard.q3Agents": "Agentes de codigo neste repositorio, separados por virgula [{default}]: ",
+      "Este projeto já tem um pctl.json: as configurações dele serão mantidas, e só as deste computador serão perguntadas.",
+    "wizard.q1Language": "Idioma da conversa com o agente e dos documentos, como pt-BR ou en [{default}]: ",
+    "wizard.q2CodeLanguage": "Idioma dos nomes no código e do histórico de mudanças (commits) [{default}]: ",
+    "wizard.q3Agents": "Agentes de código que você usa aqui, separados por vírgula [{default}]: ",
     "wizard.q4NoEmojis": "Proibir emojis nos arquivos do projeto? (s/N) [{default}]: ",
-    "wizard.q4Note": "Nota curta opcional de preferencia do projeto (Enter para pular): ",
-    "wizard.q5EnvInfo": "Ambiente local detectado: os={os}, shell={shell} (salvo em pctl.local.json).",
-    "wizard.q5PersonalLang": "Idioma pessoal de conversa (Enter para usar o idioma do projeto `{projectLang}`): ",
+    "wizard.q4Note": "Algo mais que o agente deve sempre seguir, em uma frase (Enter para pular): ",
+    "wizard.q5EnvInfo":
+      "Encontrado neste computador: sistema {os}, terminal {shell} (salvo em pctl.local.json, que fica só neste computador).",
+    "wizard.q5PersonalLang":
+      "Idioma que o agente deve usar com você (Enter para usar o idioma do projeto, `{projectLang}`): ",
     "wizard.q5PersonalLangSuggest":
-      "Idioma pessoal de conversa [{suggested}] (ou `-` para usar o idioma do projeto `{projectLang}`): ",
+      "Idioma que o agente deve usar com você [{suggested}] (ou `-` para usar o idioma do projeto, `{projectLang}`): ",
     "doctor.okLabel": "ok   ",
     "doctor.failLabel": "FALHA",
-    "doctor.fixPrefix": "correcao:",
-    "doctor.summaryPass": "Todas as verificacoes passaram.",
-    "doctor.summaryFail": "{failed} de {total} verificacoes falharam.",
-    "doctor.check.agents-md.ok": "AGENTS.md existe",
-    "doctor.check.agents-md.fail": "AGENTS.md esta ausente",
-    "doctor.check.agents-md.fix": "Execute: pctl init",
+    "doctor.fixPrefix": "correção:",
+    "doctor.summaryPass": "Todas as verificações passaram.",
+    "doctor.summaryFail": "{failed} de {total} verificações falharam.",
+    "doctor.check.agents-md.ok": "AGENTS.md, as regras que seu agente segue, existe",
+    "doctor.check.agents-md.fail": "AGENTS.md, as regras que seu agente segue, não foi encontrado",
+    "doctor.check.agents-md.fix":
+      "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
     "doctor.check.agents-md-size.msg": "AGENTS.md tem {lines} linhas (limite {limit})",
-    "doctor.check.agents-md-size.fix": "Mova detalhes para docs/ e mantenha AGENTS.md como um mapa enxuto.",
-    "doctor.check.agents-md-bytes.msg": "AGENTS.md tem {bytes} bytes (o Antigravity le ate {limit})",
-    "doctor.check.agents-md-bytes.fix": "Mova detalhes para docs/: o Antigravity descarta o resto do AGENTS.md alem do limite.",
-    "doctor.check.import.msg": "{file} importa AGENTS.md",
-    "doctor.check.import.fix": "Adicione uma linha com @AGENTS.md em {file} para centralizar as regras.",
-    "doctor.check.gitignore-secrets.ok": ".gitignore protege segredos e configuracoes locais de agentes",
-    "doctor.check.gitignore-secrets.fail": ".gitignore nao cobre: {missing}",
-    "doctor.check.gitignore-secrets.fix": "Adicione as entradas faltantes ao .gitignore.",
-    "doctor.check.line-endings.msg": ".gitattributes normaliza quebras de linha para LF",
-    "doctor.check.line-endings.fix": "Adicione `* text=auto eol=lf` ao .gitattributes.",
-    "doctor.check.editorconfig.msg": ".editorconfig existe",
-    "doctor.check.editorconfig.fix": "Execute: pctl init",
-    "doctor.check.agent-copies.ok": "Copias de agentes coincidem com .agents/",
-    "doctor.check.agent-copies.fail": "Copias de agentes divergem: {problems}",
-    "doctor.check.agent-copies.fix": "Edite apenas .agents/ e execute: pctl sync",
-    "doctor.check.progress.msg": "PROGRESS.md existe",
-    "doctor.check.progress.fix": "Execute: pctl init",
-    "doctor.check.adr.msg": "docs/adr existe",
-    "doctor.check.adr.fix": "Execute: pctl init",
-    "doctor.check.deny-secret-reads.msg": ".claude/settings.json bloqueia leitura de .env e .env.*",
-    "doctor.check.deny-secret-reads.fix": 'Adicione "Read(**/.env)" e "Read(**/.env.*)" em permissions.deny.',
-    "doctor.check.deny-secret-reads.invalid": ".claude/settings.json tem JSON invalido: {error}",
+    "doctor.check.agents-md-size.fix":
+      'Peça ao seu agente: "Mova os detalhes do AGENTS.md para arquivos em docs/ e deixe um link para cada um."',
+    "doctor.check.agents-md-bytes.msg": "AGENTS.md tem {bytes} bytes (o Antigravity lê até {limit})",
+    "doctor.check.agents-md-bytes.fix":
+      'O Antigravity ignora o texto além do limite. Peça ao seu agente: "Mova os detalhes do AGENTS.md para arquivos em docs/ e deixe um link para cada um."',
+    "doctor.check.import.msg": "{file}: linha que carrega as regras do AGENTS.md",
+    "doctor.check.import.fix": "Adicione esta linha ao {file}: @AGENTS.md",
+    "doctor.check.gitignore-secrets.ok":
+      ".gitignore mantém senhas, chaves e configurações pessoais fora do Git",
+    "doctor.check.gitignore-secrets.fail": ".gitignore não cobre: {missing}",
+    "doctor.check.gitignore-secrets.fix":
+      "Adicione cada item que falta ao .gitignore, um por linha, para que senhas e chaves fiquem fora do Git.",
+    "doctor.check.line-endings.msg": ".gitattributes: mesmas quebras de linha no Windows, macOS e Linux",
+    "doctor.check.line-endings.fix": "Adicione esta linha ao .gitattributes: * text=auto eol=lf",
+    "doctor.check.editorconfig.msg": ".editorconfig: formatação de texto para editores de código",
+    "doctor.check.editorconfig.fix":
+      "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
+    "doctor.check.agent-copies.ok": "Instruções copiadas para cada agente iguais às originais em .agents/",
+    "doctor.check.agent-copies.fail": "Cópias de agentes diferentes: {problems}",
+    "doctor.check.agent-copies.fix":
+      "Se você criou ou editou um desses arquivos, copie-o antes para o mesmo lugar em .agents/. Depois execute: npx pctl-kit sync (substitui as cópias e apaga arquivos extras)",
+    "doctor.check.progress.msg": "PROGRESS.md: o que foi feito e o que vem a seguir",
+    "doctor.check.progress.fix":
+      "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
+    "doctor.check.adr.msg": "docs/adr: pasta com as decisões tomadas no projeto",
+    "doctor.check.adr.fix": "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
+    "doctor.check.deny-secret-reads.msg":
+      ".claude/settings.json: bloqueio da leitura de arquivos .env, onde ficam senhas",
+    "doctor.check.deny-secret-reads.fix":
+      'Em .claude/settings.json, adicione à lista permissions.deny: "Read(**/.env)", "Read(**/.env.*)"',
+    "doctor.check.deny-secret-reads.invalid": ".claude/settings.json tem JSON inválido: {error}",
     "doctor.check.deny-secret-reads.invalidFix":
-      "Corrija a sintaxe JSON de .claude/settings.json: o Claude Code ignora um arquivo que nao consegue ler.",
-    "doctor.check.pctl-config.ok": "pctl.json e valido",
-    "doctor.check.pctl-config.missing": "pctl.json esta ausente",
-    "doctor.check.pctl-config.missingFix": "Execute: pctl init",
-    "doctor.check.pctl-config.malformed": "pctl.json contem JSON invalido: {error}",
-    "doctor.check.pctl-config.malformedFix": "Corrija a sintaxe JSON em pctl.json ou recrie com: pctl init --force",
-    "doctor.check.pctl-config.invalid": "pctl.json invalido: {errors}",
-    "doctor.check.pctl-config.invalidFix": "Corrija os campos indicados em pctl.json.",
+      'O Claude Code ignora este arquivo enquanto ele tiver o erro. Peça ao seu agente: "Corrija a sintaxe JSON de .claude/settings.json sem mudar as regras."',
+    "doctor.check.pctl-config.ok": "pctl.json é válido",
+    "doctor.check.pctl-config.missing": "pctl.json não foi encontrado",
+    "doctor.check.pctl-config.missingFix":
+      "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
+    "doctor.check.pctl-config.malformed": "pctl.json contém JSON inválido: {error}",
+    "doctor.check.pctl-config.malformedFix":
+      'Peça ao seu agente: "Corrija a sintaxe JSON do pctl.json." Ou mude o nome do arquivo e execute: npx pctl-kit init',
+    "doctor.check.pctl-config.invalid": "pctl.json inválido: {errors}",
+    "doctor.check.pctl-config.invalidFix":
+      "Edite o pctl.json e corrija os campos acima. Ou mude o nome do arquivo e execute: npx pctl-kit init",
   },
 };
 

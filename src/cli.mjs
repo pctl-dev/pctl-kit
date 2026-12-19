@@ -5,6 +5,7 @@ import {
   normalizeLanguageTag,
   readProjectConfig,
   resolveAgents,
+  resolveBundledLocale,
   validateProjectConfig,
 } from "./config.mjs";
 import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
@@ -32,6 +33,11 @@ Usage:
 
 Also runnable without installing via: npx pctl-kit <command>
 Persona, Context, Task, Limits: https://github.com/pctl-dev/pctl-kit`;
+
+const GUIDE_URLS = {
+  en: "https://github.com/pctl-dev/pctl-kit/blob/main/docs/getting-started.md",
+  "pt-BR": "https://github.com/pctl-dev/pctl-kit/blob/main/docs/getting-started.pt-BR.md",
+};
 
 function readVersion() {
   const manifest = new URL("../package.json", import.meta.url);
@@ -167,8 +173,10 @@ async function runInit(root, options, io) {
   if (result.needsAgentLocalization) {
     log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs }));
   }
-  log(t(outputLocale, "init.next"));
+  log(`\n${t(outputLocale, "init.next")}`);
+  log(`\n${t(outputLocale, "init.sentence")}\n`);
   log(t(outputLocale, "init.lost"));
+  log(t(outputLocale, "init.guide", { url: GUIDE_URLS[resolveBundledLocale(outputLocale)] }));
   return 0;
 }
 
@@ -184,7 +192,7 @@ function runSync(root, options, io) {
     log("ok: agent copies match .agents/");
     return 0;
   }
-  error("Agent copies differ from .agents/. Edit only .agents/ and run: pctl sync");
+  error("Agent copies differ from .agents/. Edit only .agents/ and run: npx pctl-kit sync");
   problems.forEach((problem) => error(`  ${problem}`));
   return 1;
 }

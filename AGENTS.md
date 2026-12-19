@@ -48,6 +48,8 @@ Non-negotiable boundaries:
 ## Map
 
 - `docs/vision.md`: why and where `pctl-kit` is going
+- `docs/getting-started.md`, `docs/getting-started.pt-BR.md`: first-run guide for non-developers;
+  change both together
 - `docs/references.md`: sources
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item

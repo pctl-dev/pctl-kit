@@ -1,6 +1,6 @@
 # Task: T-0012 First run that a non-developer can follow
 
-Status: Proposed
+Status: In progress
 Date: 2026-12-18
 
 ## Persona
@@ -36,16 +36,29 @@ or quality gate.
 - Out of scope: the `doctor` message structure. T-0011 changes it and runs after this card, so it
   moves the corrected text.
 - Acceptance criteria:
-  - [ ] `pt-BR` messages are spelled with accents (check: `npm test`, with a list of unaccented
+  - [x] `pt-BR` messages are spelled with accents (check: `npm test`, with a list of unaccented
     words that must not appear)
   - [ ] accented output is readable in PowerShell, Command Prompt and a macOS or Linux terminal
     (check: manual run, recorded in the notes)
-  - [ ] `init` prints a sentence to paste into the agent, in both locales (check: `npm test`)
-  - [ ] no `init` or `doctor` message uses a listed jargon term without explaining it, and every
+  - [x] `init` prints a sentence to paste into the agent, in both locales (check: `npm test`)
+  - [x] no `init` or `doctor` message uses a listed jargon term without explaining it, and every
     `fix` names a command or an edit (check: `npm test` with the term list; review)
-  - [ ] the guide exists in both languages and is linked from `README.md` (check: review)
+  - [x] the guide exists in both languages and is linked from `README.md` (check: review)
   - [ ] observations recorded and turned into cards or discarded with a reason (check: review)
-- Planned for 0.1.1. The observations (last criterion) may finish after the release, but before work
+- Planned for 0.1.0 (first set for 0.1.1; moved on 2026-12-19, before the first publication). The observations (last criterion) may finish after the release, but before work
   on 0.3 starts.
 
 ## Notes
+
+- 2026-12-19, found while writing "it does not change your files": `init` deleted skills and subagents
+  the user already had in `.claude/`, because it called `sync`, which replaces the folder.
+  Reproduced in a temporary folder and fixed here; regression tests in `test/cli.test.mjs`. `sync`
+  still replaces the folder, as documented, and the `doctor` fix says to copy own files to `.agents/`
+  first. Telling a user's file from a stale copy needs the manifest of ADR 0003.
+- 2026-12-19: the old fixes said `pctl init`, which does not exist for someone who used `npx`, and one
+  recommended `--force`, which replaces every installed file. Both are refused by a test.
+- 2026-12-19: PowerShell runs no scripts by default on Windows clients, so `npx` (`npx.ps1`) may fail
+  there; the guide uses Command Prompt. Source: Microsoft Learn, "about_Execution_Policies".
+- 2026-12-19, accented output: correct in PowerShell 5.1 and Command Prompt with captured output and
+  code page 65001. Pending: a window with the default code page, and a macOS or Linux terminal.
+- Pending: observations with two or three people.
