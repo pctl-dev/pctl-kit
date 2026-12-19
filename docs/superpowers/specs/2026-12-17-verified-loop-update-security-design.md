@@ -4,7 +4,7 @@ Status: Accepted
 Date: 2026-12-17
 Repository: pctl-kit
 Decisions: ADR 0003 (updates), ADR 0004 (verified loop), ADR 0005 (agent security), ADR 0006
-(crypto-agility), ADR 0007 (doctor warnings)
+(crypto-agility), ADR 0007 (doctor warnings), ADR 0009 (attended loop by default)
 
 ## 1. Intent and Why
 
@@ -68,7 +68,7 @@ not a multi-page spec) and moves verification out of the model and into tooling.
    veto. Merging the resulting pull request is the human gate.
 3. **Declare before writing.** Before editing, the agent declares the files it expects to touch.
    Any change outside the approved declaration stops the card (content hashes, checked by `pctl`).
-4. **Autonomy by risk class.** Low-risk cards run unattended; high-risk cards always stop for a
+4. **Autonomy by risk class.** Low-risk cards may run unattended; high-risk cards always stop for a
    human. The class is read from the card as it was before the run, so the agent cannot lower it.
 5. **Small changes.** A diff-size budget per card keeps every change reviewable.
 6. **Measure, do not assert.** Every claim that the harness helps is backed by an evaluation run on a
@@ -84,13 +84,15 @@ This position is a hypothesis, not a proven result. Workstream E exists to test 
   workflow run that built it.
 - `pctl update`: bring an installed harness up to date without overwriting user edits.
 - Tell users, inside their agent session, that an update exists and how to apply it.
-- `pctl loop`: work through a backlog of task cards unattended, one card per fresh agent session,
-  with quality verified by `pctl` itself after every card.
+- `pctl loop`: work through a backlog of task cards, with fresh agent sessions for every card and
+  quality verified by `pctl` itself after each one. It pauses after every card by default; running
+  unattended is opt-in (ADR 0009).
 - Deliver the result for human review: optionally push the loop branch and open a pull request (or
   GitLab merge request), and notify the owner, who decides from the forge or a phone.
 - Support Claude Code and Antigravity (`agy`) as first-class loop targets; publish an adapter
   contract so contributors can add Codex and others.
-- Refuse unattended mode without a sandbox layer appropriate to the operating system.
+- Keep the agent's permission checks on by default in every mode; recommend isolation, and refuse
+  to skip the checks unless isolation is detected.
 - Extend the security guide with agent-era risks and crypto-agility, including post-quantum
   migration dates from NIST.
 - Credit every project and person whose ideas PCTL adopts.
@@ -101,7 +103,8 @@ This position is a hypothesis, not a proven result. Workstream E exists to test 
   unattended.
 - Parallel or multi-agent execution in the first loop release.
 - Codex, Cursor and Copilot loop adapters (open for contributors).
-- Implementing a sandbox. PCTL detects and requires one; it does not build one.
+- Implementing a sandbox. PCTL detects one, recommends it, and requires it only to skip
+  permission checks; it does not build one.
 
 ### Anti-Goals
 
@@ -114,8 +117,8 @@ This position is a hypothesis, not a proven result. Workstream E exists to test 
 ## 3. Constraints
 
 - Node.js >= 22, ES modules, `node:test`, zero runtime dependencies.
-- Linux, macOS and Windows. Unattended mode on Windows needs WSL 2 or a devcontainer, or accepts the
-  agent's native sandbox with an explicit warning (7.3, ADR 0005). Everything else runs natively.
+- Linux, macOS and Windows, natively, `pctl loop` included: it needs Node.js, `git` and the agent,
+  without WSL, a container or Bash (7.3, ADR 0009).
 - `git` is required by `pctl loop` (branches, diffs, commits). `pctl update` works without `git`.
 - No emojis in code, templates, output or documentation.
 - Every project-facing template change lands in both `en` and `pt-BR`.
@@ -214,12 +217,7 @@ See ADR 0003.
 
 ## 6. Workstream C: The verified loop (0.3)
 
-See ADR 0004.
-
-> Proposed change (2026-12-19): ADR 0009 makes an attended loop the default, keeps the agent's
-> permission checks on, and recommends isolation instead of requiring it. While it is "Proposed",
-> this section and 7.3 describe the accepted design; if it is accepted, it prevails over the
-> isolation rules in 2, 3, 6.2, 6.4, 7.1, 7.3 and 11.
+See ADR 0004, amended by ADR 0009.
 
 ### 6.1 Task cards as the backlog
 
@@ -255,8 +253,11 @@ max-diff-lines: 300
 3. **Plan step** (fresh session): the agent returns, as JSON, the files it will touch and how each
    acceptance criterion will be proven. `pctl` compares with the card's `touches`. A plan wider than
    `touches` stops for approval on every risk class; an approved plan becomes the declaration.
-4. **Build step** (fresh session, same card): the agent edits files. It cannot run `git commit` or
-   `git push`; the adapter denies both.
+4. **Build step** (fresh session, same card): the agent edits files. It must not run `git commit` or
+   `git push`; the adapter passes deny rules for both. Such rules can be bypassed, so `pctl` records
+   `HEAD`, the local and remote branches and the remote configuration before each session, compares
+   them after it, and stops the run if any changed; when only a remote
+   branch changed, it says that another person may have pushed (ADR 0009).
 5. **Verify step** (`pctl`, no model):
    - changed files are a subset of the approved declaration (content hashes before and after);
    - no protected path changed: the card itself, `pctl.json`, `pctl.local.json`, `.pctl/`,
@@ -265,7 +266,8 @@ max-diff-lines: 300
    - deleted tests and newly skipped tests (`.skip`, `todo`, equivalent markers) are reported to the
      reviewer and stop `medium` and `high` cards;
    - diff size within `max-diff-lines`;
-   - quality gate command passes, run inside the same sandbox layer as the agent; on failure it is
+   - quality gate command passes, run inside the same isolation layer as the agent when there is
+     one, and only after the checks of files, protected paths and secrets; on failure it is
      rerun once to detect flakiness, and a flaky result is reported, never accepted;
    - secret scan on the diff (gitleaks when installed, built-in patterns otherwise; the report says
      which one ran).
@@ -275,6 +277,7 @@ max-diff-lines: 300
 7. `pctl` commits (one commit per card, trailer `PCTL-Task: T-0012`), updates card status and
    `PROGRESS.md`, and appends a JSON line to the run log with timings, tokens and cost when the
    agent reports them, and the provenance of every input (`operator`, `tool`, `model`).
+8. In attended mode, `pctl` shows the result and waits for the person before the next card.
 
 ### 6.3 Stops
 
@@ -286,10 +289,12 @@ max-diff-lines: 300
 
 ### 6.4 Isolation, state and delivery
 
-- The orchestrator runs on the host; the agent sessions and the quality gate run inside the sandbox
-  layer (7.3). Git and forge credentials stay on the host and are never mounted in the sandbox.
+- The orchestrator runs on the host. The agent sessions and the quality gate run inside an isolation
+  layer when there is one (7.3); Git and forge credentials are never mounted in it. Without one, both
+  run on the host, and the agent session runs without the credentials to push, as far as the system
+  allows [SOURCE REQUIRED: how, for each agent on the three systems].
 - Run state (lease, run log) lives in the user state directory, keyed by repository, outside the
-  working tree, so the agent cannot edit it. Only `PROGRESS.md` and card status are committed.
+  working tree. Without isolation the agent could still reach it, so it is a record, not a barrier. Only `PROGRESS.md` and card status are committed.
 - Each run works on a branch `pctl/loop/<date>-<id>` (worktree optional).
 - Delivery, chosen in `pctl.json` (`loop.deliver`):
   - `local` (default): `pctl` prints a summary and the exact command to push and open a pull request;
@@ -308,9 +313,11 @@ max-diff-lines: 300
 
 An adapter is a module that exports `probe()`, `run({ prompt, cwd, tools, limits })` and
 `parse(output)`. `pctl doctor --loop` calls `probe()`, which runs a real, cheap headless prompt
-and checks the output contract. Only adapters that pass are offered. Every adapter must deny
-`git commit`, `git push` and writes to protected paths through the agent's own permission system,
-in addition to the checks in 6.2.
+and checks the output contract, the deny rules and, where it applies, the shell block, in the mode
+used and with the person's real settings. Only adapters that pass are offered. Every adapter must pass
+deny rules for `git commit`, `git push`, secret files and writes to protected paths through the
+agent's own permission system, in addition to the checks in 6.2. These rules can be bypassed, so they
+are never the only control.
 
 | Adapter | Invocation | Status |
 | ------- | ---------- | ------ |
@@ -320,16 +327,17 @@ in addition to the checks in 6.2.
 
 `CONTRIBUTING.md` documents the adapter contract and the probe an adapter must pass.
 
-## 7. Workstream D: Security (0.3 sandbox policy, 0.4 the rest)
+## 7. Workstream D: Security (0.3 isolation policy, 0.4 the rest)
 
-See ADR 0005 (agent security) and ADR 0006 (crypto-agility).
+See ADR 0005 (agent security), amended by ADR 0009, and ADR 0006 (crypto-agility).
 
 ### 7.1 Agent-era risks
 
-- **Sandbox required for unattended mode** (7.3).
+- **Permission checks on**, unless isolation is detected and the person chooses to skip them;
+  isolation is otherwise recommended (7.3).
 - **Lethal trifecta check:** `doctor --loop` warns when a session combines access to private data,
   untrusted content and an exfiltration channel (network egress, MCP servers that write externally).
-- **Docker socket:** `doctor --loop` fails when the Docker socket is reachable inside the sandbox
+- **Docker socket:** `doctor --loop` fails when the Docker socket is reachable inside the isolation layer
   (the `ai-jail` issue #88 lesson [SOURCE REQUIRED: URL]).
 - **Supply chain:** lockfile required; `doctor` warns on unpinned GitHub Actions; third-party skills
   and MCP servers listed in `pctl.json` with a SHA-256 and a recorded reason; hooks never download
@@ -353,22 +361,27 @@ See ADR 0005 (agent security) and ADR 0006 (crypto-agility).
 - Stack packs record whether the runtime supports hybrid TLS key exchange (X25519MLKEM768), with
   version and source. [SOURCE REQUIRED per stack.]
 
-### 7.3 Sandbox policy
+### 7.3 Isolation policy
 
-`pctl loop` refuses to start unless one layer is detected:
+ADR 0009 is the decision; this is its summary.
 
-| OS | Preferred | Accepted | Last resort |
-| -- | --------- | -------- | ----------- |
-| Linux, macOS | `ai-jail` | devcontainer | agent native sandbox |
-| Windows | WSL 2 with `ai-jail` | devcontainer | agent native sandbox, with explicit warning [SOURCE REQUIRED: native Windows support of each agent's sandbox] |
+| Level | Permission mode | Pauses | Isolation |
+| ----- | --------------- | ------ | --------- |
+| Attended (default) | `auto` | after every card | not required |
+| Unattended (opt-in) | `auto` | only on the stops in 6.2 and 6.3 | recommended |
+| Unattended, isolated (opt-in) | `auto`, or permissions skipped | same as above | required and detected |
 
+- Skipping the agent's permission checks is refused unless `pctl` detects a container, a virtual
+  machine or `ai-jail` around the agent and the gate.
 - Detection runs in `pctl`, on the host, before any agent session starts, and never trusts a value
-  the agent could set (such as an environment variable written from inside the sandbox).
+  the agent could set (such as an environment variable written from inside the isolation layer).
   [SOURCE REQUIRED: how each layer can be detected reliably.]
-- With the agent's native sandbox as the only layer, the quality gate runs with the same
-  restrictions or the warning says plainly that it does not.
-- `--i-accept-no-sandbox` exists for disposable virtual machines and prints the risk each run. The
-  interactive (non-loop) workflow is unaffected.
+- Where `auto` mode is not available, only the attended level is offered, and the agent edits files
+  without running commands; `pctl` runs the gate.
+- Consent comes from a person at an interactive terminal. The first unattended run without isolation
+  asks for a typed confirmation, and `pctl` refuses to start from inside a session it launched. Unattended mode needs its option on every
+  run, and every run without isolation prints a one-line warning.
+- The interactive (non-loop) workflow is unaffected.
 
 ## 8. Workstream E: Evaluation and stack packs
 
@@ -395,7 +408,7 @@ See ADR 0005 (agent security) and ADR 0006 (crypto-agility).
 1. 0.1.x: Workstream A.
 2. 0.2: Workstream B. Comes before the loop because the loop changes templates, and repositories
    that already use PCTL must be able to receive them.
-3. 0.3: Workstream C with `claude-code` and `antigravity` adapters, plus the sandbox policy (7.3)
+3. 0.3: Workstream C with `claude-code` and `antigravity` adapters, plus the isolation policy (7.3)
    and the loop parts of 7.1.
 4. 0.4: rest of Workstream D.
 5. Then: Workstream E and stack packs. The evaluation harness may start earlier, in parallel.
@@ -411,10 +424,13 @@ accepted.
   Budgets are mandatory and defaults are conservative.
 - **Over-ceremony.** If the card format grows, it repeats SDD's verbosity problem. The card template
   has a hard length limit checked by `doctor`.
-- **Windows.** The strongest sandbox does not exist natively on Windows; unattended mode there
-  depends on WSL 2 or containers, or runs with a warned, weaker layer.
+- **Runs without isolation.** The agent's own checks can be wrong, and deny rules do not see what a
+  script does. The agent and the gate can then reach the person's files, network and credentials; a
+  push that gets through is detected, not undone. The documentation says so and recommends isolation
+  for repositories with valuable credentials or untrusted content.
 - **Remote delivery.** Pushing and notifying add credentials to the run. They stay on the host,
-  outside the sandbox, and are off by default.
+  outside any isolation layer, and are off by default; without isolation, the agent and the gate run
+  on that same host.
 - **The position in 1.2 may be wrong.** Workstream E measures it; this spec is revised if it is.
 
 ## 12. Credits
@@ -462,11 +478,14 @@ Cited but not yet located or read; each must be read before the step that relies
 - ISTQB CTFL 4.0, CT-TAE, CT-AI and CT-SEC syllabi. [SOURCE REQUIRED: editions and sections]
 - Claude Code hooks reference (`SessionStart`). [SOURCE REQUIRED: URL]
 - `ai-jail` issue #88, `agy` issues #76 and #318, openai/codex issue #34958. [SOURCE REQUIRED: URLs]
+- From ADR 0009: deny rules for `agy -p`; how to run each agent without push credentials on the three
+  systems; how each isolation layer, and a session launched by `pctl`, is detected. [SOURCE REQUIRED]
 - Keep a Changelog 1.1.0. [SOURCE REQUIRED: read before writing `CHANGELOG.md`]
 
 ## 14. Revision history
 
-- 2026-12-19: Note in section 6 pointing to ADR 0009 (Proposed).
+- 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks on by default,
+  isolation recommended and required only to skip them. Sections 1.2, 2, 3, 6, 7.1, 7.3, 10 and 11.
 - 2026-12-17: Proposed.
 - 2026-12-17: Reviewed against `AGENTS.md` and accepted. Changes: rule 2 reworded (worker never
   grades itself; review can only veto; merge is the human gate); agent never commits or pushes,

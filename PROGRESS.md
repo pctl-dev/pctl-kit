@@ -17,9 +17,9 @@
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
-- 0.3: `pctl loop` for Claude Code and Antigravity, sandbox policy, pull-request delivery and
-  notifications (ADR 0004, ADR 0005). ADR 0009 (proposed): attended by default,
-  isolation recommended instead of required.
+- 0.3: `pctl loop` for Claude Code and Antigravity, isolation policy, pull-request delivery and
+  notifications (ADR 0004, ADR 0005). ADR 0009: attended by default, isolation
+  recommended, and required only to skip permission checks.
 - 0.4: agent-era security checks and crypto-agility (ADR 0005, ADR 0006).
 - Later: evaluation workstream and stack packs.
 - Open `[SOURCE REQUIRED]` items are listed in the spec, section 13; each is resolved before the
@@ -48,3 +48,4 @@
 | 2026-12-18 | Pull request #3 merged (its red CI was a macOS runner GitHub never allocated; the re-run passed). T-0002 done; `npm-publish` environment created; `main` ruleset applied | `gh api` reads of each setting; `npm test`; doctor |
 | 2026-12-19 | ADR 0009 proposed (attended loop by default, permission checks always on, isolation recommended instead of required); card T-0012 (first-run usability) for 0.1.1 | Agent documentation and the Ralph, `bmad-loop` and `bmalph` sources read (ADR 0009); `npm test`; doctor |
 | 2026-12-19 | T-0012: plain-language messages with correct Portuguese spelling, sentence to paste into the agent, getting-started guide in two languages. Fixed: `init` deleted the user's own skills and subagents in `.claude/` | Deletion reproduced before the fix; `npm test`; doctor; first run in an empty folder |
+| 2026-12-19 | ADR 0009 accepted by the maintainer; `AGENTS.md`, ADRs 0004 and 0005, the design and the vision follow it | Review; `npm test`; doctor |
