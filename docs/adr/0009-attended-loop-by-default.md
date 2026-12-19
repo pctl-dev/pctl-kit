@@ -1,6 +1,6 @@
 # 0009: The loop keeps the agent's permission checks; isolation is recommended, not required
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-19
 
 Amends two accepted decisions:
@@ -133,5 +133,5 @@ Running in the cloud is not part of 0.3 and needs its own ADR on cost, secrets a
 - Open before the 0.3 plan is accepted [SOURCE REQUIRED]: deny rules for `agy -p`; how to run each
   agent without push credentials on the three systems; how each isolation layer, and a session
   launched by `pctl`, is detected.
-- If accepted, `AGENTS.md` (project constraints), ADR 0004 and ADR 0005 get a pointer to this ADR,
-  and the design is revised in the sections listed in its section 6.
+- `AGENTS.md` (project constraints), ADR 0004 and ADR 0005 point to this ADR, and the design follows
+  it from its 2026-12-19 revision on.

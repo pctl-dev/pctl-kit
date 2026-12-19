@@ -2,6 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-17
+Amended by: ADR 0009 (the agent session and the quality gate may run without a sandbox layer)
 
 ## Context
 

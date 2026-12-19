@@ -2,6 +2,9 @@
 
 Status: Accepted
 Date: 2026-12-17
+Amended by: ADR 0009 (isolation is recommended, and required only to skip the agent's permission
+checks; the order of layers, the native-sandbox last resort, `--i-accept-no-sandbox` and the Windows
+exception below no longer apply)
 
 ## Context
 

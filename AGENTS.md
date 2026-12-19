@@ -34,8 +34,8 @@ Done means:
 - `node bin/pctl.mjs doctor` passes on this repository
 - new behavior has a test; `PROGRESS.md` is updated
 
-Project constraints: must run identically on Linux, macOS and Windows (unattended `loop` on Windows
-needs WSL 2 or a container, or warns: ADR 0005); must never overwrite a user file without `--force`
+Project constraints: must run identically on Linux, macOS and Windows (`loop` keeps the agent's
+permission checks on; only skipping them needs a container, VM or `ai-jail`: ADR 0009); must never overwrite a user file without `--force`
 (`update` never writes to one; ADR 0003 defines "user file"); bundled project-facing templates ship in `en` and `pt-BR` with parity tests
 (ADR 0002), while internal `.agents/` skills stay in English.
 
