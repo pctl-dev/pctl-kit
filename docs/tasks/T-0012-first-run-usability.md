@@ -60,7 +60,9 @@ or quality gate.
 - 2026-12-19: PowerShell runs no scripts by default on Windows clients, so `npx` (`npx.ps1`) may fail
   there; the guide uses Command Prompt. Source: Microsoft Learn, "about_Execution_Policies".
 - 2026-12-19, accented output: correct in PowerShell 5.1 and Command Prompt with captured output and
-  code page 65001. Pending: a window with the default code page, and a macOS or Linux terminal.
+  code page 65001. Later the same day the maintainer ran `init --lang pt-BR` in a Command Prompt window
+  on Windows 11: accents correct (code page not recorded). Pending: a PowerShell window, and a macOS or
+  Linux terminal.
 - 2026-12-19, independent review: two false messages corrected (document language for `pt-PT`;
   `pctl.local.json` described as private when the project's own `.gitignore` does not cover it), and
   `init` now points to `doctor` when something needs attention. Left for T-0011, which restructures
