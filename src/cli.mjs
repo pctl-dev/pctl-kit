@@ -175,7 +175,9 @@ async function runInit(root, options, io) {
   }
   const failed = runDoctor(root).filter((check) => !check.ok);
   if (failed.length > 0) {
-    const secrets = failed.some((check) => check.id === "gitignore-secrets");
+    const secrets = failed.some(
+      (check) => check.id === "gitignore-secrets" && /\s(\.env|\*\.pem|\*\.key)/.test(check.message),
+    );
     log(`\n${t(outputLocale, secrets ? "init.attentionSecrets" : "init.attention")}`);
   }
   log(`\n${t(outputLocale, "init.next")}`);

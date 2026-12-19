@@ -67,4 +67,7 @@ or quality gate.
   the messages: failed checks that read like descriptions, and English fragments such as
   "differs: help/SKILL.md" in Portuguese output. Known and older than this card: the wizard asks for a
   personal language even when an existing `pctl.local.json` is kept.
+- 2026-12-19, two more review rounds: `init` no longer crashes on links or writes skills through them;
+  last verdict approved. Open, for the ADR 0003 work: when the whole `.claude` folder is a link,
+  `init` still creates `settings.json` through it.
 - Pending: observations with two or three people.

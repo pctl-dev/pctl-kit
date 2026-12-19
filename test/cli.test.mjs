@@ -441,6 +441,12 @@ describe("cli integration", () => {
     const kept = await captureRun(["init", root, "--yes", "--lang", "en"]);
     assert.equal(kept.code, 0);
     assert.ok(kept.stdout.includes(MESSAGES.en["init.attentionSecrets"]));
+    const ignore = join(root, "clean", ".gitignore");
+    const complete = readFileSync(ignore, "utf8");
+    writeFileSync(ignore, complete.replace("pctl.local.json", ""));
+    const personal = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(personal.stdout.includes(MESSAGES.en["init.attention"]), "no password is at stake");
+    writeFileSync(ignore, complete);
     mkdirSync(join(root, "clean", ".claude", "skills", "mine"));
     writeFileSync(join(root, "clean", ".claude", "skills", "mine", "SKILL.md"), "my own");
     const extra = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
