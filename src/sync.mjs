@@ -1,5 +1,5 @@
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { readProjectConfig } from "./config.mjs";
 
 // .agents/ is the single place where skills and subagents are edited. Each agent that reads
@@ -13,11 +13,15 @@ function toPosix(path) {
   return path.split("\\").join("/");
 }
 
+function isDirectory(path) {
+  return Boolean(statSync(path, { throwIfNoEntry: false })?.isDirectory());
+}
+
 function listFiles(dir) {
-  if (!existsSync(dir)) return [];
+  if (!isDirectory(dir)) return [];
   return readdirSync(dir, { recursive: true })
     .map((name) => join(dir, name))
-    .filter((path) => statSync(path).isFile())
+    .filter((path) => statSync(path, { throwIfNoEntry: false })?.isFile()) // skips broken links
     .map((path) => toPosix(relative(dir, path)))
     .sort();
 }
@@ -60,8 +64,54 @@ function folderPairs(root) {
 /** Returns one line per difference between .agents/ and its copies; empty when in sync. */
 export function verifyAgentCopies(root) {
   return folderPairs(root).flatMap(({ source, target, label }) =>
-    compareFolders(source, target).map((problem) => `${label}: ${problem}`),
+    existsSync(target) && !isDirectory(target)
+      ? [`${label}: is a file, not a folder; rename it before running sync`]
+      : compareFolders(source, target).map((problem) => `${label}: ${problem}`),
   );
+}
+
+/**
+ * Finds what prevents writing a file inside the project: a link (writing through it could change a
+ * folder outside the project), a file where a folder is needed, or the opposite. Returns its path
+ * relative to root, or null.
+ */
+function findObstacle(root, path) {
+  const parts = path.split("/");
+  for (let depth = 1; depth <= parts.length; depth += 1) {
+    const current = parts.slice(0, depth).join("/");
+    const stats = lstatSync(join(root, current), { throwIfNoEntry: false });
+    if (!stats) return null;
+    const expected = depth === parts.length ? stats.isFile() : stats.isDirectory();
+    if (stats.isSymbolicLink() || !expected) return current;
+  }
+  return null;
+}
+
+/**
+ * Adds the .agents/ files to each agent folder without deleting anything, for `init`: the folder may
+ * already hold the user's own skills. Files with other content are kept unless force is set; links
+ * and anything else in the way are always kept. Returns the paths kept.
+ */
+export function installAgentCopies(root, { force = false } = {}) {
+  const kept = new Set();
+  for (const { source, target, label } of folderPairs(root)) {
+    for (const file of listFiles(source)) {
+      const from = join(source, file);
+      const to = join(target, file);
+      // Reached through a link to .agents/: already up to date.
+      if (existsSync(to) && realpathSync(from) === realpathSync(to)) continue;
+      const obstacle = findObstacle(root, `${label}/${file}`);
+      if (obstacle) {
+        kept.add(obstacle);
+      } else if (existsSync(to) && !force) {
+        if (readNormalized(from) !== readNormalized(to)) kept.add(`${label}/${file}`);
+      } else {
+        mkdirSync(dirname(to), { recursive: true });
+        cpSync(from, to);
+      }
+    }
+  }
+  return [...kept];
 }
 
 /** Replaces each agent copy with the current content of .agents/. */

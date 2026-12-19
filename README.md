@@ -10,6 +10,10 @@ work well, and keeps them in step as the project grows.
 
 ## Quick start
 
+New to coding agents or to the terminal? Follow the step-by-step guide:
+[Getting started](docs/getting-started.md) |
+[Primeiros passos (Português)](docs/getting-started.pt-BR.md).
+
 ```sh
 npx pctl-kit init      # set up the harness in the current project
 npx pctl-kit doctor    # check it
@@ -17,7 +21,8 @@ npx pctl-kit doctor    # check it
 
 Installing globally (`npm install -g pctl-kit`) also exposes the short `pctl` command (`pctl init`, `pctl doctor`, `pctl sync`, `pctl detect`).
 
-Then open your agent and ask it to run the `adapt-harness` skill. It reads your stack, checks the
+Then open your agent and send it the sentence that `init` prints at the end, which starts the
+`adapt-harness` skill. It reads your stack, checks the
 official documentation and proposes the quality gate, rules and permissions for you to approve.
 Lost at any point? Ask your agent for `help`: it tells you where the work stands and what to do next.
 

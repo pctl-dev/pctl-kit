@@ -6,12 +6,13 @@
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
 - State on 2026-12-18: pull request #3 merged; private vulnerability reporting, the `npm-publish`
   environment and the `main` ruleset are active. `pctl-kit` is not on npm yet.
+- T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence and guide
+  done. Pending: accented output in real terminals; observations with people (may finish after 0.1.0).
 - Next: T-0009, the five `agy` runs on Linux or macOS (blocks the first release); then T-0007,
   first publication. T-0005 closes with the `v0.1.0` tag; T-0008 has two criteria to exercise.
 
 ## Next
 
-- 0.1.1: T-0012, a first run that a non-developer can follow.
 - Before 0.2: T-0011, doctor checks return message keys instead of English text.
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
@@ -46,4 +47,5 @@
 | 2026-12-17 | T-0008: `.github/CODEOWNERS`, ruleset for `main` in `.github/rulesets/main.json` (pull request, nine CI checks, no force push or deletion, bypass for pull requests only), documented in `CONTRIBUTING.md` and checked against `ci.yml` by `test/repository.test.mjs`. Pending: maintainer applies the ruleset | GitHub docs; `npm test`; doctor |
 | 2026-12-18 | Pull request #3 merged (its red CI was a macOS runner GitHub never allocated; the re-run passed). T-0002 done; `npm-publish` environment created; `main` ruleset applied | `gh api` reads of each setting; `npm test`; doctor |
 | 2026-12-19 | ADR 0009 proposed (attended loop by default, permission checks always on, isolation recommended instead of required); card T-0012 (first-run usability) for 0.1.1 | Agent documentation and the Ralph, `bmad-loop` and `bmalph` sources read (ADR 0009); `npm test`; doctor |
+| 2026-12-19 | T-0012: plain-language messages with correct Portuguese spelling, sentence to paste into the agent, getting-started guide in two languages. Fixed: `init` deleted the user's own skills and subagents in `.claude/` | Deletion reproduced before the fix; `npm test`; doctor; first run in an empty folder |
 | 2026-12-19 | ADR 0009 accepted by the maintainer; `AGENTS.md`, ADRs 0004 and 0005, the design and the vision follow it | Review; `npm test`; doctor |

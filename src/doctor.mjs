@@ -9,6 +9,8 @@ const AGENTS_MD_MAX_LINES = 150;
 // Antigravity reads at most this many bytes of each rule file and drops the rest (ADR 0008).
 const AGENTS_MD_MAX_BYTES = 24000;
 
+const RUN_INIT = "Run: npx pctl-kit init (it adds what is missing and does not change your files)";
+
 const REQUIRED_IGNORES = [
   ".env",
   ".env.*",
@@ -34,23 +36,23 @@ function check(id, ok, message, fix) {
 function checkAgentsMd(root) {
   const content = read(root, "AGENTS.md");
   if (content === null) {
-    return [check("agents-md", false, "AGENTS.md is missing", "Run: pctl init")];
+    return [check("agents-md", false, "AGENTS.md, the rules your agent follows, is missing", RUN_INIT)];
   }
   const lines = content.split("\n").length;
   const bytes = statSync(join(root, "AGENTS.md")).size;
   return [
-    check("agents-md", true, "AGENTS.md exists"),
+    check("agents-md", true, "AGENTS.md, the rules your agent follows, exists"),
     check(
       "agents-md-bytes",
       bytes <= AGENTS_MD_MAX_BYTES,
       `AGENTS.md has ${bytes} bytes (Antigravity reads up to ${AGENTS_MD_MAX_BYTES})`,
-      "Move detail into docs/: Antigravity drops the rest of AGENTS.md past the limit.",
+      'Antigravity ignores the text past the limit. Ask your agent: "Move the details of AGENTS.md to files in docs/ and leave a link to each one."',
     ),
     check(
       "agents-md-size",
       lines <= AGENTS_MD_MAX_LINES,
       `AGENTS.md has ${lines} lines (limit ${AGENTS_MD_MAX_LINES})`,
-      "Move detail into docs/ and keep AGENTS.md as a map that points there.",
+      'Ask your agent: "Move the details of AGENTS.md to files in docs/ and leave a link to each one."',
     ),
   ];
 }
@@ -63,8 +65,8 @@ function checkImports(root) {
       check(
         `import-${file.toLowerCase()}`,
         content.includes("@AGENTS.md"),
-        `${file} imports AGENTS.md`,
-        `Add a line with @AGENTS.md to ${file} so the rules live in one place.`,
+        `${file}: line that loads the rules from AGENTS.md`,
+        `Add this line to ${file}: @AGENTS.md`,
       ),
     );
 }
@@ -78,9 +80,9 @@ function checkGitignore(root) {
       "gitignore-secrets",
       missing.length === 0,
       missing.length === 0
-        ? ".gitignore covers secrets and local agent settings"
+        ? ".gitignore keeps passwords, keys and personal settings out of Git"
         : `.gitignore lacks: ${missing.join(", ")}`,
-      "Add the missing entries to .gitignore.",
+      "Add each missing entry to .gitignore, one per line, so that passwords and keys stay out of Git.",
     ),
   ];
 }
@@ -91,10 +93,10 @@ function checkPortability(root) {
     check(
       "line-endings",
       /eol=lf/.test(attributes),
-      ".gitattributes normalizes line endings to LF",
-      "Add `* text=auto eol=lf` to .gitattributes.",
+      ".gitattributes: same line endings on Windows, macOS and Linux",
+      "Add this line to .gitattributes: * text=auto eol=lf",
     ),
-    check("editorconfig", existsSync(join(root, ".editorconfig")), ".editorconfig exists", "Run: pctl init"),
+    check("editorconfig", existsSync(join(root, ".editorconfig")), ".editorconfig: text formatting for code editors", RUN_INIT),
   ];
 }
 
@@ -104,16 +106,16 @@ function checkAgentCopies(root) {
     check(
       "agent-copies",
       problems.length === 0,
-      problems.length === 0 ? "Agent copies match .agents/" : `Agent copies differ: ${problems.join("; ")}`,
-      "Edit only .agents/ and run: pctl sync",
+      problems.length === 0 ? "Instructions copied for each agent match the originals in .agents/" : `Agent copies differ: ${problems.join("; ")}`,
+      "If you created or edited one of these files, copy it to the same place in .agents/ first. Then run: npx pctl-kit sync (it replaces the copies and deletes extra files)",
     ),
   ];
 }
 
 function checkMemory(root) {
   return [
-    check("progress", existsSync(join(root, "PROGRESS.md")), "PROGRESS.md exists", "Run: pctl init"),
-    check("adr", existsSync(join(root, "docs", "adr")), "docs/adr exists", "Run: pctl init"),
+    check("progress", existsSync(join(root, "PROGRESS.md")), "PROGRESS.md: what was done and what comes next", RUN_INIT),
+    check("adr", existsSync(join(root, "docs", "adr")), "docs/adr: folder with the decisions made in the project", RUN_INIT),
   ];
 }
 
@@ -134,7 +136,7 @@ function checkSecretReads(root) {
         "deny-secret-reads",
         false,
         `.claude/settings.json is invalid JSON: ${error.message}`,
-        "Fix the JSON syntax in .claude/settings.json: Claude Code ignores a file it cannot parse.",
+        'Claude Code ignores this file while it has the error. Ask your agent: "Fix the JSON syntax of .claude/settings.json without changing the rules."',
       ),
     ];
   }
@@ -144,8 +146,8 @@ function checkSecretReads(root) {
     check(
       "deny-secret-reads",
       blocks(ENV_READ_RULES) && blocks(ENV_VARIANT_READ_RULES),
-      ".claude/settings.json denies reading .env and .env.*",
-      'Add "Read(**/.env)" and "Read(**/.env.*)" to permissions.deny.',
+      ".claude/settings.json: block on reading .env files, where passwords are kept",
+      'In .claude/settings.json, add to the permissions.deny list: "Read(**/.env)", "Read(**/.env.*)"',
     ),
   ];
 }
@@ -153,7 +155,7 @@ function checkSecretReads(root) {
 function checkConfig(root) {
   const { exists, data, error } = readProjectConfig(root);
   if (!exists) {
-    return [check("pctl-config", false, "pctl.json is missing", "Run: pctl init")];
+    return [check("pctl-config", false, "pctl.json is missing", RUN_INIT)];
   }
   if (error) {
     return [
@@ -161,7 +163,7 @@ function checkConfig(root) {
         "pctl-config",
         false,
         `pctl.json is invalid JSON: ${error}`,
-        "Fix the JSON syntax in pctl.json or re-create it with: pctl init --force",
+        'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file, run npx pctl-kit init and answer the questions again.',
       ),
     ];
   }
@@ -172,7 +174,7 @@ function checkConfig(root) {
         "pctl-config",
         false,
         `pctl.json is invalid: ${validation.errors.join("; ")}`,
-        "Fix the reported fields in pctl.json.",
+        "Edit pctl.json and correct the fields above. Or rename the file, run npx pctl-kit init and answer the questions again.",
       ),
     ];
   }

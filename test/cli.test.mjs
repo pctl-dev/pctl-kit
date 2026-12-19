@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { run } from "../src/cli.mjs";
 import { detectProject } from "../src/detect.mjs";
 import { formatReport, runDoctor } from "../src/doctor.mjs";
+import { MESSAGES } from "../src/i18n.mjs";
 import { initProject } from "../src/init.mjs";
 import { syncAgentCopies, verifyAgentCopies } from "../src/sync.mjs";
 
@@ -131,6 +132,93 @@ describe("init", () => {
   });
 });
 
+describe("init on a project with its own agent files", () => {
+  const own = () => [
+    join(root, ".claude", "skills", "mine", "SKILL.md"),
+    join(root, ".claude", "agents", "mine.md"),
+    join(root, ".claude", "skills", "help", "SKILL.md"),
+  ];
+
+  beforeEach(() => {
+    for (const file of own()) {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "my own");
+    }
+  });
+
+  it("keeps the user's skills and subagents, and reports the ones it did not replace", () => {
+    const result = initProject(root);
+    for (const file of own()) assert.equal(readFileSync(file, "utf8"), "my own");
+    assert.ok(result.skipped.includes(".claude/skills/help/SKILL.md"));
+    assert.ok(existsSync(join(root, ".claude", "skills", "adapt-harness", "SKILL.md")), "missing ones are added");
+  });
+
+  it("overwrites only its own files with --force, never deleting the others", () => {
+    initProject(root, { force: true });
+    const [skill, agent, help] = own();
+    assert.equal(readFileSync(skill, "utf8"), "my own");
+    assert.equal(readFileSync(agent, "utf8"), "my own");
+    assert.notEqual(readFileSync(help, "utf8"), "my own");
+  });
+
+  it("keeps a file that is in the way of a folder, and the opposite, without crashing", () => {
+    rmSync(join(root, ".claude"), { recursive: true });
+    mkdirSync(join(root, ".claude", "agents", "qa-reviewer.md"), { recursive: true });
+    writeFileSync(join(root, ".claude", "skills"), "my own");
+    for (const force of [false, true]) {
+      const { skipped } = initProject(root, { force });
+      assert.ok(skipped.includes(".claude/skills"), "names the path in the way");
+      assert.ok(skipped.includes(".claude/agents/qa-reviewer.md"));
+      assert.equal(readFileSync(join(root, ".claude", "skills"), "utf8"), "my own");
+      assert.match(runDoctor(root).find((r) => r.id === "agent-copies").message, /rename it before running sync/);
+    }
+  });
+
+  it("accepts a single skill linked to .agents/ and a broken link", () => {
+    initProject(root);
+    const help = join(root, ".claude", "skills", "help");
+    rmSync(help, { recursive: true });
+    symlinkSync(join(root, ".agents", "skills", "help"), help, "junction");
+    symlinkSync(join(root, "gone"), join(root, ".claude", "skills", "broken"), "junction");
+    for (const force of [false, true]) {
+      initProject(root, { force });
+      assert.notEqual(readFileSync(join(help, "SKILL.md"), "utf8"), "my own");
+      runDoctor(root);
+    }
+  });
+
+  it("never writes through a link to a folder elsewhere", () => {
+    const outside = mkdtempSync(join(tmpdir(), "pctl-outside-"));
+    try {
+      writeFileSync(join(outside, "SKILL.md"), "shared");
+      const skills = join(root, ".claude", "skills");
+      rmSync(join(skills, "help"), { recursive: true });
+      symlinkSync(outside, join(skills, "help"), "junction");
+      assert.ok(initProject(root, { force: true }).skipped.includes(".claude/skills/help"));
+      rmSync(skills, { recursive: true });
+      symlinkSync(outside, skills, "junction");
+      for (const force of [false, true]) {
+        assert.ok(initProject(root, { force }).skipped.includes(".claude/skills"));
+      }
+      assert.deepEqual(readdirSync(outside), ["SKILL.md"]);
+      assert.equal(readFileSync(join(outside, "SKILL.md"), "utf8"), "shared");
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a skills folder linked to .agents/, with and without --force", () => {
+    rmSync(join(root, ".claude"), { recursive: true });
+    mkdirSync(join(root, ".agents", "skills"), { recursive: true });
+    mkdirSync(join(root, ".claude"));
+    symlinkSync(join(root, ".agents", "skills"), join(root, ".claude", "skills"), "junction");
+    initProject(root);
+    initProject(root, { force: true });
+    assert.ok(existsSync(join(root, ".agents", "skills", "help", "SKILL.md")));
+    assert.deepEqual(verifyAgentCopies(root), []);
+  });
+});
+
 describe("sync", () => {
   it("detects an edited copy", () => {
     initProject(root);
@@ -151,7 +239,31 @@ describe("doctor", () => {
   it("reports a missing AGENTS.md with a fix", () => {
     const result = runDoctor(root).find((r) => r.id === "agents-md");
     assert.equal(result.ok, false);
-    assert.match(result.fix, /pctl init/);
+    assert.match(result.fix, /npx pctl-kit init/);
+  });
+
+  it("uses the en catalog text in every result, so the two copies do not drift", () => {
+    const catalog = new Set(Object.values(MESSAGES.en));
+    const check = () => {
+      for (const { id, message, fix } of runDoctor(root)) {
+        const file = id === "import-claude.md" ? "CLAUDE.md" : "GEMINI.md";
+        const asTemplate = (text) => (id.startsWith("import-") ? text.replace(file, "{file}") : text);
+        if (fix) assert.ok(catalog.has(asTemplate(fix)), `${id}: ${fix}`);
+        if (!/\d|lacks:|differ:|invalid/.test(message)) assert.ok(catalog.has(asTemplate(message)), `${id}: ${message}`);
+      }
+    };
+    check();
+    initProject(root);
+    check();
+    writeFileSync(join(root, "AGENTS.md"), "line\n".repeat(6000));
+    for (const file of ["CLAUDE.md", "GEMINI.md", ".gitignore", ".gitattributes"]) writeFileSync(join(root, file), "");
+    writeFileSync(join(root, ".claude", "skills", "help", "SKILL.md"), "edited");
+    writeFileSync(join(root, ".claude", "settings.json"), "{}");
+    writeFileSync(join(root, "pctl.json"), "{ broken");
+    check();
+    writeFileSync(join(root, ".claude", "settings.json"), "{ broken");
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ language: { docs: "" } }));
+    check();
   });
 
   it("flags an AGENTS.md that grew into a manual", () => {
@@ -174,7 +286,7 @@ describe("doctor", () => {
     assert.equal(over.ok, false);
     assert.match(over.message, /24001 bytes/);
     assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, true, "the line limit alone misses it");
-    assert.match(formatReport([over], "pt-BR"), /24001 bytes \(o Antigravity le ate 24000\)/);
+    assert.match(formatReport([over], "pt-BR"), /24001 bytes \(o Antigravity lê até 24000\)/);
   });
 
   it("flags a CLAUDE.md that does not import AGENTS.md", () => {
@@ -217,7 +329,7 @@ describe("doctor", () => {
     const malformed = find();
     assert.equal(malformed.ok, false);
     assert.match(malformed.message, /invalid JSON/);
-    assert.match(formatReport([malformed], "pt-BR"), /JSON invalido/);
+    assert.match(formatReport([malformed], "pt-BR"), /JSON inválido/);
   });
 
   it("ships deny rules that cover force pushes in any position, for Bash and PowerShell", () => {
@@ -241,7 +353,7 @@ describe("doctor", () => {
     rmSync(join(root, "pctl.json"));
     const missing = runDoctor(root).find((r) => r.id === "pctl-config");
     assert.equal(missing.ok, false);
-    assert.match(missing.fix, /pctl init/);
+    assert.match(missing.fix, /npx pctl-kit init/);
 
     writeFileSync(join(root, "pctl.json"), "{ invalid");
     const malformed = runDoctor(root).find((r) => r.id === "pctl-config");
@@ -269,9 +381,9 @@ describe("doctor", () => {
     assert.equal(results.find((r) => r.id === "pctl-config").message, "pctl.json is missing");
     const ptReport = formatReport(results, "pt-BR");
     assert.match(ptReport, /FALHA/);
-    assert.match(ptReport, /pctl\.json esta ausente/);
-    assert.match(ptReport, /correcao:/);
-    assert.match(ptReport, /verificacoes falharam/);
+    assert.match(ptReport, /pctl\.json não foi encontrado/);
+    assert.match(ptReport, /correção:/);
+    assert.match(ptReport, /verificações falharam/);
   });
 });
 
@@ -300,7 +412,45 @@ describe("cli integration", () => {
     const config = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
     assert.deepEqual(config.language, { communication: "pt-BR", docs: "pt-BR", code: "en" });
     assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /## Contexto/);
-    assert.match(res.stdout, /Proximo passo/);
+    assert.match(res.stdout, /Próximo passo/);
+  });
+
+  it("ends init with a sentence to paste into the agent and a guide that exists, in both locales", async () => {
+    for (const lang of ["en", "pt-BR"]) {
+      const res = await captureRun(["init", join(root, lang), "--yes", "--lang", lang]);
+      assert.equal(res.code, 0);
+      const lines = res.stdout.split("\n");
+      assert.ok(lines.includes(MESSAGES[lang]["init.sentence"]), `${lang}: the sentence is alone on its line`);
+      const skill = MESSAGES[lang]["init.sentence"].match(/\.agents\/\S+\.md/)[0];
+      assert.ok(existsSync(join(root, lang, skill)), `${lang}: the sentence names an installed file`);
+      const guide = res.stdout.match(/blob\/main\/(docs\/\S+\.md)/)[1];
+      assert.ok(existsSync(join(import.meta.dirname, "..", guide)), `${lang}: ${guide} exists`);
+    }
+  });
+
+  it("names the language the documents were really created in", async () => {
+    const res = await captureRun(["init", root, "--yes", "--lang", "pt-PT"]);
+    assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /## Contexto/);
+    assert.match(res.stdout, /em `pt-PT`, por isso eles foram criados em `pt-BR`/);
+  });
+
+  it("points to doctor only when the project still needs attention", async () => {
+    const clean = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(!clean.stdout.includes(MESSAGES.en["init.attention"]));
+    writeFileSync(join(root, ".gitignore"), "node_modules\n");
+    const kept = await captureRun(["init", root, "--yes", "--lang", "en"]);
+    assert.equal(kept.code, 0);
+    assert.ok(kept.stdout.includes(MESSAGES.en["init.attentionSecrets"]));
+    const ignore = join(root, "clean", ".gitignore");
+    const complete = readFileSync(ignore, "utf8");
+    writeFileSync(ignore, complete.replace("pctl.local.json", ""));
+    const personal = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(personal.stdout.includes(MESSAGES.en["init.attention"]), "no password is at stake");
+    writeFileSync(ignore, complete);
+    mkdirSync(join(root, "clean", ".claude", "skills", "mine"));
+    writeFileSync(join(root, "clean", ".claude", "skills", "mine", "SKILL.md"), "my own");
+    const extra = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(extra.stdout.includes(MESSAGES.en["init.attention"]));
   });
 
   it("prefers detected project language (en) over pt-BR OS locale on pctl init --yes", async () => {
@@ -352,7 +502,7 @@ describe("cli integration", () => {
 
     const textRes = await captureRun(["doctor", root], { env: { LANG: "en_US.UTF-8" } });
     assert.equal(textRes.code, 0);
-    assert.match(textRes.stdout, /Todas as verificacoes passaram\./);
+    assert.match(textRes.stdout, /Todas as verificações passaram\./);
   });
 
   it("warns on stderr and avoids silently entering team-onboarding when pctl.json is malformed or invalid", async () => {

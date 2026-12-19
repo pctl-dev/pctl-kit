@@ -11,7 +11,7 @@ import {
   validateProjectConfig,
 } from "./config.mjs";
 import { detectProject, detectProjectLanguage } from "./detect.mjs";
-import { syncAgentCopies } from "./sync.mjs";
+import { installAgentCopies } from "./sync.mjs";
 
 const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "templates");
 const CORE_DIR = join(TEMPLATES_ROOT, "core");
@@ -167,7 +167,7 @@ export function initProject(root, options = {}) {
 
   writeJsonIfAllowed(root, "pctl.json", config, { force, created, skipped });
   writeJsonIfAllowed(root, "pctl.local.json", localConfig, { force, created, skipped });
-  syncAgentCopies(root);
+  skipped.push(...installAgentCopies(root, { force }));
 
   return {
     created,
