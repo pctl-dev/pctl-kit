@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -159,6 +159,30 @@ describe("init on a project with its own agent files", () => {
     assert.equal(readFileSync(skill, "utf8"), "my own");
     assert.equal(readFileSync(agent, "utf8"), "my own");
     assert.notEqual(readFileSync(help, "utf8"), "my own");
+  });
+
+  it("keeps a file that is in the way of a folder, and the opposite, without crashing", () => {
+    rmSync(join(root, ".claude"), { recursive: true });
+    mkdirSync(join(root, ".claude", "agents", "qa-reviewer.md"), { recursive: true });
+    writeFileSync(join(root, ".claude", "skills"), "my own");
+    for (const force of [false, true]) {
+      const { skipped } = initProject(root, { force });
+      assert.ok(skipped.includes(".claude/skills/help/SKILL.md"));
+      assert.ok(skipped.includes(".claude/agents/qa-reviewer.md"));
+      assert.equal(readFileSync(join(root, ".claude", "skills"), "utf8"), "my own");
+      assert.equal(runDoctor(root).find((r) => r.id === "agent-copies").ok, false);
+    }
+  });
+
+  it("accepts a skills folder linked to .agents/, with and without --force", () => {
+    rmSync(join(root, ".claude"), { recursive: true });
+    mkdirSync(join(root, ".agents", "skills"), { recursive: true });
+    mkdirSync(join(root, ".claude"));
+    symlinkSync(join(root, ".agents", "skills"), join(root, ".claude", "skills"), "junction");
+    initProject(root);
+    initProject(root, { force: true });
+    assert.ok(existsSync(join(root, ".agents", "skills", "help", "SKILL.md")));
+    assert.deepEqual(verifyAgentCopies(root), []);
   });
 });
 
@@ -369,6 +393,21 @@ describe("cli integration", () => {
       const guide = res.stdout.match(/blob\/main\/(docs\/\S+\.md)/)[1];
       assert.ok(existsSync(join(import.meta.dirname, "..", guide)), `${lang}: ${guide} exists`);
     }
+  });
+
+  it("names the language the documents were really created in", async () => {
+    const res = await captureRun(["init", root, "--yes", "--lang", "pt-PT"]);
+    assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /## Contexto/);
+    assert.match(res.stdout, /em `pt-PT`, por isso eles foram criados em `pt-BR`/);
+  });
+
+  it("points to doctor only when the project still needs attention", async () => {
+    const clean = await captureRun(["init", join(root, "clean"), "--yes", "--lang", "en"]);
+    assert.ok(!clean.stdout.includes(MESSAGES.en["init.attention"]));
+    writeFileSync(join(root, ".gitignore"), "node_modules\n");
+    const kept = await captureRun(["init", root, "--yes", "--lang", "en"]);
+    assert.equal(kept.code, 0);
+    assert.ok(kept.stdout.includes(MESSAGES.en["init.attention"]));
   });
 
   it("prefers detected project language (en) over pt-BR OS locale on pctl init --yes", async () => {

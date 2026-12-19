@@ -28,7 +28,7 @@ describe("i18n catalog", () => {
 
   it("spells pt-BR messages with accents", () => {
     const unaccented =
-      /\b(nao|ja|voce|ate|esta ausente|proximo|duvida|peca|invalid[oa]|codigo|historico|padrao|padroes|repositorio|sera|serao|so|tambem|copias?|alem|le|possui|ultim[oa]|necessari[oa]|usuario|diretorio|\w+(?:cao|coes|sao|soes))\b/i;
+      /\b(nao|ja|voce|ate|esta ausente|proximo|duvida|peca|invalid[oa]|codigo|historico|padrao|padroes|repositorio|sera|serao|so|tambem|copias?|alem|le|possui|ultim[oa]|necessari[oa]|usuario|preferencia|e valid[oa]|a lista|diretorio|\w+(?:cao|coes|sao|soes))\b/i;
     for (const [key, value] of Object.entries(MESSAGES["pt-BR"])) {
       assert.doesNotMatch(value, unaccented, `pt-BR.${key}`);
     }

@@ -10,10 +10,12 @@ export const MESSAGES = {
       "Next: open your coding agent (Claude Code, Antigravity or another) in this folder, then copy and send it this sentence:",
     "init.sentence":
       "Read .agents/skills/adapt-harness/SKILL.md and follow it to prepare this project. Explain each step in plain words and ask for my approval before changing anything.",
+    "init.attention":
+      "Something in this project still needs attention, such as passwords that Git could include. To see what and how to fix it, run: npx pctl-kit doctor",
     "init.lost": 'Lost at any point? Send your agent: "Help, where are we and what can I do next?"',
     "init.guide": "Step-by-step guide: {url}",
     "init.localizeFallbackNote":
-      "Note: the project documents were created in English, because there is no `{lang}` version yet. Your agent will propose a translation when you send it the sentence below.",
+      "Note: there is no `{lang}` version of the project documents yet, so they were created in `{used}`. Your agent will propose a translation when you send it the sentence below.",
     "init.invalidExistingConfig":
       "Warning: the existing pctl.json has an error ({reason}) and was not changed. Correct it, or rename it and run: npx pctl-kit init",
     "wizard.header":
@@ -28,7 +30,7 @@ export const MESSAGES = {
     "wizard.q4NoEmojis": "Forbid emojis in project files? (y/N) [{default}]: ",
     "wizard.q4Note": "Anything else the agent should always follow, in one sentence (Enter to skip): ",
     "wizard.q5EnvInfo":
-      "Found on this computer: system {os}, terminal {shell} (saved in pctl.local.json, which stays only on this computer).",
+      "Found on this computer: system {os}, terminal {shell} (for pctl.local.json, the file with the settings of this computer).",
     "wizard.q5PersonalLang":
       "Language the agent should use with you (Enter to use the project language, `{projectLang}`): ",
     "wizard.q5PersonalLangSuggest":
@@ -81,10 +83,10 @@ export const MESSAGES = {
       "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
     "doctor.check.pctl-config.malformed": "pctl.json is invalid JSON: {error}",
     "doctor.check.pctl-config.malformedFix":
-      'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file and run: npx pctl-kit init',
+      'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file, run npx pctl-kit init and answer the questions again.',
     "doctor.check.pctl-config.invalid": "pctl.json is invalid: {errors}",
     "doctor.check.pctl-config.invalidFix":
-      "Edit pctl.json and correct the fields above. Or rename the file and run: npx pctl-kit init",
+      "Edit pctl.json and correct the fields above. Or rename the file, run npx pctl-kit init and answer the questions again.",
   },
   "pt-BR": {
     "init.created": "criado   {file}",
@@ -95,10 +97,12 @@ export const MESSAGES = {
       "Próximo passo: abra seu agente de código (Claude Code, Antigravity ou outro) nesta pasta, copie e envie esta frase:",
     "init.sentence":
       "Leia .agents/skills/adapt-harness/SKILL.md e siga as instruções para preparar este projeto. Explique cada etapa em palavras simples e peça minha aprovação antes de mudar qualquer coisa.",
+    "init.attention":
+      "Algo neste projeto ainda precisa de atenção, como senhas que o Git poderia incluir. Para ver o que é e como corrigir, execute: npx pctl-kit doctor",
     "init.lost": 'Ficou em dúvida? Envie ao seu agente: "Ajuda, onde estamos e o que posso fazer agora?"',
     "init.guide": "Guia passo a passo: {url}",
     "init.localizeFallbackNote":
-      "Nota: os documentos do projeto foram criados em inglês, porque ainda não há versão em `{lang}`. Seu agente vai propor a tradução quando você enviar a frase abaixo.",
+      "Nota: ainda não há versão dos documentos do projeto em `{lang}`, por isso eles foram criados em `{used}`. Seu agente vai propor a tradução quando você enviar a frase abaixo.",
     "init.invalidExistingConfig":
       "Aviso: o pctl.json existente tem um erro ({reason}) e não foi alterado. Corrija o arquivo, ou mude o nome dele e execute: npx pctl-kit init",
     "wizard.header":
@@ -111,7 +115,7 @@ export const MESSAGES = {
     "wizard.q4NoEmojis": "Proibir emojis nos arquivos do projeto? (s/N) [{default}]: ",
     "wizard.q4Note": "Algo mais que o agente deve sempre seguir, em uma frase (Enter para pular): ",
     "wizard.q5EnvInfo":
-      "Encontrado neste computador: sistema {os}, terminal {shell} (salvo em pctl.local.json, que fica só neste computador).",
+      "Encontrado neste computador: sistema {os}, terminal {shell} (para o pctl.local.json, o arquivo com as configurações deste computador).",
     "wizard.q5PersonalLang":
       "Idioma que o agente deve usar com você (Enter para usar o idioma do projeto, `{projectLang}`): ",
     "wizard.q5PersonalLangSuggest":
@@ -165,10 +169,10 @@ export const MESSAGES = {
       "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
     "doctor.check.pctl-config.malformed": "pctl.json contém JSON inválido: {error}",
     "doctor.check.pctl-config.malformedFix":
-      'Peça ao seu agente: "Corrija a sintaxe JSON do pctl.json." Ou mude o nome do arquivo e execute: npx pctl-kit init',
+      'Peça ao seu agente: "Corrija a sintaxe JSON do pctl.json." Ou mude o nome do arquivo, execute npx pctl-kit init e responda às perguntas de novo.',
     "doctor.check.pctl-config.invalid": "pctl.json inválido: {errors}",
     "doctor.check.pctl-config.invalidFix":
-      "Edite o pctl.json e corrija os campos acima. Ou mude o nome do arquivo e execute: npx pctl-kit init",
+      "Edite o pctl.json e corrija os campos acima. Ou mude o nome do arquivo, execute npx pctl-kit init e responda às perguntas de novo.",
   },
 };
 

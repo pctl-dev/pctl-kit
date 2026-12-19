@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { readProjectConfig } from "./config.mjs";
 
@@ -14,7 +14,7 @@ function toPosix(path) {
 }
 
 function listFiles(dir) {
-  if (!existsSync(dir)) return [];
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return [];
   return readdirSync(dir, { recursive: true })
     .map((name) => join(dir, name))
     .filter((path) => statSync(path).isFile())
@@ -64,17 +64,35 @@ export function verifyAgentCopies(root) {
   );
 }
 
+/** True when a path that must be a folder is a file, or the path of the file is a folder. */
+function isBlocked(target, file) {
+  const parts = file.split("/");
+  const folders = parts.map((_, index) => join(target, ...parts.slice(0, index)));
+  const to = join(target, file);
+  return (
+    folders.some((path) => existsSync(path) && !statSync(path).isDirectory()) ||
+    (existsSync(to) && !statSync(to).isFile())
+  );
+}
+
 /**
  * Adds the .agents/ files to each agent folder without deleting anything, for `init`: the folder may
- * already hold the user's own skills. Files with other content are kept unless force is set.
+ * already hold the user's own skills. Files with other content are kept unless force is set, and so
+ * is anything of another type in the way (a file where a folder is needed, or the opposite).
  * Returns the paths kept.
  */
 export function installAgentCopies(root, { force = false } = {}) {
   const kept = [];
   for (const { source, target, label } of folderPairs(root)) {
+    // A folder linked to .agents/ is already up to date.
+    if (existsSync(target) && realpathSync(source) === realpathSync(target)) continue;
     for (const file of listFiles(source)) {
       const from = join(source, file);
       const to = join(target, file);
+      if (isBlocked(target, file)) {
+        kept.push(`${label}/${file}`);
+        continue;
+      }
       if (existsSync(to) && !force) {
         if (readNormalized(from) !== readNormalized(to)) kept.push(`${label}/${file}`);
         continue;

@@ -73,6 +73,7 @@ included here.
   instead: the text changed.
 - `pctl sync` still replaces `.claude/skills/` and `.claude/agents/` with the content of `.agents/`.
   Copy your own skills to `.agents/` before running it.
+- Running `pctl init` again no longer refreshes `.claude/` after an edit in `.agents/`: use `pctl sync`.
 - `pctl doctor` may now fail on an `AGENTS.md` over 24,000 bytes even when it has fewer than 150
   lines: move detail into `docs/`.
 

@@ -163,7 +163,7 @@ function checkConfig(root) {
         "pctl-config",
         false,
         `pctl.json is invalid JSON: ${error}`,
-        'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file and run: npx pctl-kit init',
+        'Ask your agent: "Fix the JSON syntax of pctl.json." Or rename the file, run npx pctl-kit init and answer the questions again.',
       ),
     ];
   }
@@ -174,7 +174,7 @@ function checkConfig(root) {
         "pctl-config",
         false,
         `pctl.json is invalid: ${validation.errors.join("; ")}`,
-        "Edit pctl.json and correct the fields above. Or rename the file and run: npx pctl-kit init",
+        "Edit pctl.json and correct the fields above. Or rename the file, run npx pctl-kit init and answer the questions again.",
       ),
     ];
   }

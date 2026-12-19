@@ -171,7 +171,10 @@ async function runInit(root, options, io) {
   const stacksText = result.detected.stacks.join(", ") || t(outputLocale, "init.noneDetected");
   log(`\n${t(outputLocale, "init.stacks", { stacks: stacksText })}`);
   if (result.needsAgentLocalization) {
-    log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs }));
+    log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs, used: result.bundledLocale }));
+  }
+  if (runDoctor(root).some((check) => !check.ok)) {
+    log(`\n${t(outputLocale, "init.attention")}`);
   }
   log(`\n${t(outputLocale, "init.next")}`);
   log(`\n${t(outputLocale, "init.sentence")}\n`);

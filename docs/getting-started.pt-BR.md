@@ -41,7 +41,9 @@ npx pctl-kit init
 Na primeira vez, o `npx` pergunta se pode baixar o `pctl-kit`: digite `y` e aperte Enter. Em seguida
 vêm algumas perguntas. Se tiver dúvida em alguma, aperte Enter para aceitar a resposta sugerida.
 
-Os arquivos que já existem no projeto são mantidos como estão.
+Os arquivos que já existem no projeto são mantidos como estão. Se o comando disser que algo ainda
+precisa de atenção, execute `npx pctl-kit doctor`: ele lista o que corrigir e como. Isso é comum em um
+projeto que já tinha seu próprio `.gitignore` ou suas próprias instruções para agentes.
 
 ## 4. Converse com seu agente
 
@@ -70,7 +72,7 @@ Você não precisa abrir nem editar esses arquivos. Se tiver curiosidade:
 | `docs/guides/` | Orientações de segurança e acessibilidade para o agente |
 | `.agents/`, `.claude/` | Instruções passo a passo que o agente usa, e suas permissões |
 | `pctl.json` | Escolhas do projeto inteiro, como o idioma |
-| `pctl.local.json` | Configurações só do seu computador; não são compartilhadas |
+| `pctl.local.json` | Configurações só do seu computador; não compartilhe |
 | `.gitignore` | Arquivos que o Git deve deixar de fora, como senhas |
 | `.gitattributes`, `.editorconfig` | Mantêm os arquivos de texto iguais em todos os computadores |
 
