@@ -38,7 +38,7 @@ or quality gate.
 - Acceptance criteria:
   - [x] `pt-BR` messages are spelled with accents (check: `npm test`, with a list of unaccented
     words that must not appear)
-  - [ ] accented output is readable in PowerShell, Command Prompt and a macOS or Linux terminal
+  - [x] accented output is readable in PowerShell, Command Prompt and a macOS or Linux terminal
     (check: manual run, recorded in the notes)
   - [x] `init` prints a sentence to paste into the agent, in both locales (check: `npm test`)
   - [x] no `init` or `doctor` message uses a listed jargon term without explaining it, and every
@@ -62,7 +62,10 @@ or quality gate.
 - 2026-12-19, accented output: correct in PowerShell 5.1 and Command Prompt with captured output and
   code page 65001. Later the same day the maintainer ran `init --lang pt-BR` in a Command Prompt window
   and `doctor` in a Windows PowerShell 5.1 window, both on Windows 11: accents correct (code page not
-  recorded). Pending: a macOS or Linux terminal.
+  recorded).
+- 2026-12-22, accented output on macOS 26.6 (`zsh`, `LANG="pt_BR.UTF-8"`, Node 26.13.1): `init --yes
+  --lang pt-BR` and `doctor` run against a temporary folder; all Portuguese accents rendered
+  correctly (`Próximo passo`, `instruções`, `configurações`, `válido`, `verificações`).
 - 2026-12-19, independent review: two false messages corrected (document language for `pt-PT`;
   `pctl.local.json` described as private when the project's own `.gitignore` does not cover it), and
   `init` now points to `doctor` when something needs attention. Left for T-0011, which restructures
