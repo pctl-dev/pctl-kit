@@ -10,7 +10,7 @@ for repositories that already installed the harness, even when the answer is "No
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-17
+## [0.1.0] - 2026-12-22
 
 First release published on npm. Versions 0.0.1 and 0.0.2 were never published; their changes are
 included here.

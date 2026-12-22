@@ -9,8 +9,7 @@
 - T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence, guide and
   accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
 - Next: T-0009 is done (macOS confirmed the five `agy` runs); proceed to T-0007, first publication
-  on npm (after updating the 0.1.0 date in `CHANGELOG.md`). T-0005 closes with the `v0.1.0` tag;
-  T-0008 has two criteria to exercise.
+  on npm. T-0005 closes with the `v0.1.0` tag; T-0008 has two criteria to exercise.
 
 ## Next
 
