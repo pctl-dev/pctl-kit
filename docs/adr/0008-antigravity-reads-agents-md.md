@@ -22,9 +22,10 @@ Sources read on 2026-12-17:
   imports the file; `GEMINI.md` is the default context file name. The page states that, for unpaid
   tier and Google One users, Gemini CLI was replaced by Antigravity CLI on 2026-06-18.
 
-Experiment with `agy` 1.6.0 on Windows 11, recorded in T-0009: `AGENTS.md` alone is loaded, also
-from a subfolder; a bare `@RULES.md` in `GEMINI.md` loads nothing; `@[rules](RULES.md)` loads the
-file; an `AGENTS.md` of 30,069 bytes is cut at the limit and a rule at its end is lost.
+Experiments with `agy` 1.6.0 on Windows 11 and `agy` 1.5.23 on macOS 26.6, recorded in T-0009:
+`AGENTS.md` alone is loaded, also from a subfolder; a bare `@RULES.md` in `GEMINI.md` loads
+nothing; `@[rules](RULES.md)` loads the file; an `AGENTS.md` over 24,000 bytes (30,069 bytes on
+Windows; 30,042 bytes on macOS) is cut at the limit and a rule at its end is lost.
 
 ## Options considered
 
@@ -52,7 +53,8 @@ when `AGENTS.md` exceeds 24,000 bytes. The `import-gemini.md` check stays, for G
   open in T-0009.
 - The 150-line limit and the 24,000-byte limit are independent: long lines can pass the first and
   fail the second.
-- The experiment covers Windows only. Linux and macOS are pending in T-0009; if they differ, this
+- The experiments cover Windows 11 and macOS 26.6, with identical results (Linux was not run
+  separately; Antigravity documents no OS differences). If a future release or OS differs, this
   ADR is revised.
 - If Antigravity changes its limit or its file list, the check and this ADR change with it; the
   sources above are the ones to re-read.

@@ -6,10 +6,11 @@
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
 - State on 2026-12-18: pull request #3 merged; private vulnerability reporting, the `npm-publish`
   environment and the `main` ruleset are active. `pctl-kit` is not on npm yet.
-- T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence and guide
-  done. Pending: accented output in real terminals; observations with people (may finish after 0.1.0).
-- Next: T-0009, the five `agy` runs on Linux or macOS (blocks the first release); then T-0007,
-  first publication. T-0005 closes with the `v0.1.0` tag; T-0008 has two criteria to exercise.
+- T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence, guide and
+  accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
+- Next: T-0009 is done (macOS confirmed the five `agy` runs); proceed to T-0007, first publication
+  on npm (after updating the 0.1.0 date in `CHANGELOG.md`). T-0005 closes with the `v0.1.0` tag;
+  T-0008 has two criteria to exercise.
 
 ## Next
 
@@ -49,3 +50,4 @@
 | 2026-12-19 | ADR 0009 proposed (attended loop by default, permission checks always on, isolation recommended instead of required); card T-0012 (first-run usability) for 0.1.1 | Agent documentation and the Ralph, `bmad-loop` and `bmalph` sources read (ADR 0009); `npm test`; doctor |
 | 2026-12-19 | T-0012: plain-language messages with correct Portuguese spelling, sentence to paste into the agent, getting-started guide in two languages. Fixed: `init` deleted the user's own skills and subagents in `.claude/` | Deletion reproduced before the fix; `npm test`; doctor; first run in an empty folder |
 | 2026-12-19 | ADR 0009 accepted by the maintainer; `AGENTS.md`, ADRs 0004 and 0005, the design and the vision follow it | Review; `npm test`; doctor |
+| 2026-12-22 | T-0009 closed and ADR 0008 updated after macOS 26.6 (`agy` 1.5.23) confirmed all five instruction-loading setups; T-0012 accented `pt-BR` output confirmed on macOS (`zsh`, `pt_BR.UTF-8`) | Five `agy -p` runs (T-0009); `init`/`doctor` run on macOS (T-0012); `npm test`; doctor |
