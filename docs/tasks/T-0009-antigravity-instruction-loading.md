@@ -1,6 +1,6 @@
 # Task: T-0009 Verify how Antigravity loads project instructions
 
-Status: In progress (waiting for the Linux or macOS run)
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -34,8 +34,8 @@ Maintainer who ships Antigravity as a first-class target and must not ship a fil
 - Constraints: both locales; no symlinks or hard links in the repository (vision, principle 2).
 - Acceptance criteria:
   - [x] documentation read and cited in the card notes (check: review)
-  - [ ] experiment result recorded per OS in the card notes (check: review)
-  - [ ] doctor fails on a project where `agy` would not load the rules (check: `npm test`)
+  - [x] experiment result recorded per OS in the card notes (check: review)
+  - [x] doctor fails on a project where `agy` would not load the rules (check: `npm test`)
 - Blocks T-0007: the first release must not ship an Antigravity setup that is known to be unverified.
 
 ## Notes
@@ -66,22 +66,34 @@ the project codeword from the instructions already in context.
 | `GEMINI.md` with `@[rules](RULES.md)`, codeword only in `RULES.md` | codeword found |
 | `AGENTS.md` of 30,069 bytes, one codeword at the start and one at the end | first found, second UNKNOWN; the agent reported the file as truncated |
 
-Linux or macOS: pending, maintainer step. Same five setups.
+### Experiment, macOS 26.6, `agy` 1.5.23 (2026-12-22)
+
+Same five setups in throwaway git repositories, one fresh `agy -p` session each, asked not to use
+tools and to report the project codeword from the instructions already in context.
+
+| Setup | Answer |
+| --- | --- |
+| `AGENTS.md` only, session started in a subfolder | codeword found |
+| `AGENTS.md` plus the template `GEMINI.md` (`@AGENTS.md`) | codeword found |
+| `GEMINI.md` with a bare `@RULES.md`, codeword only in `RULES.md` | UNKNOWN |
+| `GEMINI.md` with `@[rules](RULES.md)`, codeword only in `RULES.md` | codeword found |
+| `AGENTS.md` of 30,042 bytes, one codeword at the start and one at the end | first found, second UNKNOWN; the agent reported the file as truncated (`<truncated 6075 bytes>`) |
 
 ### Outcome
 
-The template works on Windows because Antigravity reads `AGENTS.md` itself, not because of the
-import line, which it treats as a file reference. Decision in ADR 0008: keep `@AGENTS.md` for
-Gemini CLI, correct the note in both `GEMINI.md` templates, and add the doctor check
+The template works on Windows and macOS because Antigravity reads `AGENTS.md` itself, not because
+of the import line, which it treats as a file reference. Decision in ADR 0008: keep `@AGENTS.md`
+for Gemini CLI, correct the note in both `GEMINI.md` templates, and add the doctor check
 `agents-md-bytes` (fails above 24,000 bytes), the failure an Antigravity user can actually hit.
 
 Not covered by `doctor`: the 20,000-token aggregate budget, under which Antigravity can demote
 `AGENTS.md` to a pointer when global rules are large, and `@[label](path)` expansion before the
-byte limit. The third criterion stays open until the Linux or macOS run confirms the same behavior.
+byte limit. The macOS run confirmed the exact same behavior as Windows, closing the remaining
+acceptance criteria.
 
 ### Review
 
 First review (qa-reviewer, separate session): rejected for an overclaim in ADR 0008 ("a green
 `doctor` gets the whole `AGENTS.md`") and a missing qualifier on the Gemini CLI date. Both fixed.
 
-Re-review: approved. Waiting for the Linux or macOS run (maintainer).
+Re-review: approved. The macOS run on 2026-12-22 confirmed the same five setups.
