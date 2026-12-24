@@ -1,0 +1,38 @@
+# Task: T-0021 Quality gate: coverage, package, linter and mutation
+
+Status: Proposed
+Date: 2026-12-24
+
+## Persona
+
+Maintainer with a QA background who wants tools, not promises, to stop a defect.
+
+## Context
+
+- Why this task exists: the suite was green while four of seven defects injected into T-0011 went unnoticed.
+- Input data: ADR 0011 (needs acceptance first); `.github/workflows/ci.yml`; `.github/rulesets/main.json`.
+
+## Task
+
+1. Kill the survivors that matter first: one test per entry of `REQUIRED_IGNORES` (each one missing makes
+   `doctor` fail and name it), and the exact limits of 150 lines and 24,000 bytes.
+2. Cover what the CLI tests skip: the `sync` command and the interactive wizard called through `run`.
+3. Add minimum coverage to one CI combination, and the package smoke test on the three systems.
+4. Add the linter job; fix what it reports instead of switching rules off.
+5. Add the weekly mutation workflow and record the first score in the notes.
+6. Maintainer step: switch on secret scanning, push protection and code scanning, and update the ruleset.
+
+## Limits
+
+- Constraints: `npm test` needs no install; the pull-request gate does not get noticeably slower than today.
+- Acceptance criteria:
+  - [ ] removing any entry of `REQUIRED_IGNORES` fails a test (check: `npm test` on a mutated copy)
+  - [ ] a change that lowers coverage below the minimum fails CI (check: throwaway pull request, as in T-0008)
+  - [ ] the packed file installs and passes `init` and `doctor` on Linux, macOS and Windows (check: CI job)
+  - [ ] mutation score of `src/` recorded (check: workflow run linked in the notes)
+  - [ ] ruleset and `ci.yml` list the same checks (check: `npm test`)
+
+## Notes
+
+Baseline of 2026-12-24 in ADR 0011. On that day the GitHub API reported secret scanning, push protection
+and Dependabot security updates as disabled and code scanning as not configured.
