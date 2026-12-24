@@ -166,8 +166,8 @@ async function runInit(root, options, io) {
     envLocale: environment.locale,
   });
 
-  result.created.forEach((file) => log(t(outputLocale, "init.created", { file })));
-  result.skipped.forEach((file) => log(t(outputLocale, "init.kept", { file })));
+  for (const file of result.created) log(t(outputLocale, "init.created", { file }));
+  for (const file of result.skipped) log(t(outputLocale, "init.kept", { file }));
   const stacksText = result.detected.stacks.join(", ") || t(outputLocale, "init.noneDetected");
   log(`\n${t(outputLocale, "init.stacks", { stacks: stacksText })}`);
   if (result.needsAgentLocalization) {
@@ -197,7 +197,7 @@ function runSync(root, options, io) {
       error(`Put the real file or folder there and run: npx pctl-kit sync`);
       return 1;
     }
-    syncAgentCopies(root).forEach((line) => log(line));
+    for (const line of syncAgentCopies(root)) log(line);
     return 0;
   }
   const problems = verifyAgentCopies(root);
@@ -206,7 +206,7 @@ function runSync(root, options, io) {
     return 0;
   }
   error("Agent copies differ from .agents/. Edit only .agents/ and run: npx pctl-kit sync");
-  problems.forEach((problem) => error(`  ${inline(problem)}`));
+  for (const problem of problems) error(`  ${inline(problem)}`);
   return 1;
 }
 

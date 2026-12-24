@@ -1,0 +1,9 @@
+{
+  "name": "pctl-kit-mutation",
+  "private": true,
+  "description": "Mutation testing, installed only by .github/workflows/mutation.yml (ADR 0011).",
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/tap-runner": "10.2.0"
+  }
+}

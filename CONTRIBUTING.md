@@ -12,13 +12,25 @@ npm test
 node bin/pctl.mjs doctor
 ```
 
-No install step: there are no dependencies.
+No install step: the kit has no dependencies. CI also runs these on each pull request:
+
+```sh
+npm run coverage   # fails below the minimum in package.json
+npm run smoke      # packs, installs and uses the package
+npm ci --ignore-scripts && npm run lint
+```
+
+Mutation testing runs every week and by hand before a release (`.github/workflows/mutation.yml`): it
+changes the code in small ways and checks that a test fails. See
+[ADR 0011](docs/adr/0011-quality-strategy.md).
 
 ## Ground rules
 
 - Read `AGENTS.md`. It applies to people as much as to agents.
 - One change per pull request, with a test when behavior changes.
 - No new runtime dependency without an ADR (`docs/adr/`).
+- A change in `src/` or `templates/` needs a `qa-reviewer` verdict from a session that did not write it
+  (ADR 0011). A person merges.
 - Everything must work on Linux, macOS and Windows.
 - Cite sources for any claim about how a tool or framework behaves.
 - If your change alters what `pctl init` installs in other repositories, add an entry under
@@ -27,7 +39,8 @@ No install step: there are no dependencies.
 
 ## How a release is made
 
-1. A release pull request moves the `Unreleased` entries in `CHANGELOG.md` under the new version and
+1. Run the `mutation` workflow; its score must not be lower than in the last release. Then a release pull
+   request moves the `Unreleased` entries in `CHANGELOG.md` under the new version and
    date, and sets the same version in `package.json`. `npm test` fails if the entry or its upgrade
    notes are missing.
 2. After it is merged, the maintainer tags the resulting commit on `main` `v<version>` and pushes the

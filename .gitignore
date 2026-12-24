@@ -27,3 +27,7 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# Mutation testing (tools/mutation)
+.stryker-tmp/
+reports/

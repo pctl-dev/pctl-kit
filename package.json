@@ -1,6 +1,6 @@
 {
   "name": "pctl-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Harness engineering kit for AI coding agents. One command sets up instructions, skills, quality gates and safety rails that work across Claude Code, Codex, Antigravity and others.",
   "type": "module",
   "bin": {
@@ -17,6 +17,9 @@
   },
   "scripts": {
     "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-include=scripts/release-check.mjs --test-coverage-lines=95 --test-coverage-branches=85",
+    "lint": "biome lint --error-on-warnings",
+    "smoke": "node scripts/package-smoke.mjs",
     "doctor": "node bin/pctl.mjs doctor",
     "sync": "node bin/pctl.mjs sync"
   },
@@ -40,5 +43,8 @@
   "homepage": "https://github.com/pctl-dev/pctl-kit#readme",
   "bugs": {
     "url": "https://github.com/pctl-dev/pctl-kit/issues"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
   }
 }
