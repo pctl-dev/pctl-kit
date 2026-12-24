@@ -349,9 +349,23 @@ describe("sync", () => {
 
       installAgentCopies(root, { force: true });
       assert.throws(() => syncAgentCopies(root), { message: `${reported} is a link` }, name);
+      assert.ok(verifyAgentCopies(root).join("\n").includes(`${reported} is a link, so it is not copied`), name);
       assert.deepEqual(readdirSync(join(root, ".claude"), { recursive: true }).sort(), before, name);
       assert.equal(readFileSync(join(own, "SKILL.md"), "utf8"), "my own", name);
     }
+  });
+
+  it("accepts links in .claude/ that lead to .agents/, but not a link inside .agents/", () => {
+    initProject(root);
+    const skills = join(root, ".claude", "skills");
+    rmSync(join(skills, "help"), { recursive: true });
+    symlinkSync(join(root, ".agents", "skills", "help"), join(skills, "help"), "junction");
+    assert.deepEqual(verifyAgentCopies(root), [], "one skill");
+    rmSync(skills, { recursive: true });
+    symlinkSync(join(root, ".agents", "skills"), skills, "junction");
+    assert.deepEqual(verifyAgentCopies(root), [], "the whole folder");
+    symlinkSync(tmpdir(), join(root, ".agents", "skills", "x"), "junction");
+    assert.match(verifyAgentCopies(root).join("\n"), /\.agents\/skills\/x is a link, so it is not copied/);
   });
 
   it("does not say that the copies match when .agents/ is a link that leads elsewhere", () => {
@@ -366,6 +380,7 @@ describe("sync", () => {
     const copy = join(root, ".claude", "skills", "help", "SKILL.md");
     const folder = join(root, ".agents", "skills", "help");
     for (const [path, blocked, normal] of [
+      [join(root, ".agents"), 0o000, 0o755],
       [folder, 0o444, 0o755],
       [folder, 0o000, 0o755],
       [join(folder, "SKILL.md"), 0o000, 0o644],
@@ -373,6 +388,7 @@ describe("sync", () => {
       chmodSync(path, blocked);
       try {
         assert.throws(() => syncAgentCopies(root), { code: "EACCES" });
+        if (path.endsWith(".agents")) continue; // verify stops with the same error
         assert.match(verifyAgentCopies(root).join("\n"), /^\.claude\/skills: cannot be checked: EACCES/);
         assert.equal(runDoctor(root).find((r) => r.id === "agent-copies").ok, false);
       } finally {
@@ -799,6 +815,10 @@ describe("cli integration", () => {
     writeFileSync(join(root, ".claude", "skills", "x\n  ok    forged"), "");
     const verify = await captureRun(["sync", root, "--verify"]);
     assert.match(verify.stderr, /extra: x {3}ok {4}forged/);
+    symlinkSync("gone", join(root, ".agents", "skills", "y\ncopied   \u001b[2Kforged"));
+    const sync = await captureRun(["sync", root]);
+    assert.equal(sync.code, 1);
+    assert.match(sync.stderr, /^Nothing was changed: \.agents\/skills\/y copied {3}\ufffd\[2Kforged is a link\.\n/);
   });
 
   it("filters what the interactive setup shows from a config of the project", async () => {

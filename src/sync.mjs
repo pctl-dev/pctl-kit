@@ -52,11 +52,11 @@ function isSameFolder(a, b) {
 }
 
 function compareCopies(root, { folder, source, target }) {
-  if (isSameFolder(source, target)) return []; // one is a link to the other
   if (existsSync(target) && !statOrNull(target)?.isDirectory()) {
     return ["is a file, not a folder; rename it before running sync"];
   }
   const { files, problems } = readSource(root, folder);
+  if (problems.length === 0 && isSameFolder(source, target)) return []; // the copy is a link to the source
   const copies = existsSync(target) ? listFiles(target) : { files: [], others: [] };
   // The copies may be reached through a link: here they are only read.
   const isThere = (file) => statOrNull(join(target, file))?.isFile() ?? false;

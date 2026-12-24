@@ -18,8 +18,10 @@
 ## Next
 
 - From T-0012 and T-0011, no card yet: failed checks that read like descriptions, and English details
-  ("differs: help/SKILL.md", `pctl.json` field errors) in `pt-BR` `doctor` output;
-  `doctor` crashes with `EISDIR` when `AGENTS.md` is a folder (also in 0.1.0).
+  ("differs: help/SKILL.md", `pctl.json` field errors) in `pt-BR` `doctor` output.
+- From the review of the 0.1.1 fix, no card yet: `doctor` misses an extra file in a skill of `.claude/` that is
+  a link; it stops without a report when `.agents` cannot be read; flag emoji made of tag characters
+  are shown broken.
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
@@ -58,3 +60,4 @@
 | 2026-12-22 | T-0009 closed and ADR 0008 updated after macOS 26.6 (`agy` 1.5.23) confirmed all five instruction-loading setups; T-0012 accented `pt-BR` output confirmed on macOS (`zsh`, `pt_BR.UTF-8`) | Five `agy -p` runs (T-0009); `init`/`doctor` run on macOS (T-0012); `npm test`; doctor |
 | 2026-12-24 | T-0011: doctor checks return catalog keys instead of English text parsed by regular expressions; `level: "warn"` supported in the report and exit code (ADR 0007); tests for missing, unused and mismatched keys | `npm test`; doctor; output compared with 0.1.0; mutations; independent `qa-reviewer` session: approved (card notes) |
 | 2026-12-24 | T-0008 done: a direct push to `main` was refused and a pull request with failing checks was blocked. T-0013 done: 0.2 plan and ADR 0010 accepted, design corrected, cards T-0014 to T-0020 opened. ADR 0011 (quality strategy), ADR 0012 (source watch) and cards T-0021 to T-0024 proposed | `git push` refused (GH013); `gh pr view 11`; documentation and `npx` experiments listed in the plan; StrykerJS, linters and package install tried in a scratch copy (ADR 0011); `npm test`; doctor |
+| 2026-12-24 | Fix for 0.1.1: in a repository with hostile links or names, `init` and `sync` write and delete nothing outside the project and copy nothing through a link, and text from the project cannot disguise the output (ADR 0013) | Three rounds of independent review (two versions rejected); 1,320 link cases; output compared with 0.1.0; `npm test`; doctor |

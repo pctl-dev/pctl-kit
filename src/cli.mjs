@@ -193,7 +193,7 @@ function runSync(root, options, io) {
   if (!options.verify) {
     const obstacle = findSyncObstacle(root);
     if (obstacle) {
-      error(`Nothing was changed: ${obstacle.path} ${obstacle.reason}.`);
+      error(`Nothing was changed: ${inline(obstacle.path)} ${obstacle.reason}.`);
       error(`Put the real file or folder there and run: npx pctl-kit sync`);
       return 1;
     }

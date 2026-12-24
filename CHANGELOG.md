@@ -40,6 +40,8 @@ for repositories that already installed the harness, even when the answer is "No
   keeps the link, now also with `--force`.
 - If `.agents/` has links, also to other places of the same project, put the real files there: `sync` stops
   and `doctor` fails until they are replaced. Links in `.claude/` that lead to `.agents/` are still accepted.
+- `doctor` also fails now when `.agents`, `.agents/skills` or `.agents/agents` is a file, and when
+  `.claude/skills` has a broken link: remove it or put the real content there.
 
 ## [0.1.0] - 2026-12-22
 
