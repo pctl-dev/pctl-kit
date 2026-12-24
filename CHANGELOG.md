@@ -10,6 +10,8 @@ for repositories that already installed the harness, even when the answer is "No
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
 ### Added
 
 - `doctor` can report warnings: shown with their own label and fix, they do not change the exit code
