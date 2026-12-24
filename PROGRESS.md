@@ -14,7 +14,9 @@
   T-0020. Before its code: T-0021 (quality gate, in progress) and T-0022 (this repository runs on its own
   harness).
 - ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0023 (follow trusted sources, a person merges), T-0024
-  (threat model and abuse tests, before the release) and T-0025 (prompt injection).
+  (threat model and abuse tests, before the release) and T-0025 (prompt injection). Proposed: T-0026
+  (measured `qa-reviewer`, specialized subagents), T-0027 (risk, techniques and defects in the harness) and
+  T-0028 (a harness that learns from its use). What is missing of CTFL and CT-GenAI: `docs/istqb-map.md`.
 
 ## Next
 

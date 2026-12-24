@@ -54,7 +54,7 @@ Non-negotiable boundaries:
 - `docs/vision.md`: why and where `pctl-kit` is going
 - `docs/getting-started.md`, `docs/getting-started.pt-BR.md`: first-run guide for non-developers;
   change both together
-- `docs/references.md`: sources
+- `docs/references.md`: sources; `docs/istqb-map.md`: what PCTL covers of CTFL and CT-GenAI, and what is missing
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item
 - `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans

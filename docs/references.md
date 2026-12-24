@@ -7,7 +7,7 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
   Bazzana, Alessandro Collino, Olivier Denoo, Bruno Legeard. Brazilian Portuguese edition by BSTQB:
   https://bstqb.qa/files/syllabus_ct-genai_1.1br.pdf. Relevant sections: 2.1.1 (prompt structure),
   2.1.2 (prompting techniques), 2.3 (evaluating output), 3.1 (hallucinations, reasoning errors,
-  biases), 3.2 (privacy and security), 5.1.1 (shadow AI), 5.2.2 (prompt libraries in teams).
+  biases), 3.2 (privacy and security), 3.3 (energy), 4.1.3 (agents), 5.1.1 (shadow AI), 5.2.2 (prompt libraries in teams).
   ISTQB is a registered trademark of the International Software Testing Qualifications Board.
 - Schulhoff, S. et al. *The Prompt Report: A Systematic Survey of Prompting Techniques*.
   arXiv:2406.06608, 2024.
@@ -68,8 +68,8 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
 
 ## Quality strategy (read 2026-12-24)
 
-- ISTQB. *Certified Tester Foundation Level Syllabus*, v4.0.1, 2024, sections 1.3, 1.5.3, 2.2.1, 2.2.2 and
-  4.3.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+- ISTQB. *Certified Tester Foundation Level Syllabus*, v4.0.1, 2024, sections 1.3, 1.4.4, 1.5.3,
+  2.1.6, 2.2, 3.1, 3.2, 4.2 to 4.4, 5.1.3, 5.1.5, 5.2 to 5.3.1, 5.4, 5.5 and 6.2; how PCTL uses it: [istqb-map.md](istqb-map.md): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 - Böckeler, B. *Harness engineering for coding agent users*, 2026 (guides and sensors):
   https://www.martinfowler.com/articles/harness-engineering.html
 - Node.js 22. Command-line options (test coverage limits):
