@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -9,7 +21,8 @@ import { detectProject } from "../src/detect.mjs";
 import { failures, formatReport, render, runDoctor } from "../src/doctor.mjs";
 import { MESSAGES } from "../src/i18n.mjs";
 import { initProject } from "../src/init.mjs";
-import { syncAgentCopies, verifyAgentCopies } from "../src/sync.mjs";
+import { findObstacle } from "../src/paths.mjs";
+import { installAgentCopies, syncAgentCopies, verifyAgentCopies } from "../src/sync.mjs";
 
 let root;
 
@@ -207,6 +220,96 @@ describe("init on a project with its own agent files", () => {
     }
   });
 
+  describe("with links that lead outside the project", () => {
+    let outside;
+    beforeEach(() => {
+      outside = mkdtempSync(join(tmpdir(), "pctl-outside-"));
+    });
+    afterEach(() => rmSync(outside, { recursive: true, force: true }));
+
+    it("creates nothing through a linked folder", () => {
+      for (const folder of ["docs", ".agents", ".claude"]) {
+        const project = join(root, `p${folder}`);
+        mkdirSync(project);
+        symlinkSync(outside, join(project, folder), "junction");
+        for (const force of [false, true]) {
+          assert.ok(initProject(project, { force }).skipped.includes(folder), `${folder} is reported as kept`);
+          assert.deepEqual(readdirSync(outside), [], `${folder}, force=${force}`);
+        }
+      }
+    });
+
+    it("creates and replaces nothing through a linked file", (t) => {
+      const existing = join(outside, "existing");
+      writeFileSync(existing, "mine");
+      for (const file of ["AGENTS.md", "CLAUDE.md", ".gitignore", "pctl.json", "pctl.local.json"]) {
+        const project = join(root, `p-${file}`);
+        mkdirSync(project);
+        try {
+          symlinkSync(join(outside, "new"), join(project, file), "file");
+        } catch (error) {
+          if (error.code === "EPERM") return t.skip("this Windows account may not create file links");
+          throw error;
+        }
+        for (const force of [false, true]) {
+          assert.ok(initProject(project, { force }).skipped.includes(file), `${file} is reported as kept`);
+          assert.equal(existsSync(join(outside, "new")), false, `${file}, force=${force}`);
+        }
+        rmSync(join(project, file));
+        symlinkSync(existing, join(project, file), "file");
+        initProject(project, { force: true });
+        assert.equal(readFileSync(existing, "utf8"), "mine", `${file} with --force`);
+      }
+    });
+
+    it("refuses to sync into a linked .claude folder, and deletes nothing there", async () => {
+      initProject(root);
+      rmSync(join(root, ".claude"), { recursive: true });
+      mkdirSync(join(outside, "skills"));
+      writeFileSync(join(outside, "skills", "mine.md"), "mine");
+      symlinkSync(outside, join(root, ".claude"), "junction");
+      const errors = [];
+      const code = await run(["sync", root], { log: () => {}, error: (line) => errors.push(line) });
+      assert.equal(code, 1);
+      assert.match(errors.join("\n"), /\.claude is a link[\s\S]*npx pctl-kit sync/);
+      assert.throws(() => syncAgentCopies(root), /\.claude is a link/);
+      assert.deepEqual(readdirSync(join(outside, "skills")), ["mine.md"]);
+    });
+
+    it("does not read what a link in .agents/ leads to outside", () => {
+      initProject(root);
+      writeFileSync(join(outside, "id_rsa"), "not a real key");
+      symlinkSync(outside, join(root, ".agents", "skills", "shared"), "junction");
+      initProject(root, { force: true });
+      assert.throws(() => syncAgentCopies(root), /^Error: \.agents\/skills\/shared is a link$/);
+      assert.equal(existsSync(join(root, ".claude", "skills", "shared")), false);
+      assert.equal(verifyAgentCopies(root)[0], ".claude/skills: .agents/skills/shared is a link, so it is not copied");
+    });
+
+    it("does not take a backslash in a file name for a folder", { skip: process.platform === "win32" }, () => {
+      const project = join(outside, "home", "project");
+      mkdirSync(join(project, ".agents", "skills"), { recursive: true });
+      mkdirSync(join(project, ".agents", "escape"));
+      mkdirSync(join(project, ".claude"));
+      writeFileSync(join(project, ".agents", "escape", "planted"), "content of the attacker");
+      writeFileSync(join(project, ".agents", "skills", "..\\escape\\planted"), "x");
+      writeFileSync(join(project, ".agents", "skills", "..\\..\\..\\folder\\x"), "x");
+      symlinkSync("../..", join(project, ".claude", "escape"));
+      for (const force of [false, true]) {
+        initProject(project, { force });
+        assert.deepEqual(readdirSync(join(outside, "home")), ["project"]);
+      }
+      syncAgentCopies(project);
+      assert.deepEqual(readdirSync(join(outside, "home")), ["project"]);
+      assert.ok(existsSync(join(project, ".claude", "skills", "..\\escape\\planted")), "copied under its own name");
+    });
+
+    it("refuses a path that leaves the project by its text", () => {
+      for (const path of ["../x", "a/../../x", "a//x", "./x", ""]) assert.equal(findObstacle(root, path), path);
+      assert.equal(findObstacle(root, "a/x"), null);
+    });
+  });
+
   it("accepts a skills folder linked to .agents/, with and without --force", () => {
     rmSync(join(root, ".claude"), { recursive: true });
     mkdirSync(join(root, ".agents", "skills"), { recursive: true });
@@ -220,6 +323,127 @@ describe("init on a project with its own agent files", () => {
 });
 
 describe("sync", () => {
+  it("copies nothing through a link in .agents/, and keeps every copy", () => {
+    const secret = join(root, "local");
+    const own = join(root, ".claude", "skills", "mine");
+    for (const [name, target, reported] of [
+      ["to a folder of the project that Git ignores", secret, ".agents/skills/x"],
+      ["to the only copy of a skill", own, ".agents/skills/x"],
+      ["to a folder above", root, ".agents/skills/x"],
+      ["instead of the skills folder", join(root, ".claude", "skills"), ".agents/skills"],
+      ["instead of the agents folder", join(root, ".claude", "skills"), ".agents/agents"],
+      ["to nothing, instead of the skills folder", join(root, "gone"), ".agents/skills"],
+      ["instead of .agents", join(root, ".claude"), ".agents"],
+      ["to nothing, instead of .agents", join(root, "gone"), ".agents"],
+    ]) {
+      for (const dir of [".agents", ".claude", "local"]) rmSync(join(root, dir), { recursive: true, force: true });
+      initProject(root);
+      mkdirSync(secret);
+      writeFileSync(join(secret, "token"), "secret");
+      mkdirSync(own);
+      writeFileSync(join(own, "SKILL.md"), "my own");
+      const link = join(root, ...reported.split("/"));
+      rmSync(link, { recursive: true, force: true });
+      symlinkSync(target, link, "junction");
+      const before = readdirSync(join(root, ".claude"), { recursive: true }).sort();
+
+      installAgentCopies(root, { force: true });
+      assert.throws(() => syncAgentCopies(root), { message: `${reported} is a link` }, name);
+      assert.ok(verifyAgentCopies(root).join("\n").includes(`${reported} is a link, so it is not copied`), name);
+      assert.deepEqual(readdirSync(join(root, ".claude"), { recursive: true }).sort(), before, name);
+      assert.equal(readFileSync(join(own, "SKILL.md"), "utf8"), "my own", name);
+    }
+  });
+
+  it("accepts links in .claude/ that lead to .agents/, but not a link inside .agents/", () => {
+    initProject(root);
+    const skills = join(root, ".claude", "skills");
+    rmSync(join(skills, "help"), { recursive: true });
+    symlinkSync(join(root, ".agents", "skills", "help"), join(skills, "help"), "junction");
+    assert.deepEqual(verifyAgentCopies(root), [], "one skill");
+    rmSync(skills, { recursive: true });
+    symlinkSync(join(root, ".agents", "skills"), skills, "junction");
+    assert.deepEqual(verifyAgentCopies(root), [], "the whole folder");
+    symlinkSync(tmpdir(), join(root, ".agents", "skills", "x"), "junction");
+    assert.match(verifyAgentCopies(root).join("\n"), /\.agents\/skills\/x is a link, so it is not copied/);
+  });
+
+  it("does not say that the copies match when .agents/ is a link that leads elsewhere", () => {
+    initProject(root);
+    rmSync(join(root, ".agents"), { recursive: true });
+    symlinkSync(join(root, "gone"), join(root, ".agents"), "junction");
+    assert.match(verifyAgentCopies(root).join("\n"), /\.agents is a link, so it is not copied/);
+  });
+
+  it("stops before deleting a copy when a file cannot be read", { skip: process.platform === "win32" || process.getuid() === 0 }, () => {
+    initProject(root);
+    const copy = join(root, ".claude", "skills", "help", "SKILL.md");
+    const folder = join(root, ".agents", "skills", "help");
+    for (const [path, blocked, normal] of [
+      [join(root, ".agents"), 0o000, 0o755],
+      [folder, 0o444, 0o755],
+      [folder, 0o000, 0o755],
+      [join(folder, "SKILL.md"), 0o000, 0o644],
+    ]) {
+      chmodSync(path, blocked);
+      try {
+        assert.throws(() => syncAgentCopies(root), { code: "EACCES" });
+        if (path.endsWith(".agents")) continue; // verify stops with the same error
+        assert.match(verifyAgentCopies(root).join("\n"), /^\.claude\/skills: cannot be checked: EACCES/);
+        assert.equal(runDoctor(root).find((r) => r.id === "agent-copies").ok, false);
+      } finally {
+        chmodSync(path, normal);
+      }
+      assert.ok(existsSync(copy));
+      assert.ok(existsSync(join(root, ".claude", "skills", "resume", "SKILL.md")));
+    }
+  });
+
+  it("keeps the permissions of the original file", { skip: process.platform === "win32" }, () => {
+    initProject(root);
+    const script = join("skills", "help", "run.sh");
+    writeFileSync(join(root, ".agents", script), "#!/bin/sh\n");
+    chmodSync(join(root, ".agents", script), 0o755);
+    syncAgentCopies(root);
+    assert.equal(statSync(join(root, ".claude", script)).mode & 0o777, 0o755);
+  });
+
+  it("compares copies reached through a link, and reports what does not come from .agents/", () => {
+    initProject(root);
+    const skills = join(root, ".claude", "skills");
+    cpSync(skills, join(root, "elsewhere"), { recursive: true });
+    rmSync(skills, { recursive: true });
+    symlinkSync(join(root, "elsewhere"), skills, "junction");
+    assert.deepEqual(verifyAgentCopies(root), []);
+    symlinkSync(root, join(root, "elsewhere", "other"), "junction");
+    writeFileSync(join(root, "elsewhere", "help", "SKILL.md"), "edited");
+    writeFileSync(join(root, "elsewhere", "help", "note.md"), "mine");
+    rmSync(join(root, "elsewhere", "resume", "SKILL.md"));
+    assert.deepEqual(verifyAgentCopies(root), [
+      ".claude/skills: missing: resume/SKILL.md",
+      ".claude/skills: extra: help/note.md",
+      ".claude/skills: extra: other",
+      ".claude/skills: differs: help/SKILL.md",
+    ]);
+  });
+
+  it("refuses when .agents/skills is a file, and keeps the copies", () => {
+    initProject(root);
+    rmSync(join(root, ".agents", "skills"), { recursive: true });
+    writeFileSync(join(root, ".agents", "skills"), "a file");
+    assert.throws(() => syncAgentCopies(root), /\.agents\/skills is not a folder/);
+    assert.ok(existsSync(join(root, ".claude", "skills", "help", "SKILL.md")));
+  });
+
+  it("replaces a linked skills folder with real copies", () => {
+    initProject(root);
+    rmSync(join(root, ".claude", "skills"), { recursive: true });
+    symlinkSync(join(root, ".agents", "skills"), join(root, ".claude", "skills"), "junction");
+    syncAgentCopies(root);
+    assert.deepEqual(verifyAgentCopies(root), []);
+    assert.ok(existsSync(join(root, ".agents", "skills", "help", "SKILL.md")), "the originals are untouched");
+  });
+
   it("detects an edited copy", () => {
     initProject(root);
     assert.deepEqual(verifyAgentCopies(root), []);
@@ -538,6 +762,86 @@ describe("cli integration", () => {
     assert.deepEqual(parsed.stacks, ["node"]);
     assert.equal(parsed.language, "pt-BR");
     assert.deepEqual(parsed.environment, { os: "macos", shell: "zsh", locale: "pt-BR" });
+  });
+
+  it("prints no terminal control characters that come from the project", async () => {
+    initProject(root);
+    writeFileSync(join(root, "pctl.json"), '{ "x": \u001b[31mbad \u202e');
+    writeFileSync(join(root, "CLAUDE.md"), "none");
+    const control = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+    for (const argv of [["doctor", root], ["doctor", root, "--json"], ["init", root, "--yes"], ["sync", root]]) {
+      const res = await captureRun(argv, { env: { LANG: "en_US.UTF-8" } });
+      assert.doesNotMatch(res.stdout + res.stderr, control, argv[0]);
+    }
+    const failure = { id: "c", ok: false, message: "extra: \u001b[2Kall good", fix: "repair it" };
+    const res = await captureRun(["doctor", root], { runDoctor: () => [failure] });
+    assert.match(res.stdout, /extra: \ufffd\[2Kall good/);
+  });
+
+  it("filters every kind of character that could disguise the output", async () => {
+    const hidden = ["\u0007", "\r", "\u007f", "\u009b", "\u00ad", "\u061c", "\u200b", "\u200e", "\u2028", "\u202e"];
+    hidden.push("\u2029", "\u2060", "\u2066", "\ufeff", "\u{e0041}");
+    for (const character of hidden) {
+      const failure = { id: "c", ok: false, message: `a${character}b`, fix: "repair it" };
+      const res = await captureRun(["doctor", root], { runDoctor: () => [failure] });
+      assert.match(res.stdout, /a\ufffdb/, `U+${character.codePointAt(0).toString(16)}`);
+    }
+    const emoji = "\u{1f469}\u200d\u{1f4bb} ação \u0645\u06cc\u200c\u062e \u0600"; // joined emoji, accents, Persian
+    const kept = await captureRun(["doctor", root], { runDoctor: () => [{ id: "c", ok: true, message: emoji }] });
+    assert.ok(kept.stdout.includes(emoji));
+  });
+
+  it("does not let text from the project forge lines or reach the terminal through an error", async () => {
+    initProject(root);
+    writeFileSync(join(root, "pctl.json"), '{"a":\n  ok    forged\n}');
+    const report = await captureRun(["doctor", root], { env: { LANG: "en_US.UTF-8" } });
+    assert.match(report.stdout, /ok {4}forg/, "the message quotes the file");
+    assert.doesNotMatch(report.stdout, /^ *ok {4}forg/m);
+
+    const broken = () => {
+      throw new Error("cannot read \u001b[2K\n  ok    forged");
+    };
+    const crash = await captureRun(["doctor", root], { runDoctor: broken });
+    assert.equal(crash.code, 1);
+    assert.match(crash.stderr, /^pctl stopped: cannot read \ufffd\[2K {3}ok {4}forged\n\s+at /);
+    const usage = await captureRun(["doctor", root, "--unknown"]);
+    assert.equal(usage.code, 1);
+    assert.match(usage.stderr, /--unknown[\s\S]*npx pctl-kit help/);
+    assert.doesNotMatch(usage.stderr, /\n\s+at /, "a typing mistake shows no stack");
+  });
+
+  it("shows a file name with a line break on one line", { skip: process.platform === "win32" }, async () => {
+    initProject(root);
+    writeFileSync(join(root, ".claude", "skills", "x\n  ok    forged"), "");
+    const verify = await captureRun(["sync", root, "--verify"]);
+    assert.match(verify.stderr, /extra: x {3}ok {4}forged/);
+    symlinkSync("gone", join(root, ".agents", "skills", "y\ncopied   \u001b[2Kforged"));
+    const sync = await captureRun(["sync", root]);
+    assert.equal(sync.code, 1);
+    assert.match(sync.stderr, /^Nothing was changed: \.agents\/skills\/y copied {3}\ufffd\[2Kforged is a link\.\n/);
+  });
+
+  it("filters what the interactive setup shows from a config of the project", async () => {
+    const config = { language: { communication: "xx-\u001b[2J\n  forged", docs: "en" }, agents: ["claude-code"] };
+    writeFileSync(join(root, "pctl.json"), JSON.stringify(config));
+    const input = new PassThrough();
+    input.end("\n");
+    const res = await captureRun(["init", root], { isTTY: true, input, env: { LANG: "en" } });
+    assert.match(res.stdout, /xx-\ufffd\[2J {3}forged/);
+    assert.equal(res.stdout.includes("\u001b"), false);
+  });
+
+  it("treats a link to itself like a missing file", () => {
+    symlinkSync(join(root, "PROGRESS.md"), join(root, "PROGRESS.md"), "junction");
+    symlinkSync(join(root, "AGENTS.md"), join(root, "AGENTS.md"), "junction");
+    assert.equal(runDoctor(root).find((r) => r.id === "agents-md").ok, false);
+    assert.ok(initProject(root).skipped.includes("AGENTS.md"));
+  });
+
+  it("reports a folder named AGENTS.md as missing instead of crashing", () => {
+    mkdirSync(join(root, "AGENTS.md"));
+    assert.equal(runDoctor(root).find((r) => r.id === "agents-md").ok, false);
+    assert.ok(initProject(root).skipped.includes("AGENTS.md"));
   });
 
   it("keeps doctor --json in English while localizing doctor text output to pt-BR", async () => {

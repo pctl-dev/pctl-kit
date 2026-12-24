@@ -15,9 +15,33 @@ for repositories that already installed the harness, even when the answer is "No
 - `doctor` can report warnings: shown with their own label and fix, they do not change the exit code
   (ADR 0007). No check uses them yet.
 
+### Security
+
+- `init` never writes outside the project, with or without `--force`. In 0.1.0, running it in a repository
+  prepared for that, with links or with file names containing `\`, could create or replace files elsewhere.
+- `sync` changes nothing when `.claude` is a link: it would delete and write files in the folder it leads to.
+- Links in `.agents/` are never followed or copied: one could bring a secret, or a file from outside the
+  project, into a commit, or make `sync` delete the only copy of a skill. `sync` stops and names the link;
+  `doctor` reports it.
+- `sync` reads every file before it deletes a copy, so a file it cannot read no longer costs the copies.
+- Control characters, invisible format characters and line breaks in names and messages that come from the
+  project are replaced before they are shown: they could hide or forge lines of a report.
+
+### Fixed
+
+- `doctor` crashed when `AGENTS.md` was a folder, and several commands when a link led to itself.
+- A mistyped option shows a short message instead of a stack trace.
+
 ### Upgrade notes
 
-- None: existing checks and `doctor --json` are unchanged.
+- Use this version instead of 0.1.0, above all in repositories you did not write. Nothing changes in the
+  files already installed.
+- If a file of the harness is a link in your project (for example `CLAUDE.md` leading to `AGENTS.md`), `init`
+  keeps the link, now also with `--force`.
+- If `.agents/` has links, also to other places of the same project, put the real files there: `sync` stops
+  and `doctor` fails until they are replaced. Links in `.claude/` that lead to `.agents/` are still accepted.
+- `doctor` also fails now when `.agents`, `.agents/skills` or `.agents/agents` is a file, and when
+  `.claude/skills` has a broken link: remove it or put the real content there.
 
 ## [0.1.0] - 2026-12-22
 

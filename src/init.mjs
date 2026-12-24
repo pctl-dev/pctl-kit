@@ -11,6 +11,7 @@ import {
   validateProjectConfig,
 } from "./config.mjs";
 import { detectProject, detectProjectLanguage } from "./detect.mjs";
+import { findObstacle, toPosix } from "./paths.mjs";
 import { installAgentCopies } from "./sync.mjs";
 
 const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "templates");
@@ -19,10 +20,6 @@ const LOCALES_DIR = join(TEMPLATES_ROOT, "locales");
 
 // npm drops files named .gitignore from published packages, so the template ships without the dot.
 const RENAMES = { gitignore: ".gitignore" };
-
-function toPosix(path) {
-  return path.split("\\").join("/");
-}
 
 function listTemplateFiles(dir) {
   return readdirSync(dir, { recursive: true })
@@ -78,7 +75,7 @@ function renderAgentsMd(rawContent, config, bundledLocale) {
 
 function writeJsonIfAllowed(root, filename, data, { force, created, skipped }) {
   const destination = join(root, filename);
-  if (existsSync(destination) && !force) {
+  if (findObstacle(root, filename) || (existsSync(destination) && !force)) {
     skipped.push(filename);
     return;
   }
@@ -89,7 +86,8 @@ function writeJsonIfAllowed(root, filename, data, { force, created, skipped }) {
 
 /**
  * Copies the core and localized harness into a project. Existing files are kept unless force
- * is set, so running init twice, or onboarding onto a repo with pctl.json, is safe.
+ * is set, so running init twice, or onboarding onto a repo with pctl.json, is safe. Links are kept
+ * even with force.
  */
 export function initProject(root, options = {}) {
   const {
@@ -151,6 +149,12 @@ export function initProject(root, options = {}) {
     const name = targetName(templatePath);
     if (!shouldIncludeFile(name, agents)) continue;
     const destination = join(root, name);
+    // Never write through a link: the repository may come from someone else and lead anywhere.
+    const obstacle = findObstacle(root, name);
+    if (obstacle) {
+      skipped.push(obstacle);
+      continue;
+    }
     if (existsSync(destination) && !force) {
       skipped.push(name);
       continue;
@@ -171,7 +175,7 @@ export function initProject(root, options = {}) {
 
   return {
     created,
-    skipped,
+    skipped: [...new Set(skipped)],
     detected: { ...detected, language: detectedLanguage },
     config,
     localConfig,

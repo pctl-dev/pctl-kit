@@ -10,10 +10,10 @@ import {
 } from "./config.mjs";
 import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
 import { failures, formatReport, runDoctor } from "./doctor.mjs";
-import { resolveCliLocale, t } from "./i18n.mjs";
+import { inline, printable, resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
 import { runInitWizard } from "./prompt.mjs";
-import { syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
+import { findSyncObstacle, syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
 const HELP = `pctl-kit (pctl): harness engineering kit for AI coding agents
 
@@ -191,6 +191,12 @@ function runSync(root, options, io) {
   const log = io.log ?? console.log;
   const error = io.error ?? console.error;
   if (!options.verify) {
+    const obstacle = findSyncObstacle(root);
+    if (obstacle) {
+      error(`Nothing was changed: ${inline(obstacle.path)} ${obstacle.reason}.`);
+      error(`Put the real file or folder there and run: npx pctl-kit sync`);
+      return 1;
+    }
     syncAgentCopies(root).forEach((line) => log(line));
     return 0;
   }
@@ -200,7 +206,7 @@ function runSync(root, options, io) {
     return 0;
   }
   error("Agent copies differ from .agents/. Edit only .agents/ and run: npx pctl-kit sync");
-  problems.forEach((problem) => error(`  ${problem}`));
+  problems.forEach((problem) => error(`  ${inline(problem)}`));
   return 1;
 }
 
@@ -246,8 +252,27 @@ const COMMANDS = {
   detect: runDetect,
 };
 
-export async function run(argv, io = {}) {
-  const log = io.log ?? console.log;
+export async function run(argv, hostIo = {}) {
+  const log = (line) => (hostIo.log ?? console.log)(printable(line));
+  const error = (line) => (hostIo.error ?? console.error)(printable(line));
+  const io = { ...hostIo, log, error };
+  try {
+    return await dispatch(argv, io);
+  } catch (failure) {
+    // The message may carry names from the project, so it is printed on one line; see inline().
+    const message = inline(failure?.message ?? failure);
+    if (String(failure?.code).startsWith("ERR_PARSE_ARGS")) {
+      error(`${message}\nRun: npx pctl-kit help`);
+    } else {
+      const calls = String(failure?.stack).split("\n").filter((line) => /^\s+at /.test(line));
+      error([`pctl stopped: ${message}`, ...calls].join("\n"));
+    }
+    return 1;
+  }
+}
+
+async function dispatch(argv, io) {
+  const { log } = io;
   const { command, root, options } = parseCommand(argv);
   if (options.version) {
     log(readVersion());

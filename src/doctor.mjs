@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readProjectConfig, resolveBundledLocale, validateProjectConfig } from "./config.mjs";
 import { t } from "./i18n.mjs";
+import { statOrNull } from "./paths.mjs";
 import { verifyAgentCopies } from "./sync.mjs";
 
 // An AGENTS.md is a map, not a manual: past this size it starts to crowd out the task itself.
@@ -24,7 +25,7 @@ const REQUIRED_IGNORES = [
 
 function read(root, file) {
   const path = join(root, file);
-  return existsSync(path) ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : null;
+  return statOrNull(path)?.isFile() ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : null;
 }
 
 // Checks name catalog keys, never text, so a new check only needs an entry in each locale (T-0011).
