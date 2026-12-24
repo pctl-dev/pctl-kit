@@ -17,15 +17,19 @@ for repositories that already installed the harness, even when the answer is "No
 
 ### Security
 
-- `init` never writes through a link, with or without `--force`. In 0.1.0, running it in a repository that
-  contains links could create files outside the project or, with `--force`, replace them.
-- `sync` refuses to run when `.claude` is a link: it would delete and write files in the folder it leads to.
-- Control characters that come from the project (file names, file content) are no longer sent to the
-  terminal.
+- `init` never writes outside the project, with or without `--force`. In 0.1.0, running it in a repository
+  prepared for that, with links or with file names containing `\`, could create or replace files elsewhere.
+- `sync` changes nothing when `.claude` is a link, or when `.agents/skills` or `.agents/agents` leads outside
+  the project or to the copies themselves: it could delete files that exist nowhere else.
+- Links in `.agents/` that lead outside the project are not copied to `.claude/`, so a file from elsewhere
+  cannot end up in a commit. `doctor` reports them.
+- Control characters, invisible marks and line breaks in names and messages that come from the project no
+  longer reach the terminal as they are: they could hide or forge lines of a report.
 
 ### Fixed
 
-- `doctor` crashed when `AGENTS.md` was a folder.
+- `doctor` crashed when `AGENTS.md` was a folder, and several commands when a link led to itself.
+- A mistyped option shows a short message instead of a stack trace.
 
 ### Upgrade notes
 
@@ -33,6 +37,8 @@ for repositories that already installed the harness, even when the answer is "No
   files already installed.
 - If a file of the harness is a link in your project (for example `CLAUDE.md` leading to `AGENTS.md`), `init`
   keeps the link, now also with `--force`.
+- If `.agents/` has links to a folder shared between projects, copy the content into `.agents/`: `sync` no
+  longer follows them, and `doctor` fails until they are replaced.
 
 ## [0.1.0] - 2026-12-22
 

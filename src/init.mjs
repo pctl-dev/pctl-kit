@@ -11,7 +11,8 @@ import {
   validateProjectConfig,
 } from "./config.mjs";
 import { detectProject, detectProjectLanguage } from "./detect.mjs";
-import { findObstacle, installAgentCopies } from "./sync.mjs";
+import { findObstacle, toPosix } from "./paths.mjs";
+import { installAgentCopies } from "./sync.mjs";
 
 const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "templates");
 const CORE_DIR = join(TEMPLATES_ROOT, "core");
@@ -19,10 +20,6 @@ const LOCALES_DIR = join(TEMPLATES_ROOT, "locales");
 
 // npm drops files named .gitignore from published packages, so the template ships without the dot.
 const RENAMES = { gitignore: ".gitignore" };
-
-function toPosix(path) {
-  return path.split("\\").join("/");
-}
 
 function listTemplateFiles(dir) {
   return readdirSync(dir, { recursive: true })

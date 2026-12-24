@@ -200,18 +200,23 @@ export function resolveCliLocale({ root, explicitLang, envLocale } = {}) {
   return "en";
 }
 
-// Control characters and text-direction overrides, except tab and line feed. File names and file content
+// Control characters, text-direction marks and invisible separators, except tab and line feed. File names and file content
 // can carry them, and a terminal would obey: they can hide or rewrite what pctl reports.
-const UNPRINTABLE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
+const UNPRINTABLE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069]/g;
 
 export function printable(text) {
   return String(text).replace(UNPRINTABLE, "\ufffd");
+}
+
+/** For a name or message shown inside a line: a line break in it could forge other lines of a report. */
+export function inline(text) {
+  return printable(text).replace(/\n+/g, " ");
 }
 
 export function t(locale, key, params = {}) {
   const bundled = resolveBundledLocale(locale);
   const template = MESSAGES[bundled]?.[key] ?? MESSAGES.en[key] ?? key;
   return template.replace(/\{(\w+)\}/g, (_, name) =>
-    params[name] !== undefined ? printable(params[name]) : `{${name}}`,
+    params[name] !== undefined ? inline(params[name]) : `{${name}}`,
   );
 }

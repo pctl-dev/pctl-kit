@@ -10,10 +10,10 @@ import {
 } from "./config.mjs";
 import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
 import { failures, formatReport, runDoctor } from "./doctor.mjs";
-import { printable, resolveCliLocale, t } from "./i18n.mjs";
+import { inline, printable, resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
 import { runInitWizard } from "./prompt.mjs";
-import { linkedAgentDirs, syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
+import { findSyncObstacle, syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
 const HELP = `pctl-kit (pctl): harness engineering kit for AI coding agents
 
@@ -191,10 +191,10 @@ function runSync(root, options, io) {
   const log = io.log ?? console.log;
   const error = io.error ?? console.error;
   if (!options.verify) {
-    const [linked] = linkedAgentDirs(root);
-    if (linked) {
-      error(`${linked} is a link, and sync would delete and write files in the folder it leads to.`);
-      error(`Replace ${linked} with a real folder and run: npx pctl-kit sync`);
+    const obstacle = findSyncObstacle(root);
+    if (obstacle) {
+      error(`Nothing was changed: ${obstacle.path} ${obstacle.reason}.`);
+      error(`Put a real folder there and run: npx pctl-kit sync`);
       return 1;
     }
     syncAgentCopies(root).forEach((line) => log(line));
@@ -206,7 +206,7 @@ function runSync(root, options, io) {
     return 0;
   }
   error("Agent copies differ from .agents/. Edit only .agents/ and run: npx pctl-kit sync");
-  problems.forEach((problem) => error(`  ${problem}`));
+  problems.forEach((problem) => error(`  ${inline(problem)}`));
   return 1;
 }
 
@@ -256,6 +256,18 @@ export async function run(argv, hostIo = {}) {
   const log = (line) => (hostIo.log ?? console.log)(printable(line));
   const error = (line) => (hostIo.error ?? console.error)(printable(line));
   const io = { ...hostIo, log, error };
+  try {
+    return await dispatch(argv, io);
+  } catch (failure) {
+    // Printed here because the message may carry names from the project; see printable().
+    const usage = String(failure?.code).startsWith("ERR_PARSE_ARGS");
+    error(usage ? `${failure.message}\nRun: npx pctl-kit help` : `pctl stopped: ${failure?.stack ?? failure}`);
+    return 1;
+  }
+}
+
+async function dispatch(argv, io) {
+  const { log } = io;
   const { command, root, options } = parseCommand(argv);
   if (options.version) {
     log(readVersion());
