@@ -11,8 +11,8 @@
 - 0.1.1 is ready to tag: fixes writes outside the project (`CHANGELOG.md`). T-0007 has the maintainer's
   steps; the security advisory is published after the package.
 - 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
-  T-0020. Before its code: T-0021 (quality gate, in progress) and T-0022 (this repository runs on its own
-  harness).
+  T-0020. Before its code: T-0021 (quality gate) and T-0022 (this repository runs on its own harness), both in
+  progress: what is pending is in each card.
 - ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0023 (follow trusted sources, a person merges), T-0024
   (threat model and abuse tests, before the release) and T-0025 (prompt injection). Proposed: T-0026
   (measured `qa-reviewer`, specialized subagents), T-0027 (risk, techniques and defects in the harness) and
@@ -25,6 +25,9 @@
 - From the review of the 0.1.1 fix, no card yet: `doctor` misses an extra file in a skill of `.claude/` that is
   a link; it stops without a report when `.agents` cannot be read; flag emoji made of tag characters
   are shown broken.
+- From the reviews of T-0021 and T-0022, no card yet: `sync --verify` says that the copies match when `.agents/` is
+  missing or incomplete; the package check does not compare the version it prints; `release-check` accepts a
+  release with entries left under `Unreleased`.
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
@@ -65,3 +68,4 @@
 | 2026-12-24 | T-0008 done: a direct push to `main` was refused and a pull request with failing checks was blocked. T-0013 done: 0.2 plan and ADR 0010 accepted, design corrected, cards T-0014 to T-0020 opened. ADR 0011 (quality strategy), ADR 0012 (source watch) and cards T-0021 to T-0024 proposed | `git push` refused (GH013); `gh pr view 11`; documentation and `npx` experiments listed in the plan; StrykerJS, linters and package install tried in a scratch copy (ADR 0011); `npm test`; doctor |
 | 2026-12-24 | Fix for 0.1.1: in a repository with hostile links or names, `init` and `sync` write and delete nothing outside the project and copy nothing through a link, and text from the project cannot disguise the output (ADR 0013) | Four rounds of independent review (three versions rejected); 1,320 link cases; output compared with 0.1.0; `npm test`; doctor |
 | 2026-12-24 | T-0021: minimum coverage, linter and package check in CI; weekly mutation testing; tests for `config.mjs`, `init.mjs`, `sync` and the interactive setup, which found a defect in preferences with `$`. ADR 0011 and ADR 0012 accepted. Pending: throwaway pull request with low coverage, first run of the mutation workflow | Two independent review sessions (the first rejected two gaps in the checks, now closed); 61.2% of 1,861 mutants on the first local run; `npm test`; doctor |
+| 2026-12-24 | T-0022: harness installed in this repository and kept equal to the templates by tests; `doctor` warns when agents are configured and `.agents/` is missing. `docs/istqb-map.md` and cards T-0025 to T-0028. Pending: manual run in a new session | Independent review: code approved, first version of the map rejected and corrected; `npm test`; doctor |

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { failures, runDoctor } from "../src/doctor.mjs";
+import { listFiles } from "../src/paths.mjs";
 
 // The repository is the reference implementation of PCTL: its own protection is checked like code.
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -16,6 +19,26 @@ describe("coverage", () => {
     const files = readdirSync(new URL("../src/", import.meta.url), { recursive: true }).filter((name) => name.endsWith(".mjs"));
     assert.ok(files.length > 0);
     for (const name of files) await import(new URL(`../src/${name.replaceAll("\\", "/")}`, import.meta.url));
+  });
+});
+
+describe("own harness (T-0022)", () => {
+  const files = (folder) => listFiles(fileURLToPath(new URL(`../${folder}`, import.meta.url))).files;
+
+  for (const [own, template] of [
+    [".agents", "templates/core/.agents"],
+    ["docs/guides", "templates/locales/en/docs/guides"],
+  ]) {
+    it(`keeps ${own} equal to ${template}`, () => {
+      assert.deepEqual(files(own), files(template));
+      for (const file of files(own)) assert.equal(read(`${own}/${file}`), read(`${template}/${file}`), file);
+    });
+  }
+
+  it("passes its own doctor without warnings", () => {
+    const results = runDoctor(fileURLToPath(new URL("..", import.meta.url)));
+    assert.deepEqual(failures(results), []);
+    assert.deepEqual(results.filter((result) => !result.ok), []);
   });
 });
 

@@ -1,6 +1,6 @@
 # Task: T-0022 This repository runs on its own harness
 
-Status: Proposed
+Status: In progress
 Date: 2026-12-24
 
 ## Persona
@@ -27,10 +27,18 @@ Maintainer of a reference implementation who uses what they ship.
 - Constraints: `AGENTS.md` stays a map under 150 lines; nothing from `.agents/` enters the npm package twice.
 - Acceptance criteria:
   - [ ] a new agent session in this repository lists the PCTL skills and `qa-reviewer` (check: manual run, noted)
-  - [ ] changing a skill in only one of the two places fails a test (check: `npm test`)
-  - [ ] `doctor` no longer passes the copies check in a project without `.agents/` (check: `npm test`)
-  - [ ] `npm pack --dry-run` lists the same files as before (check: that command)
+  - [x] changing a skill in only one of the two places fails a test (check: `npm test`)
+  - [x] `doctor` no longer passes the copies check when `pctl.json` lists agents and there is no `.agents/`
+    (check: `npm test`)
+  - [x] `npm pack --dry-run` lists the same files as before (check: that command)
 
 ## Notes
 
 Found on 2026-12-24, when the review of T-0011 had to read `qa-reviewer` from the templates folder.
+
+Installed with `init --yes`, which kept the seven files that already existed. The missing `.agents/` is a **warning** (ADR 0007): a project
+may choose to have only `AGENTS.md`, and a new failure would break its CI on upgrade. `docs/guides/` is
+compared with the templates too. Pending: the manual run in a new session, and step 5, which waits for T-0018.
+
+The independent review narrowed the third criterion: without a list of agents in `pctl.json`, `doctor` still says that
+the copies match, and so does `sync --verify` whenever `.agents/` is missing or incomplete (`PROGRESS.md`, Next).
