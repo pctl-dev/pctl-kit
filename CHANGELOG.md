@@ -15,9 +15,24 @@ for repositories that already installed the harness, even when the answer is "No
 - `doctor` can report warnings: shown with their own label and fix, they do not change the exit code
   (ADR 0007). No check uses them yet.
 
+### Security
+
+- `init` never writes through a link, with or without `--force`. In 0.1.0, running it in a repository that
+  contains links could create files outside the project or, with `--force`, replace them.
+- `sync` refuses to run when `.claude` is a link: it would delete and write files in the folder it leads to.
+- Control characters that come from the project (file names, file content) are no longer sent to the
+  terminal.
+
+### Fixed
+
+- `doctor` crashed when `AGENTS.md` was a folder.
+
 ### Upgrade notes
 
-- None: existing checks and `doctor --json` are unchanged.
+- Use this version instead of 0.1.0, above all in repositories you did not write. Nothing changes in the
+  files already installed.
+- If a file of the harness is a link in your project (for example `CLAUDE.md` leading to `AGENTS.md`), `init`
+  keeps the link, now also with `--force`.
 
 ## [0.1.0] - 2026-12-22
 

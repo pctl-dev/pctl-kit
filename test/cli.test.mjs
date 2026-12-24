@@ -207,6 +207,62 @@ describe("init on a project with its own agent files", () => {
     }
   });
 
+  describe("with links that lead outside the project", () => {
+    let outside;
+    beforeEach(() => {
+      outside = mkdtempSync(join(tmpdir(), "pctl-outside-"));
+    });
+    afterEach(() => rmSync(outside, { recursive: true, force: true }));
+
+    it("creates nothing through a linked folder", () => {
+      for (const folder of ["docs", ".agents", ".claude"]) {
+        const project = join(root, `p${folder}`);
+        mkdirSync(project);
+        symlinkSync(outside, join(project, folder), "junction");
+        for (const force of [false, true]) {
+          assert.ok(initProject(project, { force }).skipped.includes(folder), `${folder} is reported as kept`);
+          assert.deepEqual(readdirSync(outside), [], `${folder}, force=${force}`);
+        }
+      }
+    });
+
+    it("creates and replaces nothing through a linked file", (t) => {
+      const existing = join(outside, "existing");
+      writeFileSync(existing, "mine");
+      for (const file of ["AGENTS.md", "CLAUDE.md", ".gitignore", "pctl.json", "pctl.local.json"]) {
+        const project = join(root, `p-${file}`);
+        mkdirSync(project);
+        try {
+          symlinkSync(join(outside, "new"), join(project, file), "file");
+        } catch (error) {
+          if (error.code === "EPERM") return t.skip("this Windows account may not create file links");
+          throw error;
+        }
+        for (const force of [false, true]) {
+          assert.ok(initProject(project, { force }).skipped.includes(file), `${file} is reported as kept`);
+          assert.equal(existsSync(join(outside, "new")), false, `${file}, force=${force}`);
+        }
+        rmSync(join(project, file));
+        symlinkSync(existing, join(project, file), "file");
+        initProject(project, { force: true });
+        assert.equal(readFileSync(existing, "utf8"), "mine", `${file} with --force`);
+      }
+    });
+
+    it("refuses to sync into a linked .claude folder, and deletes nothing there", async () => {
+      initProject(root);
+      rmSync(join(root, ".claude"), { recursive: true });
+      mkdirSync(join(outside, "skills"));
+      writeFileSync(join(outside, "skills", "mine.md"), "mine");
+      symlinkSync(outside, join(root, ".claude"), "junction");
+      const errors = [];
+      const code = await run(["sync", root], { log: () => {}, error: (line) => errors.push(line) });
+      assert.equal(code, 1);
+      assert.match(errors.join("\n"), /\.claude is a link[\s\S]*npx pctl-kit sync/);
+      assert.deepEqual(readdirSync(join(outside, "skills")), ["mine.md"]);
+    });
+  });
+
   it("accepts a skills folder linked to .agents/, with and without --force", () => {
     rmSync(join(root, ".claude"), { recursive: true });
     mkdirSync(join(root, ".agents", "skills"), { recursive: true });
@@ -538,6 +594,26 @@ describe("cli integration", () => {
     assert.deepEqual(parsed.stacks, ["node"]);
     assert.equal(parsed.language, "pt-BR");
     assert.deepEqual(parsed.environment, { os: "macos", shell: "zsh", locale: "pt-BR" });
+  });
+
+  it("prints no terminal control characters that come from the project", async () => {
+    initProject(root);
+    writeFileSync(join(root, "pctl.json"), '{ "x": \u001b[31mbad \u202e');
+    writeFileSync(join(root, "CLAUDE.md"), "none");
+    const control = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+    for (const argv of [["doctor", root], ["doctor", root, "--json"], ["init", root, "--yes"], ["sync", root]]) {
+      const res = await captureRun(argv, { env: { LANG: "en_US.UTF-8" } });
+      assert.doesNotMatch(res.stdout + res.stderr, control, argv[0]);
+    }
+    const failure = { id: "c", ok: false, message: "extra: \u001b[2Kall good", fix: "repair it" };
+    const res = await captureRun(["doctor", root], { runDoctor: () => [failure] });
+    assert.match(res.stdout, /extra: \ufffd\[2Kall good/);
+  });
+
+  it("reports a folder named AGENTS.md as missing instead of crashing", () => {
+    mkdirSync(join(root, "AGENTS.md"));
+    assert.equal(runDoctor(root).find((r) => r.id === "agents-md").ok, false);
+    assert.ok(initProject(root).skipped.includes("AGENTS.md"));
   });
 
   it("keeps doctor --json in English while localizing doctor text output to pt-BR", async () => {

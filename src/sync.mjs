@@ -75,7 +75,7 @@ export function verifyAgentCopies(root) {
  * folder outside the project), a file where a folder is needed, or the opposite. Returns its path
  * relative to root, or null.
  */
-function findObstacle(root, path) {
+export function findObstacle(root, path) {
   const parts = path.split("/");
   for (let depth = 1; depth <= parts.length; depth += 1) {
     const current = parts.slice(0, depth).join("/");
@@ -114,8 +114,20 @@ export function installAgentCopies(root, { force = false } = {}) {
   return [...kept];
 }
 
+/**
+ * Returns the agent folders that are links. Replacing the copies inside one would delete and write files
+ * in the folder it leads to, which may be outside the project or be .agents/ itself.
+ */
+export function linkedAgentDirs(root) {
+  return resolveTargetDirs(root).filter((dir) =>
+    lstatSync(join(root, dir), { throwIfNoEntry: false })?.isSymbolicLink(),
+  );
+}
+
 /** Replaces each agent copy with the current content of .agents/. */
 export function syncAgentCopies(root) {
+  const [linked] = linkedAgentDirs(root);
+  if (linked) throw new Error(`${linked} is a link; sync does not write through links`);
   return folderPairs(root).map(({ source, target, label }) => {
     rmSync(target, { recursive: true, force: true });
     cpSync(source, target, { recursive: true });

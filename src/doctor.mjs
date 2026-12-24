@@ -24,7 +24,8 @@ const REQUIRED_IGNORES = [
 
 function read(root, file) {
   const path = join(root, file);
-  return existsSync(path) ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : null;
+  const isFile = statSync(path, { throwIfNoEntry: false })?.isFile();
+  return isFile ? readFileSync(path, "utf8").replace(/\r\n/g, "\n") : null;
 }
 
 // Checks name catalog keys, never text, so a new check only needs an entry in each locale (T-0011).

@@ -10,10 +10,10 @@ import {
 } from "./config.mjs";
 import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
 import { failures, formatReport, runDoctor } from "./doctor.mjs";
-import { resolveCliLocale, t } from "./i18n.mjs";
+import { printable, resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
 import { runInitWizard } from "./prompt.mjs";
-import { syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
+import { linkedAgentDirs, syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
 const HELP = `pctl-kit (pctl): harness engineering kit for AI coding agents
 
@@ -191,6 +191,12 @@ function runSync(root, options, io) {
   const log = io.log ?? console.log;
   const error = io.error ?? console.error;
   if (!options.verify) {
+    const [linked] = linkedAgentDirs(root);
+    if (linked) {
+      error(`${linked} is a link, and sync would delete and write files in the folder it leads to.`);
+      error(`Replace ${linked} with a real folder and run: npx pctl-kit sync`);
+      return 1;
+    }
     syncAgentCopies(root).forEach((line) => log(line));
     return 0;
   }
@@ -246,8 +252,10 @@ const COMMANDS = {
   detect: runDetect,
 };
 
-export async function run(argv, io = {}) {
-  const log = io.log ?? console.log;
+export async function run(argv, hostIo = {}) {
+  const log = (line) => (hostIo.log ?? console.log)(printable(line));
+  const error = (line) => (hostIo.error ?? console.error)(printable(line));
+  const io = { ...hostIo, log, error };
   const { command, root, options } = parseCommand(argv);
   if (options.version) {
     log(readVersion());
