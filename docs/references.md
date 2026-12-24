@@ -52,6 +52,29 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
 - NIST. Post-quantum cryptography standardization:
   https://csrc.nist.gov/projects/post-quantum-cryptography/post_quantum_cryptography_standardization
 
+## Updates and session notices (read 2026-12-24)
+
+- Claude Code. Hooks reference: https://code.claude.com/docs/en/hooks
+- Google Antigravity. Hooks: https://antigravity.google/docs/hooks
+- npm CLI v11. `npm exec`: https://docs.npmjs.com/cli/v11/commands/npm-exec
+- npm. Public registry API: https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md
+
+## Security and cryptography (publication pages read 2026-12-24; full texts still to read)
+
+- NIST IR 8547. *Transition to Post-Quantum Cryptography Standards*, final, October 2026:
+  https://csrc.nist.gov/pubs/ir/8547/final
+- OWASP. *Top 10 for Agentic Applications 2026*, ASI01:
+  https://genai.owasp.org/agentic-applications-2026/asi01-agent-goal-hijack/
+
+## Quality strategy (read 2026-12-24)
+
+- ISTQB. *Certified Tester Foundation Level Syllabus*, v4.0.1, 2024, sections 1.3, 1.5.3, 2.2.1, 2.2.2 and
+  4.3.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+- Böckeler, B. *Harness engineering for coding agent users*, 2026 (guides and sensors):
+  https://www.martinfowler.com/articles/harness-engineering.html
+- Node.js 22. Command-line options (test coverage limits):
+  https://nodejs.org/docs/latest-v22.x/api/cli.html
+
 ## Agent loops and isolation (read 2026-12-18 and 2026-12-19)
 
 - Huntley, G. *Ralph*: https://ghuntley.com/ralph/. Playbook:

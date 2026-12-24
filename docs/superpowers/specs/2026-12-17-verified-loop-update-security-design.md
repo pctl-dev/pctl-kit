@@ -367,8 +367,9 @@ See ADR 0005 (agent security), amended by ADR 0009, and ADR 0006 (crypto-agility
   2024; HQC selected for standardization in March 2025.
 - NIST IR 8547 proposes a transition in which quantum-vulnerable algorithms at 112-bit security are
   deprecated after 2030 and all quantum-vulnerable public-key algorithms are disallowed after 2035.
-  [SOURCE REQUIRED: confirm whether IR 8547 is still a draft or final, and its exact wording, before
-  the guide is written.]
+  This is the wording of the 2024 draft. The report is final since October 2026
+  (https://csrc.nist.gov/pubs/ir/8547/final). [SOURCE REQUIRED: read the final text and correct the dates
+  above and in ADR 0006 before the guide is written.]
 - Harvest-now-decrypt-later: data that must stay confidential past 2030 gets priority.
 - `qa-reviewer` flags new RSA or ECC key generation, MD5 or SHA-1 for security purposes and
   hand-rolled cryptography.
@@ -502,7 +503,7 @@ Cited but not yet located or read; each must be read before the step that relies
 
 ## 14. Revision history
 
-- 2026-12-24: Revised for ADR 0010 (Accepted). Sections 5 and 13.
+- 2026-12-24: Revised for ADR 0010 (Accepted). Sections 5 and 13. Status of NIST IR 8547 in 7.2.
 - 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks on by default,
   isolation recommended and required only to skip them. Sections 1.2, 2, 3, 6, 7.1, 7.3, 10 and 11.
 - 2026-12-17: Proposed.
