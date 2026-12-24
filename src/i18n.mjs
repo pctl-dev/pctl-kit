@@ -68,7 +68,7 @@ export const MESSAGES = {
     "doctor.check.agent-copies.ok": "Instructions copied for each agent match the originals in .agents/",
     "doctor.check.agent-copies.fail": "Agent copies differ: {problems}",
     "doctor.check.agent-copies.fix":
-      "If you created or edited one of these files, copy it to the same place in .agents/ first. Then run: npx pctl-kit sync (it replaces the copies and deletes extra files)",
+      "If you created or edited one of these files, copy it to the same place in .agents/ first. If it is a link in .agents/, put the real file or folder in its place. Then run: npx pctl-kit sync (it replaces the copies and deletes extra files)",
     "doctor.check.progress.msg": "PROGRESS.md: what was done and what comes next",
     "doctor.check.progress.fix":
       "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
@@ -158,7 +158,7 @@ export const MESSAGES = {
     "doctor.check.agent-copies.ok": "Instruções copiadas para cada agente iguais às originais em .agents/",
     "doctor.check.agent-copies.fail": "Cópias de agentes diferentes: {problems}",
     "doctor.check.agent-copies.fix":
-      "Se você criou ou editou um desses arquivos, copie-o antes para o mesmo lugar em .agents/. Depois execute: npx pctl-kit sync (substitui as cópias e apaga arquivos extras)",
+      "Se você criou ou editou um desses arquivos, copie-o antes para o mesmo lugar em .agents/. Se for um link em .agents/, coloque no lugar dele o arquivo ou a pasta de verdade. Depois execute: npx pctl-kit sync (substitui as cópias e apaga arquivos extras)",
     "doctor.check.progress.msg": "PROGRESS.md: o que foi feito e o que vem a seguir",
     "doctor.check.progress.fix":
       "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
@@ -200,9 +200,11 @@ export function resolveCliLocale({ root, explicitLang, envLocale } = {}) {
   return "en";
 }
 
-// Control characters, text-direction marks and invisible separators, except tab and line feed. File names and file content
-// can carry them, and a terminal would obey: they can hide or rewrite what pctl reports.
-const UNPRINTABLE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069]/g;
+// Control, format and separator characters that show nothing by themselves. File names and file content can
+// carry them, and they can hide or rewrite what pctl reports. Kept: tab, line feed, the two joiners that
+// emoji and some languages need, and the visible Arabic and Syriac number signs.
+const UNPRINTABLE =
+  /(?![\t\n]|\u200c|\u200d|[\u0600-\u0605\u06dd\u070f\u0890\u0891\u08e2])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 export function printable(text) {
   return String(text).replace(UNPRINTABLE, "\ufffd");

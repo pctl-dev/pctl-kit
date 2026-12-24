@@ -194,7 +194,7 @@ function runSync(root, options, io) {
     const obstacle = findSyncObstacle(root);
     if (obstacle) {
       error(`Nothing was changed: ${obstacle.path} ${obstacle.reason}.`);
-      error(`Put a real folder there and run: npx pctl-kit sync`);
+      error(`Put the real file or folder there and run: npx pctl-kit sync`);
       return 1;
     }
     syncAgentCopies(root).forEach((line) => log(line));
@@ -259,9 +259,14 @@ export async function run(argv, hostIo = {}) {
   try {
     return await dispatch(argv, io);
   } catch (failure) {
-    // Printed here because the message may carry names from the project; see printable().
-    const usage = String(failure?.code).startsWith("ERR_PARSE_ARGS");
-    error(usage ? `${failure.message}\nRun: npx pctl-kit help` : `pctl stopped: ${failure?.stack ?? failure}`);
+    // The message may carry names from the project, so it is printed on one line; see inline().
+    const message = inline(failure?.message ?? failure);
+    if (String(failure?.code).startsWith("ERR_PARSE_ARGS")) {
+      error(`${message}\nRun: npx pctl-kit help`);
+    } else {
+      const calls = String(failure?.stack).split("\n").filter((line) => /^\s+at /.test(line));
+      error([`pctl stopped: ${message}`, ...calls].join("\n"));
+    }
     return 1;
   }
 }

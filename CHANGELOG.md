@@ -19,12 +19,13 @@ for repositories that already installed the harness, even when the answer is "No
 
 - `init` never writes outside the project, with or without `--force`. In 0.1.0, running it in a repository
   prepared for that, with links or with file names containing `\`, could create or replace files elsewhere.
-- `sync` changes nothing when `.claude` is a link, or when `.agents/skills` or `.agents/agents` leads outside
-  the project or to the copies themselves: it could delete files that exist nowhere else.
-- Links in `.agents/` that lead outside the project are not copied to `.claude/`, so a file from elsewhere
-  cannot end up in a commit. `doctor` reports them.
-- Control characters, invisible marks and line breaks in names and messages that come from the project no
-  longer reach the terminal as they are: they could hide or forge lines of a report.
+- `sync` changes nothing when `.claude` is a link: it would delete and write files in the folder it leads to.
+- Links in `.agents/` are never followed or copied: one could bring a secret, or a file from outside the
+  project, into a commit, or make `sync` delete the only copy of a skill. `sync` stops and names the link;
+  `doctor` reports it.
+- `sync` reads every file before it deletes a copy, so a file it cannot read no longer costs the copies.
+- Control characters, invisible format characters and line breaks in names and messages that come from the
+  project are replaced before they are shown: they could hide or forge lines of a report.
 
 ### Fixed
 
@@ -37,8 +38,8 @@ for repositories that already installed the harness, even when the answer is "No
   files already installed.
 - If a file of the harness is a link in your project (for example `CLAUDE.md` leading to `AGENTS.md`), `init`
   keeps the link, now also with `--force`.
-- If `.agents/` has links to a folder shared between projects, copy the content into `.agents/`: `sync` no
-  longer follows them, and `doctor` fails until they are replaced.
+- If `.agents/` has links, also to other places of the same project, put the real files there: `sync` stops
+  and `doctor` fails until they are replaced. Links in `.claude/` that lead to `.agents/` are still accepted.
 
 ## [0.1.0] - 2026-12-22
 

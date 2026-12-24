@@ -1,7 +1,6 @@
 import {
   copyFileSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -11,7 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { readProjectConfig } from "./config.mjs";
-import { findObstacle, listProjectFiles, overlaps, statOrNull, staysInProject } from "./paths.mjs";
+import { entryAt, findObstacle, listFiles, statOrNull } from "./paths.mjs";
 
 // .agents/ is the single place where skills and subagents are edited. Each agent that reads
 // another folder gets a versioned copy instead of a link: links behave differently on Windows,
@@ -25,17 +24,52 @@ function readNormalized(path) {
   return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 }
 
-function compareFolders(root, source, target) {
-  const { files: fromSource, outside } = listProjectFiles(root, source);
-  const { files: fromTarget } = listProjectFiles(root, target);
-  const leaving = outside.map((f) => `link leads outside the project, not copied: ${f === "." ? "the whole folder" : f}`);
-  const missing = fromSource.filter((f) => !fromTarget.includes(f)).map((f) => `missing: ${f}`);
-  const extra = fromTarget.filter((f) => !fromSource.includes(f)).map((f) => `extra: ${f}`);
-  const changed = fromSource
-    .filter((f) => fromTarget.includes(f))
-    .filter((f) => readNormalized(join(source, f)) !== readNormalized(join(target, f)))
-    .map((f) => `differs: ${f}`);
-  return [...leaving, ...missing, ...extra, ...changed];
+/**
+ * Lists the files of .agents/<folder>. Links are not followed: one could bring a secret of the project, or a
+ * file from outside it, into a copy that is committed. `problems` has each path that cannot be copied.
+ */
+function readSource(root, folder) {
+  for (const path of [SOURCE_DIR, `${SOURCE_DIR}/${folder}`]) {
+    const entry = entryAt(join(root, path));
+    if (entry?.isSymbolicLink()) return { files: [], problems: [{ path, reason: "is a link" }] };
+    if (!entry?.isDirectory()) return { files: [], problems: [{ path, reason: "is not a folder" }] };
+  }
+  const dir = join(root, SOURCE_DIR, folder);
+  const { files, others } = listFiles(dir);
+  const problems = others.map((name) => ({
+    path: `${SOURCE_DIR}/${folder}/${name}`,
+    reason: entryAt(join(dir, name))?.isSymbolicLink() ? "is a link" : "is not a regular file",
+  }));
+  return { files, problems };
+}
+
+function isSameFolder(a, b) {
+  try {
+    return realpathSync(a) === realpathSync(b);
+  } catch {
+    return false;
+  }
+}
+
+function compareCopies(root, { folder, source, target }) {
+  if (isSameFolder(source, target)) return []; // one is a link to the other
+  if (existsSync(target) && !statOrNull(target)?.isDirectory()) {
+    return ["is a file, not a folder; rename it before running sync"];
+  }
+  const { files, problems } = readSource(root, folder);
+  const copies = existsSync(target) ? listFiles(target) : { files: [], others: [] };
+  // The copies may be reached through a link: here they are only read.
+  const isThere = (file) => statOrNull(join(target, file))?.isFile() ?? false;
+  const isExpected = (name) => files.some((file) => file === name || file.startsWith(`${name}/`));
+  return [
+    ...problems.map(({ path, reason }) => `${path} ${reason}, so it is not copied`),
+    ...files.filter((file) => !isThere(file)).map((file) => `missing: ${file}`),
+    ...copies.files.filter((file) => !files.includes(file)).map((file) => `extra: ${file}`),
+    ...copies.others.filter((name) => !isExpected(name)).map((name) => `extra: ${name}`),
+    ...files
+      .filter((file) => isThere(file) && readNormalized(join(source, file)) !== readNormalized(join(target, file)))
+      .map((file) => `differs: ${file}`),
+  ];
 }
 
 function resolveTargetDirs(root) {
@@ -47,8 +81,12 @@ function resolveTargetDirs(root) {
 }
 
 function folderPairs(root) {
+  const sourceDir = entryAt(join(root, SOURCE_DIR));
+  if (!sourceDir) return [];
   return resolveTargetDirs(root).flatMap((targetDir) =>
-    FOLDERS.filter((folder) => existsSync(join(root, SOURCE_DIR, folder))).map((folder) => ({
+    FOLDERS.filter((folder) => !sourceDir.isDirectory() || entryAt(join(root, SOURCE_DIR, folder))).map((folder) => ({
+      targetDir,
+      folder,
       source: join(root, SOURCE_DIR, folder),
       target: join(root, targetDir, folder),
       label: `${targetDir}/${folder}`,
@@ -58,11 +96,13 @@ function folderPairs(root) {
 
 /** Returns one line per difference between .agents/ and its copies; empty when in sync. */
 export function verifyAgentCopies(root) {
-  return folderPairs(root).flatMap(({ source, target, label }) =>
-    existsSync(target) && !statOrNull(target)?.isDirectory()
-      ? [`${label}: is a file, not a folder; rename it before running sync`]
-      : compareFolders(root, source, target).map((problem) => `${label}: ${problem}`),
-  );
+  return folderPairs(root).flatMap((pair) => {
+    try {
+      return compareCopies(root, pair).map((problem) => `${pair.label}: ${problem}`);
+    } catch (error) {
+      return [`${pair.label}: cannot be checked: ${error.message}`];
+    }
+  });
 }
 
 /**
@@ -72,8 +112,8 @@ export function verifyAgentCopies(root) {
  */
 export function installAgentCopies(root, { force = false } = {}) {
   const kept = new Set();
-  for (const { source, target, label } of folderPairs(root)) {
-    for (const file of listProjectFiles(root, source).files) {
+  for (const { folder, source, target, label } of folderPairs(root)) {
+    for (const file of readSource(root, folder).files) {
       const from = join(source, file);
       const to = join(target, file);
       // Reached through a link to .agents/: already up to date.
@@ -85,7 +125,7 @@ export function installAgentCopies(root, { force = false } = {}) {
         if (readNormalized(from) !== readNormalized(to)) kept.add(`${label}/${file}`);
       } else {
         mkdirSync(dirname(to), { recursive: true });
-        copyFileSync(from, to); // content, also when the source is a link
+        copyFileSync(from, to);
       }
     }
   }
@@ -93,26 +133,16 @@ export function installAgentCopies(root, { force = false } = {}) {
 }
 
 /**
- * Finds why replacing the copies would delete or write files that are not copies. Returns null, or the path
- * in the way and the reason.
+ * Finds why the copies cannot be replaced without losing or changing something that is not a copy. Returns
+ * null, or the path in the way and the reason.
  */
 export function findSyncObstacle(root) {
-  const pairs = folderPairs(root);
-  for (const { source, label } of pairs) {
-    const [targetDir, folder] = label.split("/");
-    const from = `${SOURCE_DIR}/${folder}`;
-    if (lstatSync(join(root, targetDir), { throwIfNoEntry: false })?.isSymbolicLink()) {
+  for (const { targetDir, folder } of folderPairs(root)) {
+    if (entryAt(join(root, targetDir))?.isSymbolicLink()) {
       return { path: targetDir, reason: "is a link, and sync would change the folder it leads to" };
     }
-    if (!statOrNull(source)?.isDirectory()) return { path: from, reason: "is not a folder" };
-    if (!staysInProject(root, source)) return { path: from, reason: "leads outside the project" };
-    for (const { target, label: copy } of pairs) {
-      // A target that is itself a link is only removed, never followed.
-      const targetIsLink = lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink();
-      if (!targetIsLink && overlaps(source, target)) {
-        return { path: from, reason: `leads to ${copy}, and sync would delete the only copy` };
-      }
-    }
+    const [problem] = readSource(root, folder).problems;
+    if (problem) return problem;
   }
   return null;
 }
@@ -122,22 +152,23 @@ export function syncAgentCopies(root) {
   const obstacle = findSyncObstacle(root);
   if (obstacle) throw new Error(`${obstacle.path} ${obstacle.reason}`);
   // Everything is read before anything is deleted: a file that cannot be read must not cost the copies.
-  const plans = folderPairs(root).map(({ source, target, label }) => ({
+  const plans = folderPairs(root).map(({ folder, source, target, label }) => ({
+    folder,
     target,
     label,
-    files: listProjectFiles(root, source).files.map((file) => ({
+    files: readSource(root, folder).files.map((file) => ({
       file,
       data: readFileSync(join(source, file)),
       mode: statSync(join(source, file)).mode,
     })),
   }));
-  return plans.map(({ target, label, files }) => {
-    rmSync(target, { recursive: true, force: true });
+  return plans.map(({ folder, target, label, files }) => {
+    rmSync(target, { recursive: true, force: true }); // a target that is a link is removed, not followed
     mkdirSync(target, { recursive: true });
     for (const { file, data, mode } of files) {
       mkdirSync(dirname(join(target, file)), { recursive: true });
       writeFileSync(join(target, file), data, { mode });
     }
-    return `copied   ${SOURCE_DIR}/${label.split("/")[1]} -> ${label}`;
+    return `copied   ${SOURCE_DIR}/${folder} -> ${label}`;
   });
 }
