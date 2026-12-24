@@ -42,7 +42,7 @@ Measured on 2026-12-24 in a scratch copy (macOS, Node 22.23.5):
 1. Built-ins only: coverage limits, package smoke test and hand-written mutations. Nothing to audit, but
    hand-written mutations only cover what their author imagined.
 2. Development dependencies in the pull-request gate, mutation included: the strongest gate, the slowest,
-   with 166 more packages running on every change.
+   with 166 more packages (202 with the runner in use) on every change.
 3. Split by cost: fast and dependency-light checks on each change; expensive ones on a schedule. This is
    the distribution suggested by Böckeler, <https://www.martinfowler.com/articles/harness-engineering.html>, who
    names mutation testing as a check to run after integration.

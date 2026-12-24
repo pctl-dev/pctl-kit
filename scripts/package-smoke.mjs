@@ -3,6 +3,7 @@
 //
 // Usage: node scripts/package-smoke.mjs
 
+import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,6 +24,9 @@ try {
   const [tarball] = readdirSync(work).filter((name) => name.endsWith(".tgz"));
   inFolder(project, "npm init -y --silent");
   inFolder(project, `npm install --offline --no-audit --no-fund "../${tarball}"`);
+  const templates = (folder) => readdirSync(join(folder, "templates"), { recursive: true }).filter((name) => !name.endsWith(".DS_Store"));
+  assert.deepEqual(templates(join(project, "node_modules", "pctl-kit")).sort(), templates(repository).sort());
+  inFolder(project, "npx --no -- pctl-kit --version"); // the name used in every guide
   for (const lang of ["en", "pt-BR"]) {
     mkdirSync(join(project, lang));
     inFolder(project, `npx --no -- pctl init ${lang} --yes --lang ${lang}`);
@@ -30,5 +34,5 @@ try {
   }
   console.log("ok: the packed file installs and works");
 } finally {
-  rmSync(work, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

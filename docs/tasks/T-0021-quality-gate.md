@@ -37,8 +37,9 @@ Maintainer with a QA background who wants tools, not promises, to stop a defect.
 Baseline of 2026-12-24 in ADR 0011. On that day the GitHub API reported secret scanning, push protection
 and Dependabot security updates as disabled and code scanning as not configured.
 
-Implemented on 2026-12-24. Coverage of `src/` and `scripts/release-check.mjs`: 98.4% lines, 88.5% branches
-(minimum 95 and 85). The new checks are steps of the matrix jobs, so the ruleset does not change. The
+Implemented on 2026-12-24. Coverage of `src/` and `scripts/release-check.mjs`: 98.9% lines, 92.6% branches
+(minimum 95 and 85). Node measures only files that a test loads, so a test loads all of `src/`: without it,
+the independent review removed the largest test file and the minimum still passed. The new checks are steps of the matrix jobs, so the ruleset does not change. The
 mutation tool is in `tools/mutation/`, apart from the root (ADR 0011).
 
 First full mutation score, on a local copy: 61.2% of 1,861 mutants, although the tests ran 98% of the lines.

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 // The repository is the reference implementation of PCTL: its own protection is checked like code.
@@ -10,6 +10,14 @@ function matrixValues(workflow, key) {
   assert.ok(match, `ci.yml has a matrix.${key} list`);
   return match[1].split(",").map((value) => value.trim());
 }
+
+describe("coverage", () => {
+  it("loads every source file, because Node measures only what the tests load", async () => {
+    const files = readdirSync(new URL("../src/", import.meta.url), { recursive: true }).filter((name) => name.endsWith(".mjs"));
+    assert.ok(files.length > 0);
+    for (const name of files) await import(new URL(`../src/${name.replaceAll("\\", "/")}`, import.meta.url));
+  });
+});
 
 describe("main branch protection", () => {
   const ruleset = JSON.parse(read(".github/rulesets/main.json"));
