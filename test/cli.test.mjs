@@ -135,6 +135,44 @@ describe("init", () => {
     assert.deepEqual(verifyAgentCopies(root), []);
   });
 
+  it("writes the preferences to AGENTS.md, in the language of the documents", () => {
+    const line = (docs, preferences) => {
+      initProject(root, { force: true, language: { docs }, preferences });
+      const text = readFileSync(join(root, "AGENTS.md"), "utf8");
+      assert.equal(text.includes("{{"), false);
+      return text.split("\n").filter((row) => /^- Prefer(ences|ências):/.test(row));
+    };
+    const all = { tone: "formal", noEmojis: true, notes: ["Short diffs", "Costs $5, $$ and $& stay"] };
+    assert.deepEqual(line("en", all), ["- Preferences: tone=formal; no emojis in project files; Short diffs; Costs $5, $$ and $& stay"]);
+    assert.deepEqual(line("pt-BR", all), [
+      "- Preferências: tom=formal; sem emojis nos arquivos do projeto; Short diffs; Costs $5, $$ and $& stay",
+    ]);
+    assert.deepEqual(line("en", { tone: "direct" }), [], "the default tone needs no line");
+    assert.deepEqual(line("en", undefined), []);
+  });
+
+  it("lists exactly what it created and kept, and ends JSON files with a line break", () => {
+    const first = initProject(root, { language: { communication: "es", docs: "en", code: "fr" } });
+    assert.deepEqual(first.skipped, []);
+    for (const file of first.created) assert.ok(existsSync(join(root, file)), file);
+    assert.deepEqual(first.config.language, { communication: "es", docs: "en", code: "fr" });
+    assert.deepEqual(first.localConfig.environment, { os: "linux", shell: "unknown" });
+    for (const file of ["pctl.json", "pctl.local.json"]) assert.match(readFileSync(join(root, file), "utf8"), /^\{\n[\s\S]*\n\}\n$/);
+    const second = initProject(root, { language: { docs: "pt-BR" } });
+    assert.deepEqual(second.created, []);
+    assert.deepEqual(second.skipped.toSorted(), first.created.toSorted());
+    assert.deepEqual(second.config.language, first.config.language, "pctl.json wins over the options");
+  });
+
+  it("uses one language for communication and documents when only one is given", () => {
+    assert.deepEqual(initProject(root, { language: { docs: "fr" } }).config.language, { communication: "fr", docs: "fr", code: "en" });
+    assert.deepEqual(initProject(root, { force: true, language: { communication: "es" } }).config.language, {
+      communication: "es",
+      docs: "es",
+      code: "en",
+    });
+  });
+
   it("keeps existing files unless forced", () => {
     writeFileSync(join(root, "AGENTS.md"), "mine");
     const result = initProject(root);
@@ -353,6 +391,19 @@ describe("sync", () => {
       assert.deepEqual(readdirSync(join(root, ".claude"), { recursive: true }).sort(), before, name);
       assert.equal(readFileSync(join(own, "SKILL.md"), "utf8"), "my own", name);
     }
+  });
+
+  it("accepts one file of .claude/ that is a link to the original", (t) => {
+    initProject(root);
+    const copy = join(root, ".claude", "skills", "help", "SKILL.md");
+    rmSync(copy);
+    try {
+      symlinkSync(join(root, ".agents", "skills", "help", "SKILL.md"), copy, "file");
+    } catch (error) {
+      if (error.code === "EPERM") return t.skip("this Windows account may not create file links");
+      throw error;
+    }
+    assert.deepEqual(verifyAgentCopies(root), []);
   });
 
   it("accepts links in .claude/ that lead to .agents/, but not a link inside .agents/", () => {
@@ -840,6 +891,14 @@ describe("cli integration", () => {
     };
     const crash = await captureRun(["doctor", root], { runDoctor: broken });
     assert.equal(crash.code, 1);
+    const trace = new Error("x");
+    trace.stack = "Error: x\n    at \u001b[2Kname";
+    const traced = await captureRun(["doctor", root], {
+      runDoctor: () => {
+        throw trace;
+      },
+    });
+    assert.equal(traced.stderr, "pctl stopped: x\n    at \ufffd[2Kname\n");
     assert.match(crash.stderr, /^pctl stopped: cannot read \ufffd\[2K {3}ok {4}forged\n\s+at /);
     const usage = await captureRun(["doctor", root, "--unknown"]);
     assert.equal(usage.code, 1);

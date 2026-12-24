@@ -21,6 +21,7 @@ them, and that links between folders multiplied the files at each level.
   copies the other files.
 - Links in `.claude/` are read only to compare. `init` never writes through them, and `sync` refuses when
   `.claude` itself is a link.
+- All this applies to the agents of `pctl.json` that need copies; without one, `.agents/` is not examined.
 
 ## Consequences
 

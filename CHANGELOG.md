@@ -31,6 +31,8 @@ for repositories that already installed the harness, even when the answer is "No
 
 - `doctor` crashed when `AGENTS.md` was a folder, and several commands when a link led to itself.
 - A mistyped option shows a short message instead of a stack trace.
+- A preference with `$` followed by certain characters (for example `$$` or `$&`) reached `AGENTS.md`
+  changed.
 
 ### Upgrade notes
 
@@ -41,7 +43,8 @@ for repositories that already installed the harness, even when the answer is "No
 - If `.agents/` has links, also to other places of the same project, put the real files there: `sync` stops
   and `doctor` fails until they are replaced. Links in `.claude/` that lead to `.agents/` are still accepted.
 - `doctor` also fails now when `.agents`, `.agents/skills` or `.agents/agents` is a file, and when
-  `.claude/skills` has a broken link: remove it or put the real content there.
+  `.claude/skills` or `.claude/agents` has a broken link: remove it or put the real content there.
+- If your preferences contain `$`, compare the preferences line of `AGENTS.md` with `pctl.json`.
 
 ## [0.1.0] - 2026-12-22
 

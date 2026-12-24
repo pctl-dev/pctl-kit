@@ -41,6 +41,11 @@ Implemented on 2026-12-24. Coverage of `src/` and `scripts/release-check.mjs`: 9
 (minimum 95 and 85). The new checks are steps of the matrix jobs, so the ruleset does not change. The
 mutation tool is in `tools/mutation/`, apart from the root (ADR 0011).
 
+First full mutation score, on a local copy: 61.2% of 1,861 mutants, although the tests ran 98% of the lines.
+`config.mjs` went from 69.9% to 98.6% and `init.mjs` from 63.5% to 90.0% with new tests, which also found
+a defect (`$` in preferences). Lowest and still open: `prompt.mjs` 34.6% and `detect.mjs` 42.4%;
+`i18n.mjs` (38.2%) is measured without its own tests, which read the source as text.
+
 Step 6, same day: with the maintainer's approval, secret scanning, push protection and code scanning
 (CodeQL default setup) were switched on, and the GitHub API confirmed it. Secret scanning alerts right
 after: 0.
