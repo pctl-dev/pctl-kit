@@ -2,6 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-17
+Amended by: ADR 0010 (adoption, copies, edited blocks, JSON files and notices)
 
 ## Context
 

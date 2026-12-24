@@ -6,7 +6,7 @@ import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { run } from "../src/cli.mjs";
 import { detectProject } from "../src/detect.mjs";
-import { formatReport, runDoctor } from "../src/doctor.mjs";
+import { failures, formatReport, render, runDoctor } from "../src/doctor.mjs";
 import { MESSAGES } from "../src/i18n.mjs";
 import { initProject } from "../src/init.mjs";
 import { syncAgentCopies, verifyAgentCopies } from "../src/sync.mjs";
@@ -286,7 +286,8 @@ describe("doctor", () => {
     assert.equal(over.ok, false);
     assert.match(over.message, /24001 bytes/);
     assert.equal(runDoctor(root).find((r) => r.id === "agents-md-size").ok, true, "the line limit alone misses it");
-    assert.match(formatReport([over], "pt-BR"), /24001 bytes \(o Antigravity lê até 24000\)/);
+    const overPt = runDoctor(root, "pt-BR").find((r) => r.id === "agents-md-bytes");
+    assert.match(overPt.message, /24001 bytes \(o Antigravity lê até 24000\)/);
   });
 
   it("flags a CLAUDE.md that does not import AGENTS.md", () => {
@@ -329,7 +330,8 @@ describe("doctor", () => {
     const malformed = find();
     assert.equal(malformed.ok, false);
     assert.match(malformed.message, /invalid JSON/);
-    assert.match(formatReport([malformed], "pt-BR"), /JSON inválido/);
+    const malformedPt = runDoctor(root, "pt-BR").find((r) => r.id === "deny-secret-reads");
+    assert.match(malformedPt.message, /JSON inválido/);
   });
 
   it("ships deny rules that cover force pushes in any position, for Bash and PowerShell", () => {
@@ -374,16 +376,61 @@ describe("doctor", () => {
     assert.equal(check.ok, true);
   });
 
-  it("renders localized pt-BR report via formatReport while keeping runDoctor results in English", () => {
+  it("renders results in the locale asked for, and in English by default", () => {
     initProject(root);
     rmSync(join(root, "pctl.json"));
-    const results = runDoctor(root);
-    assert.equal(results.find((r) => r.id === "pctl-config").message, "pctl.json is missing");
-    const ptReport = formatReport(results, "pt-BR");
+    assert.equal(runDoctor(root).find((r) => r.id === "pctl-config").message, "pctl.json is missing");
+    const ptReport = formatReport(runDoctor(root, "pt-BR"), "pt-BR");
     assert.match(ptReport, /FALHA/);
     assert.match(ptReport, /pctl\.json não foi encontrado/);
     assert.match(ptReport, /correção:/);
     assert.match(ptReport, /verificações falharam/);
+  });
+
+  it("reports a warning with its fix without counting it as a failure", () => {
+    const passed = { id: "a", ok: true, message: "fine" };
+    const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
+    const failure = { id: "c", ok: false, message: "broken", fix: "repair it" };
+    assert.deepEqual(failures([passed, warning]), []);
+    assert.deepEqual(failures([passed, warning, failure]), [failure]);
+
+    const onlyWarning = formatReport([passed, warning]);
+    assert.match(onlyWarning, /warn {2}a new version exists\n\s+fix: update it/);
+    assert.match(onlyWarning, /Warnings: 1\./);
+    assert.doesNotMatch(onlyWarning, /All checks passed|checks failed|FAIL/);
+
+    const both = formatReport([passed, warning, failure], "pt-BR");
+    assert.match(both, /aviso {2}a new version exists/);
+    assert.match(both, /1 de 3 verificações falharam\.\nAvisos: 1\./);
+  });
+
+  it("keeps the level of a check in its public result", () => {
+    const check = { id: "b", ok: false, key: "doctor.check.adr.msg", fixKey: "doctor.check.adr.fix" };
+    const { message, fix } = render(check, "en");
+    assert.deepEqual(render({ ...check, level: "warn" }, "en"), { id: "b", ok: false, message, fix, level: "warn" });
+  });
+
+  it("fills every placeholder of a failing check, in message and fix, in both locales", () => {
+    initProject(root);
+    writeFileSync(join(root, "AGENTS.md"), "x\n".repeat(13000));
+    for (const file of ["CLAUDE.md", "GEMINI.md", ".gitignore"]) writeFileSync(join(root, file), "none\n");
+    writeFileSync(join(root, ".claude", "settings.json"), "not json");
+    writeFileSync(join(root, ".claude", "skills", "extra.md"), "mine");
+    const failing = (locale) => runDoctor(root, locale).filter((r) => !r.ok);
+    for (const config of ["not json", JSON.stringify({ agents: "claude-code" })]) {
+      writeFileSync(join(root, "pctl.json"), config);
+      for (const locale of ["en", "pt-BR"]) {
+        const results = failing(locale);
+        assert.ok(results.length >= 8, "the project breaks every check that has a placeholder");
+        for (const { id, message, fix } of results) assert.doesNotMatch(`${message} ${fix}`, /\{\w+\}/, `${locale} ${id}`);
+      }
+    }
+  });
+
+  it("returns only the public fields, so --json does not change", () => {
+    for (const result of runDoctor(root)) {
+      assert.deepEqual(Object.keys(result), result.ok ? ["id", "ok", "message"] : ["id", "ok", "message", "fix"]);
+    }
   });
 });
 
@@ -503,6 +550,22 @@ describe("cli integration", () => {
     const textRes = await captureRun(["doctor", root], { env: { LANG: "en_US.UTF-8" } });
     assert.equal(textRes.code, 0);
     assert.match(textRes.stdout, /Todas as verificações passaram\./);
+    assert.match(textRes.stdout, /pctl\.json é válido/, "the checks themselves are translated, not only the summary");
+  });
+
+  it("does not ask for attention at the end of init because of a warning", async () => {
+    const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
+    const res = await captureRun(["init", root, "--yes", "--lang", "en"], { runDoctor: () => [warning] });
+    assert.ok(!res.stdout.includes(MESSAGES.en["init.attention"]));
+  });
+
+  it("exits with 0 from doctor when there are only warnings, and with 1 when a check fails", async () => {
+    const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
+    const failure = { id: "c", ok: false, message: "broken", fix: "repair it" };
+    for (const argv of [["doctor", root], ["doctor", root, "--json"]]) {
+      assert.equal((await captureRun(argv, { runDoctor: () => [warning] })).code, 0);
+      assert.equal((await captureRun(argv, { runDoctor: () => [warning, failure] })).code, 1);
+    }
   });
 
   it("warns on stderr and avoids silently entering team-onboarding when pctl.json is malformed or invalid", async () => {

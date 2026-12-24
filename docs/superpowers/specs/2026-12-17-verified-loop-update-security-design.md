@@ -4,7 +4,8 @@ Status: Accepted
 Date: 2026-12-17
 Repository: pctl-kit
 Decisions: ADR 0003 (updates), ADR 0004 (verified loop), ADR 0005 (agent security), ADR 0006
-(crypto-agility), ADR 0007 (doctor warnings), ADR 0009 (attended loop by default)
+(crypto-agility), ADR 0007 (doctor warnings), ADR 0009 (attended loop by default), ADR 0010 (update
+safeguards)
 
 ## 1. Intent and Why
 
@@ -156,7 +157,8 @@ Implementation plan: `docs/superpowers/plans/2026-12-17-release-0.1.x.md`.
 
 ## 5. Workstream B: Updates (0.2)
 
-See ADR 0003.
+See ADR 0003, amended by ADR 0010. Implementation plan:
+`docs/superpowers/plans/2026-12-24-update-0.2.md`, which has the complete manifest and list of states.
 
 ### 5.1 Install manifest
 
@@ -168,8 +170,10 @@ See ADR 0003.
   "kitVersion": "0.2.0",
   "locale": "pt-BR",
   "files": {
-    "AGENTS.md": { "sha256": "...", "mode": "managed-blocks" },
-    ".agents/skills/resume/SKILL.md": { "sha256": "...", "mode": "owned" }
+    "AGENTS.md": { "mode": "managed-blocks", "blocks": { "limits": "...", "map": "..." } },
+    ".agents/skills/resume/SKILL.md": { "mode": "owned", "sha256": "..." },
+    ".claude/skills/resume/SKILL.md": { "mode": "copy", "sha256": "..." },
+    "PROGRESS.md": { "mode": "seed" }
   }
 }
 ```
@@ -177,7 +181,12 @@ See ADR 0003.
 - `owned`: the kit owns the whole file. If the current hash equals the recorded hash, the user has
   not edited it and `update` may replace it.
 - `managed-blocks`: the user owns the file; the kit owns regions delimited by
-  `<!-- pctl:begin <id> -->` and `<!-- pctl:end <id> -->` (or the comment syntax of the file type).
+  `<!-- pctl:begin <id> -->` and `<!-- pctl:end <id> -->` (or the comment syntax of the file type). Each
+  block has its own hash; an edited block is a conflict. JSON files have no comments, so
+  `.claude/settings.json` is `owned`.
+- `copy`: written by `sync`, which removes only copies it recorded and whose content is unchanged.
+- `seed`: created once and never updated.
+- Hashes are taken after normalizing CRLF to LF.
 - Files absent from the manifest were not created by the kit and are never touched.
 - **What counts as a user file** (amends the "never overwrite without `--force`" rule, ADR 0003): any
   file absent from the manifest, any `owned` file whose hash differs from the recorded one, and every
@@ -186,14 +195,16 @@ See ADR 0003.
 
 ### 5.2 `pctl update`
 
-- Default is a dry run: prints, per file, `unchanged`, `update`, `merge-blocks`, `conflict` or `new`.
+- Default is a dry run: prints the state of each file (`unchanged`, `update`, `merge-blocks`, `conflict`,
+  `new` and the others listed in the plan).
 - `--apply` performs the plan. For an edited `owned` file it writes `<file>.pctl-new` beside it and
   reports a conflict; it never overwrites.
-- Applies config migrations by `schemaVersion` (pure functions, one per version step, each tested).
-  `pctl.json` schema 2 adds the quality-gate command used by the loop (`qualityGate`).
+- Does not write to `pctl.json` in 0.2. Schema 2, with the quality-gate command used by the loop
+  (`qualityGate`), and its migration come with 0.3 (ADR 0010).
 - Ends by running `doctor` and `sync`.
-- Repositories installed before the manifest existed: `update --adopt` records current hashes after
-  showing the differences, so the next update works normally.
+- Repositories installed before the manifest existed: `update --adopt` shows the differences and records
+  as unedited only the files that match a template of a past release; the others are recorded as
+  edited, so the next update never overwrites them.
 - Runs from the published package (`npx pctl-kit@latest update`); `git` is not needed, but when the
   directory is a repository `update` reports uncommitted changes before applying.
 
@@ -204,12 +215,15 @@ See ADR 0003.
   3-second timeout, result cached for 24 hours in the user cache directory). Skipped when `CI` is
   set, when `PCTL_NO_UPDATE_CHECK=1`, or with `--offline`. A failed check is a warning, never an
   error. Tests inject the fetch function; no test reaches the network.
+- The `resume` and `help` skills run `npx pctl-kit@latest doctor` and mention an update. This is the main
+  channel: hooks only reach projects where the package is installed.
 - Claude Code template gains a `SessionStart` hook that runs the already installed binary only
-  (`npx --no-install pctl-kit doctor --only kit-version --quiet`), printing one line only when an
-  update exists and staying silent on any failure. The hook never downloads or runs a new version.
-  [SOURCE REQUIRED: confirm current hook output semantics in the Claude Code documentation.]
-- Antigravity: use an equivalent hook if `agy` documents one [SOURCE REQUIRED]; otherwise the
-  `resume` and `help` skills run the same check and mention it.
+  (`npx --no -- pctl-kit doctor --only kit-version --quiet`, inside a wrapper that always exits 0),
+  printing one line only when an update exists. The hook never downloads or runs a new version. Its
+  output goes to the agent, not to the person: https://code.claude.com/docs/en/hooks.
+- Antigravity documents a `SessionStart` hook in `.agents/hooks.json`, with JSON output:
+  https://antigravity.google/docs/hooks. It is shipped only if an experiment shows the text reaching
+  the agent.
 - New skill `update-harness`: runs `pctl update`, reads the matching `CHANGELOG.md` upgrade notes,
   resolves `.pctl-new` conflicts with the user and logs the result in `PROGRESS.md`.
 - Repositories that already use PCTL are migrated with `update --adopt` once 0.2 ships; the
@@ -353,8 +367,9 @@ See ADR 0005 (agent security), amended by ADR 0009, and ADR 0006 (crypto-agility
   2024; HQC selected for standardization in March 2025.
 - NIST IR 8547 proposes a transition in which quantum-vulnerable algorithms at 112-bit security are
   deprecated after 2030 and all quantum-vulnerable public-key algorithms are disallowed after 2035.
-  [SOURCE REQUIRED: confirm whether IR 8547 is still a draft or final, and its exact wording, before
-  the guide is written.]
+  This is the wording of the 2024 draft. The report is final since October 2026
+  (https://csrc.nist.gov/pubs/ir/8547/final). [SOURCE REQUIRED: read the final text and correct the dates
+  above and in ADR 0006 before the guide is written.]
 - Harvest-now-decrypt-later: data that must stay confidential past 2030 gets priority.
 - `qa-reviewer` flags new RSA or ECC key generation, MD5 or SHA-1 for security purposes and
   hand-rolled cryptography.
@@ -469,14 +484,18 @@ Read for this design:
 - npm, Trusted publishing for npm packages (last edited 2026-10-06): https://docs.npmjs.com/trusted-publishers
 - npm, Generating provenance statements (last edited 2026-05-04): https://docs.npmjs.com/generating-provenance-statements
 - npm CLI v12, `npm trust` (last edited 2026-06-02): https://docs.npmjs.com/cli/v12/commands/npm-trust
+- Claude Code hooks (read 2026-12-24): https://code.claude.com/docs/en/hooks
+- Antigravity hooks (read 2026-12-24): https://antigravity.google/docs/hooks
+- ISTQB CTFL Syllabus v4.0.1, sections 1.3, 1.5.3, 2.2.1, 2.2.2 and 4.3.3 (read 2026-12-24):
+  https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Cited but not yet located or read; each must be read before the step that relies on it:
 
 - `bmad-loop` community write-up. [SOURCE REQUIRED: URL]
 - NIST IR 8547, FIPS 203, FIPS 204, FIPS 205 and the HQC selection report. [SOURCE REQUIRED: URLs and
   current status]
-- ISTQB CTFL 4.0, CT-TAE, CT-AI and CT-SEC syllabi. [SOURCE REQUIRED: editions and sections]
-- Claude Code hooks reference (`SessionStart`). [SOURCE REQUIRED: URL]
+- ISTQB CT-TAE, CT-AI and CT-SEC syllabi, and the CTFL sections on entry and exit criteria, risk,
+  techniques and retrospectives. [SOURCE REQUIRED: editions and sections]
 - `ai-jail` issue #88, `agy` issues #76 and #318, openai/codex issue #34958. [SOURCE REQUIRED: URLs]
 - From ADR 0009: deny rules for `agy -p`; how to run each agent without push credentials on the three
   systems; how each isolation layer, and a session launched by `pctl`, is detected. [SOURCE REQUIRED]
@@ -484,6 +503,7 @@ Cited but not yet located or read; each must be read before the step that relies
 
 ## 14. Revision history
 
+- 2026-12-24: Revised for ADR 0010 (Accepted). Sections 5 and 13. Status of NIST IR 8547 in 7.2.
 - 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks on by default,
   isolation recommended and required only to skip them. Sections 1.2, 2, 3, 6, 7.1, 7.3, 10 and 11.
 - 2026-12-17: Proposed.

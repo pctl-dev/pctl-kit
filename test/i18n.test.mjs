@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -23,6 +23,37 @@ describe("i18n catalog", () => {
       for (const [key, value] of Object.entries(table)) {
         assert.equal(emojiPattern.test(value), false, `${locale}.${key} must not contain emojis`);
       }
+    }
+  });
+
+  it("uses the same placeholders in every locale", () => {
+    const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const [key, value] of Object.entries(MESSAGES.en)) {
+      assert.deepEqual(placeholders(MESSAGES["pt-BR"][key]), placeholders(value), key);
+    }
+  });
+
+  it("has every key the doctor names, in every locale, and no doctor check key left unused", () => {
+    // t() falls back to English in silence, so a missing key would only show up on a user's screen.
+    const source = readFileSync(new URL("../src/doctor.mjs", import.meta.url), "utf8");
+    assert.doesNotMatch(source, /[`'"]doctor\.[^"`'\n]*(\$\{|["'`]\s*\+)/, "keys must be whole literals for this test to see them");
+    const used = new Set([...source.matchAll(/"(doctor\.[\w.-]+)"/g)].map((m) => m[1]));
+    assert.ok(used.size > 20, "the scan found the keys");
+    for (const [locale, table] of Object.entries(MESSAGES)) {
+      for (const key of used) assert.ok(key in table, `${locale} lacks ${key}`);
+      const unused = Object.keys(table).filter((key) => key.startsWith("doctor.") && !used.has(key));
+      assert.deepEqual(unused, [], `${locale} has keys no check uses`);
+    }
+  });
+
+  it("gives a fixKey to every doctor check that can fail", () => {
+    // Without one the check works until the day it fails, and then doctor itself breaks.
+    const source = readFileSync(new URL("../src/doctor.mjs", import.meta.url), "utf8");
+    const calls = source.split(/(?<!function )\bcheck\(/).slice(1);
+    assert.ok(calls.length > 10, "the scan found the checks");
+    for (const call of calls) {
+      const alwaysPasses = /^\s*[^,]+,\s*true,/.test(call);
+      assert.ok(alwaysPasses || call.includes("fixKey:"), `check(${call.trim().split("\n")[0]}`);
     }
   });
 

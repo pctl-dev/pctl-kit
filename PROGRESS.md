@@ -4,16 +4,22 @@
 
 - 0.1.x: first npm release and open-source hygiene. Plan:
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
-- State on 2026-12-18: pull request #3 merged; private vulnerability reporting, the `npm-publish`
-  environment and the `main` ruleset are active. `pctl-kit` is not on npm yet.
+- State on 2026-12-24: `pctl-kit@0.1.0` is on npm. The `v0.1.0` workflow run waits for the
+  maintainer's approval in the `npm-publish` environment; T-0005 closes with it.
 - T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence, guide and
   accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
-- Next: T-0009 is done (macOS confirmed the five `agy` runs); proceed to T-0007, first publication
-  on npm. T-0005 closes with the `v0.1.0` tag; T-0008 has two criteria to exercise.
+- T-0011 is done. Next: 0.1.1 with trusted publishing (T-0007).
+- 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
+  T-0020. Before its code: T-0021 (quality gate, needs ADR 0011 accepted) and T-0022 (this repository
+  runs on its own harness).
+- Proposed: ADR 0012 (follow trusted sources, a person merges) with T-0023, and T-0024 (threat model and
+  abuse tests, before the 0.2 release).
 
 ## Next
 
-- Before 0.2: T-0011, doctor checks return message keys instead of English text.
+- From T-0012 and T-0011, no card yet: failed checks that read like descriptions, and English details
+  ("differs: help/SKILL.md", `pctl.json` field errors) in `pt-BR` `doctor` output;
+  `doctor` crashes with `EISDIR` when `AGENTS.md` is a folder (also in 0.1.0).
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
@@ -50,3 +56,5 @@
 | 2026-12-19 | T-0012: plain-language messages with correct Portuguese spelling, sentence to paste into the agent, getting-started guide in two languages. Fixed: `init` deleted the user's own skills and subagents in `.claude/` | Deletion reproduced before the fix; `npm test`; doctor; first run in an empty folder |
 | 2026-12-19 | ADR 0009 accepted by the maintainer; `AGENTS.md`, ADRs 0004 and 0005, the design and the vision follow it | Review; `npm test`; doctor |
 | 2026-12-22 | T-0009 closed and ADR 0008 updated after macOS 26.6 (`agy` 1.5.23) confirmed all five instruction-loading setups; T-0012 accented `pt-BR` output confirmed on macOS (`zsh`, `pt_BR.UTF-8`) | Five `agy -p` runs (T-0009); `init`/`doctor` run on macOS (T-0012); `npm test`; doctor |
+| 2026-12-24 | T-0011: doctor checks return catalog keys instead of English text parsed by regular expressions; `level: "warn"` supported in the report and exit code (ADR 0007); tests for missing, unused and mismatched keys | `npm test`; doctor; output compared with 0.1.0; mutations; independent `qa-reviewer` session: approved (card notes) |
+| 2026-12-24 | T-0008 done: a direct push to `main` was refused and a pull request with failing checks was blocked. T-0013 done: 0.2 plan and ADR 0010 accepted, design corrected, cards T-0014 to T-0020 opened. ADR 0011 (quality strategy), ADR 0012 (source watch) and cards T-0021 to T-0024 proposed | `git push` refused (GH013); `gh pr view 11`; documentation and `npx` experiments listed in the plan; StrykerJS, linters and package install tried in a scratch copy (ADR 0011); `npm test`; doctor |

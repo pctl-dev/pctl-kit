@@ -1,6 +1,6 @@
 # Task: T-0008 Protect main: pull requests, CI and code owners
 
-Status: In progress (ruleset applied; two criteria still to be exercised)
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -28,8 +28,8 @@ reviewed pull request.
 - Constraints: the maintainer keeps a bypass only for emergencies, and its use is logged in
   `PROGRESS.md`; the release tag flow (T-0005) must still work.
 - Acceptance criteria:
-  - [ ] a direct push to `main` is rejected (check: `git push` of a test commit to `main` fails)
-  - [ ] a pull request cannot merge while CI fails (check: pull request page)
+  - [x] a direct push to `main` is rejected (check: `git push` of a test commit to `main` fails)
+  - [x] a pull request cannot merge while CI fails (check: pull request page)
   - [x] `CODEOWNERS` is recognized (check: GitHub shows no error on the file)
 
 ## Notes
@@ -88,6 +88,18 @@ reviewed pull request.
 Ruleset `main` (id 29951846) is active, and `gh api repos/pctl-dev/pctl-kit/rules/branches/main` lists
 its four rules. The CODEOWNERS errors endpoint returns no errors on `main`. Still to exercise: a
 rejected direct push, and a pull request with a failing check.
+
+### Exercised (2026-12-24)
+
+- Direct push: an empty commit on top of `main`, pushed with `git push origin HEAD:refs/heads/main` by the
+  maintainer's account (organization admin), was refused: "GH013: Repository rule violations found",
+  "Changes must be made through a pull request", "9 of 9 required status checks are expected".
+  `main` stayed at `58e73b3`.
+- Failing check: pull request #11 added a test that fails on purpose. With all nine checks finished as
+  failures, GitHub reported `mergeable: MERGEABLE` (no conflict) and `mergeStateStatus: BLOCKED`. Pull
+  request #10, with the nine checks green, reported `CLEAN`, so the block came from the checks. No merge
+  was attempted: the maintainer's account may bypass the ruleset in pull requests, so an attempt could
+  have succeeded. Closed without merging and its branch deleted.
 
 ### Review
 
