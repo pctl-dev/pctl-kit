@@ -1,6 +1,6 @@
 # Task: T-0021 Quality gate: coverage, package, linter and mutation
 
-Status: Proposed
+Status: In progress
 Date: 2026-12-24
 
 ## Persona
@@ -10,7 +10,7 @@ Maintainer with a QA background who wants tools, not promises, to stop a defect.
 ## Context
 
 - Why this task exists: the suite was green while four of seven defects injected into T-0011 went unnoticed.
-- Input data: ADR 0011 (needs acceptance first); `.github/workflows/ci.yml`; `.github/rulesets/main.json`.
+- Input data: ADR 0011; `.github/workflows/ci.yml`; `.github/rulesets/main.json`.
 
 ## Task
 
@@ -36,3 +36,11 @@ Maintainer with a QA background who wants tools, not promises, to stop a defect.
 
 Baseline of 2026-12-24 in ADR 0011. On that day the GitHub API reported secret scanning, push protection
 and Dependabot security updates as disabled and code scanning as not configured.
+
+Implemented on 2026-12-24. Coverage of `src/` and `scripts/release-check.mjs`: 98.4% lines, 88.5% branches
+(minimum 95 and 85). The new checks are steps of the matrix jobs, so the ruleset does not change. The
+mutation tool is in `tools/mutation/`, apart from the root (ADR 0011).
+
+Step 6, same day: with the maintainer's approval, secret scanning, push protection and code scanning
+(CodeQL default setup) were switched on, and the GitHub API confirmed it. Secret scanning alerts right
+after: 0.

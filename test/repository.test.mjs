@@ -22,7 +22,7 @@ describe("main branch protection", () => {
       for (const node of matrixValues(workflow, "node")) expected.push(`test (${os}, ${node})`);
     }
     const job = workflow.slice(workflow.indexOf("\n  test:\n"), workflow.indexOf("    steps:"));
-    assert.doesNotMatch(job, /^    name:/m, "a job name would change the check names GitHub reports");
+    assert.doesNotMatch(job, /^ {4}name:/m, "a job name would change the check names GitHub reports");
     const checks = rule("required_status_checks").parameters.required_status_checks;
     assert.deepEqual(checks.map((c) => c.context).sort(), [...expected].sort());
     assert.ok(checks.every((c) => c.integration_id === 15368), "checks must come from GitHub Actions");

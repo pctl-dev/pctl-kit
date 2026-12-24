@@ -10,10 +10,10 @@
   accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
 - T-0011 is done. Next: 0.1.1 with trusted publishing (T-0007).
 - 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
-  T-0020. Before its code: T-0021 (quality gate, needs ADR 0011 accepted) and T-0022 (this repository
-  runs on its own harness).
-- Proposed: ADR 0012 (follow trusted sources, a person merges) with T-0023, and T-0024 (threat model and
-  abuse tests, before the 0.2 release).
+  T-0020. Before its code: T-0021 (quality gate, in progress) and T-0022 (this repository runs on its own
+  harness).
+- ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0023 (follow trusted sources, a person merges), T-0024
+  (threat model and abuse tests, before the release) and T-0025 (prompt injection).
 
 ## Next
 

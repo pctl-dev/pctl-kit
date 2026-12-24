@@ -1,6 +1,6 @@
 # 0011: Quality strategy: sensors before autonomy
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-24
 
 ## Context
@@ -51,9 +51,12 @@ Measured on 2026-12-24 in a scratch copy (macOS, Node 22.23.5):
 
 Option 3.
 
-- **ADR 0001 stands:** zero runtime dependencies. Development tools are allowed only in CI jobs, with exact
-  versions, a committed lockfile and `npm ci --ignore-scripts`. `npm test` keeps working with no install.
-- **Every pull request:** tests on the nine combinations; minimum coverage on one of them (90% lines, 80%
+- **ADR 0001 stands:** zero runtime dependencies. Development tools have exact versions, a committed lockfile
+  and are installed with `npm ci --ignore-scripts`. `npm test` keeps working with no install.
+- **The mutation tool lives apart,** in `tools/mutation/`, and only its workflow installs it. On 2026-12-24
+  `npm audit` reported six moderate findings in its tree (denial of service in `minimatch`, `glob` and
+  `qs`). They need hostile patterns or queries, which this use does not have; the root has none.
+- **Every pull request:** tests on the nine combinations; minimum coverage on one of them (95% lines, 85%
   branches, raised over time, never lowered to make a change pass); package smoke test on the three
   systems; linter (Biome).
 - **Every week and before a release:** mutation testing over `src/`. A lower score than the last release
@@ -67,7 +70,7 @@ Option 3.
 
 ## Consequences
 
-- New checks enter the `main` ruleset together with `ci.yml`; `test/repository.test.mjs` keeps both equal.
+- The new checks are steps of the matrix jobs, so the `main` ruleset already requires them.
 - One more place to keep up to date: tool versions and the lockfile.
 - Tests that read source text must be left out of mutation runs, so they are used sparingly.
 - The evaluation workstream (design, section 8) measures the harness itself; this ADR covers the code.
