@@ -39,9 +39,11 @@ export const MESSAGES = {
       "Language the agent should use with you [{suggested}] (or `-` to use the project language, `{projectLang}`): ",
     "doctor.okLabel": "ok  ",
     "doctor.failLabel": "FAIL",
+    "doctor.warnLabel": "warn",
     "doctor.fixPrefix": "fix:",
     "doctor.summaryPass": "All checks passed.",
     "doctor.summaryFail": "{failed} of {total} checks failed.",
+    "doctor.summaryWarn": "Warnings: {warnings}. They do not block anything, but are worth reading.",
     "doctor.check.agents-md.ok": "AGENTS.md, the rules your agent follows, exists",
     "doctor.check.agents-md.fail": "AGENTS.md, the rules your agent follows, is missing",
     "doctor.check.agents-md.fix":
@@ -126,9 +128,11 @@ export const MESSAGES = {
       "Idioma que o agente deve usar com você [{suggested}] (ou `-` para usar o idioma do projeto, `{projectLang}`): ",
     "doctor.okLabel": "ok   ",
     "doctor.failLabel": "FALHA",
+    "doctor.warnLabel": "aviso",
     "doctor.fixPrefix": "correção:",
     "doctor.summaryPass": "Todas as verificações passaram.",
     "doctor.summaryFail": "{failed} de {total} verificações falharam.",
+    "doctor.summaryWarn": "Avisos: {warnings}. Não impedem nada, mas vale a pena ler.",
     "doctor.check.agents-md.ok": "AGENTS.md, as regras que seu agente segue, existe",
     "doctor.check.agents-md.fail": "AGENTS.md, as regras que seu agente segue, não foi encontrado",
     "doctor.check.agents-md.fix":

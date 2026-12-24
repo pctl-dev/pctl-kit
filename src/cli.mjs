@@ -9,7 +9,7 @@ import {
   validateProjectConfig,
 } from "./config.mjs";
 import { detectEnvironment, detectProject, detectProjectLanguage } from "./detect.mjs";
-import { formatReport, runDoctor } from "./doctor.mjs";
+import { failures, formatReport, runDoctor } from "./doctor.mjs";
 import { resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
 import { runInitWizard } from "./prompt.mjs";
@@ -173,7 +173,7 @@ async function runInit(root, options, io) {
   if (result.needsAgentLocalization) {
     log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs, used: result.bundledLocale }));
   }
-  const failed = runDoctor(root).filter((check) => !check.ok);
+  const failed = failures(runDoctor(root));
   if (failed.length > 0) {
     const secrets = failed.some(
       (check) => check.id === "gitignore-secrets" && /\s(\.env|\*\.pem|\*\.key)/.test(check.message),
@@ -206,8 +206,10 @@ function runSync(root, options, io) {
 
 function runDoctorCommand(root, options, io) {
   const log = io.log ?? console.log;
-  const results = runDoctor(root);
+  const audit = io.runDoctor ?? runDoctor;
+  let results;
   if (options.json) {
+    results = audit(root);
     log(JSON.stringify(results, null, 2));
   } else {
     const environment = detectEnvironment({
@@ -216,9 +218,10 @@ function runDoctorCommand(root, options, io) {
       intlLocale: io.intlLocale,
     });
     const locale = resolveCliLocale({ root, envLocale: environment.locale });
+    results = audit(root, locale);
     log(formatReport(results, locale));
   }
-  return results.every((result) => result.ok) ? 0 : 1;
+  return failures(results).length === 0 ? 0 : 1;
 }
 
 function runDetect(root, _options, io) {
