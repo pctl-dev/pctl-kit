@@ -135,6 +135,44 @@ describe("init", () => {
     assert.deepEqual(verifyAgentCopies(root), []);
   });
 
+  it("writes the preferences to AGENTS.md, in the language of the documents", () => {
+    const line = (docs, preferences) => {
+      initProject(root, { force: true, language: { docs }, preferences });
+      const text = readFileSync(join(root, "AGENTS.md"), "utf8");
+      assert.equal(text.includes("{{"), false);
+      return text.split("\n").filter((row) => /^- Prefer(ences|ências):/.test(row));
+    };
+    const all = { tone: "formal", noEmojis: true, notes: ["Short diffs", "Costs $5, $$ and $& stay"] };
+    assert.deepEqual(line("en", all), ["- Preferences: tone=formal; no emojis in project files; Short diffs; Costs $5, $$ and $& stay"]);
+    assert.deepEqual(line("pt-BR", all), [
+      "- Preferências: tom=formal; sem emojis nos arquivos do projeto; Short diffs; Costs $5, $$ and $& stay",
+    ]);
+    assert.deepEqual(line("en", { tone: "direct" }), [], "the default tone needs no line");
+    assert.deepEqual(line("en", undefined), []);
+  });
+
+  it("lists exactly what it created and kept, and ends JSON files with a line break", () => {
+    const first = initProject(root, { language: { communication: "es", docs: "en", code: "fr" } });
+    assert.deepEqual(first.skipped, []);
+    for (const file of first.created) assert.ok(existsSync(join(root, file)), file);
+    assert.deepEqual(first.config.language, { communication: "es", docs: "en", code: "fr" });
+    assert.deepEqual(first.localConfig.environment, { os: "linux", shell: "unknown" });
+    for (const file of ["pctl.json", "pctl.local.json"]) assert.match(readFileSync(join(root, file), "utf8"), /^\{\n[\s\S]*\n\}\n$/);
+    const second = initProject(root, { language: { docs: "pt-BR" } });
+    assert.deepEqual(second.created, []);
+    assert.deepEqual(second.skipped.toSorted(), first.created.toSorted());
+    assert.deepEqual(second.config.language, first.config.language, "pctl.json wins over the options");
+  });
+
+  it("uses one language for communication and documents when only one is given", () => {
+    assert.deepEqual(initProject(root, { language: { docs: "fr" } }).config.language, { communication: "fr", docs: "fr", code: "en" });
+    assert.deepEqual(initProject(root, { force: true, language: { communication: "es" } }).config.language, {
+      communication: "es",
+      docs: "es",
+      code: "en",
+    });
+  });
+
   it("keeps existing files unless forced", () => {
     writeFileSync(join(root, "AGENTS.md"), "mine");
     const result = initProject(root);
@@ -355,6 +393,19 @@ describe("sync", () => {
     }
   });
 
+  it("accepts one file of .claude/ that is a link to the original", (t) => {
+    initProject(root);
+    const copy = join(root, ".claude", "skills", "help", "SKILL.md");
+    rmSync(copy);
+    try {
+      symlinkSync(join(root, ".agents", "skills", "help", "SKILL.md"), copy, "file");
+    } catch (error) {
+      if (error.code === "EPERM") return t.skip("this Windows account may not create file links");
+      throw error;
+    }
+    assert.deepEqual(verifyAgentCopies(root), []);
+  });
+
   it("accepts links in .claude/ that lead to .agents/, but not a link inside .agents/", () => {
     initProject(root);
     const skills = join(root, ".claude", "skills");
@@ -460,6 +511,43 @@ describe("sync", () => {
 });
 
 describe("doctor", () => {
+  it("requires every entry that keeps secrets and personal settings out of Git", () => {
+    // Listed here on purpose, not imported: removing one from the source must fail a test (ADR 0011).
+    const entries = [
+      ".env",
+      ".env.*",
+      "!.env.example",
+      "*.pem",
+      "*.key",
+      ".mcp.json",
+      ".claude/settings.local.json",
+      ".gemini/settings.local.json",
+      "pctl.local.json",
+      "CLAUDE.local.md",
+    ];
+    const check = () => runDoctor(root).find((r) => r.id === "gitignore-secrets");
+    writeFileSync(join(root, ".gitignore"), entries.map((entry) => `  ${entry}  \n`).join(""));
+    assert.equal(check().ok, true, "spaces around an entry do not matter");
+    for (const missing of entries) {
+      writeFileSync(join(root, ".gitignore"), entries.filter((entry) => entry !== missing).join("\n"));
+      assert.equal(check().ok, false, `accepted a .gitignore without ${missing}`);
+      assert.equal(check().message, `.gitignore lacks: ${missing}`);
+    }
+  });
+
+  it("accepts AGENTS.md exactly at each limit and refuses one more", () => {
+    const check = (id) => runDoctor(root).find((r) => r.id === id).ok;
+    for (const [id, content, ok] of [
+      ["agents-md-size", "x\n".repeat(149), true],
+      ["agents-md-size", "x\n".repeat(150), false],
+      ["agents-md-bytes", "x".repeat(24000), true],
+      ["agents-md-bytes", "x".repeat(24001), false],
+    ]) {
+      writeFileSync(join(root, "AGENTS.md"), content);
+      assert.equal(check(id), ok, `${id}, ${content.length} characters`);
+    }
+  });
+
   it("reports a missing AGENTS.md with a fix", () => {
     const result = runDoctor(root).find((r) => r.id === "agents-md");
     assert.equal(result.ok, false);
@@ -768,7 +856,7 @@ describe("cli integration", () => {
     initProject(root);
     writeFileSync(join(root, "pctl.json"), '{ "x": \u001b[31mbad \u202e');
     writeFileSync(join(root, "CLAUDE.md"), "none");
-    const control = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+    const control = /(?![\t\n])[\p{Cc}\u202a-\u202e\u2066-\u2069]/u;
     for (const argv of [["doctor", root], ["doctor", root, "--json"], ["init", root, "--yes"], ["sync", root]]) {
       const res = await captureRun(argv, { env: { LANG: "en_US.UTF-8" } });
       assert.doesNotMatch(res.stdout + res.stderr, control, argv[0]);
@@ -803,6 +891,14 @@ describe("cli integration", () => {
     };
     const crash = await captureRun(["doctor", root], { runDoctor: broken });
     assert.equal(crash.code, 1);
+    const trace = new Error("x");
+    trace.stack = "Error: x\n    at \u001b[2Kname";
+    const traced = await captureRun(["doctor", root], {
+      runDoctor: () => {
+        throw trace;
+      },
+    });
+    assert.equal(traced.stderr, "pctl stopped: x\n    at \ufffd[2Kname\n");
     assert.match(crash.stderr, /^pctl stopped: cannot read \ufffd\[2K {3}ok {4}forged\n\s+at /);
     const usage = await captureRun(["doctor", root, "--unknown"]);
     assert.equal(usage.code, 1);
@@ -861,6 +957,40 @@ describe("cli integration", () => {
     const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
     const res = await captureRun(["init", root, "--yes", "--lang", "en"], { runDoctor: () => [warning] });
     assert.ok(!res.stdout.includes(MESSAGES.en["init.attention"]));
+  });
+
+  it("copies with sync, and tells an edited copy with sync --verify", async () => {
+    initProject(root);
+    const copy = join(root, ".claude", "skills", "help", "SKILL.md");
+    const original = readFileSync(copy, "utf8");
+    writeFileSync(copy, "edited by hand");
+    const differs = await captureRun(["sync", root, "--verify"]);
+    assert.equal(differs.code, 1);
+    assert.match(differs.stderr, /npx pctl-kit sync[\s\S]*differs: help\/SKILL\.md/);
+    const synced = await captureRun(["sync", root]);
+    assert.equal(synced.code, 0);
+    assert.match(synced.stdout, /\.agents\/skills -> \.claude\/skills/);
+    assert.equal(readFileSync(copy, "utf8"), original);
+    assert.equal((await captureRun(["sync", root, "--verify"])).code, 0);
+  });
+
+  it("applies the answers of the interactive setup", async () => {
+    const input = new PassThrough();
+    input.end("pt-BR\nen\nclaude-code\ns\nSem jargão\n-\n");
+    const res = await captureRun(["init", root], { isTTY: true, input, env: { LANG: "pt_BR.UTF-8" } });
+    assert.equal(res.code, 0);
+    const config = JSON.parse(readFileSync(join(root, "pctl.json"), "utf8"));
+    assert.deepEqual(config.language, { communication: "pt-BR", docs: "pt-BR", code: "en" });
+    assert.deepEqual(config.agents, ["claude-code"]);
+    assert.deepEqual(config.preferences, { tone: "direct", noEmojis: true, notes: ["Sem jargão"] });
+    assert.equal(existsSync(join(root, "GEMINI.md")), false);
+  });
+
+  it("answers --version and help, and refuses an unknown command", async () => {
+    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    assert.equal((await captureRun(["--version"])).stdout.trim(), version);
+    assert.equal((await captureRun(["help"])).code, 0);
+    assert.equal((await captureRun(["unknown"])).code, 1);
   });
 
   it("exits with 0 from doctor when there are only warnings, and with 1 when a check fails", async () => {
