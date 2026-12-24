@@ -14,7 +14,8 @@
 ## Next
 
 - From T-0012 and T-0011, no card yet: failed checks that read like descriptions, and English details
-  ("differs: help/SKILL.md", `pctl.json` field errors) in `pt-BR` `doctor` output.
+  ("differs: help/SKILL.md", `pctl.json` field errors) in `pt-BR` `doctor` output;
+  `doctor` crashes with `EISDIR` when `AGENTS.md` is a folder (also in 0.1.0).
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
@@ -51,4 +52,4 @@
 | 2026-12-19 | T-0012: plain-language messages with correct Portuguese spelling, sentence to paste into the agent, getting-started guide in two languages. Fixed: `init` deleted the user's own skills and subagents in `.claude/` | Deletion reproduced before the fix; `npm test`; doctor; first run in an empty folder |
 | 2026-12-19 | ADR 0009 accepted by the maintainer; `AGENTS.md`, ADRs 0004 and 0005, the design and the vision follow it | Review; `npm test`; doctor |
 | 2026-12-22 | T-0009 closed and ADR 0008 updated after macOS 26.6 (`agy` 1.5.23) confirmed all five instruction-loading setups; T-0012 accented `pt-BR` output confirmed on macOS (`zsh`, `pt_BR.UTF-8`) | Five `agy -p` runs (T-0009); `init`/`doctor` run on macOS (T-0012); `npm test`; doctor |
-| 2026-12-24 | T-0011: doctor checks return catalog keys instead of English text parsed by regular expressions; `level: "warn"` supported in the report and exit code (ADR 0007); tests for missing, unused and mismatched keys | `npm test`; doctor; output compared with 0.1.0 in five projects and two locales; two mutations caught |
+| 2026-12-24 | T-0011: doctor checks return catalog keys instead of English text parsed by regular expressions; `level: "warn"` supported in the report and exit code (ADR 0007); tests for missing, unused and mismatched keys | `npm test`; doctor; output compared with 0.1.0; mutations; independent `qa-reviewer` session: approved (card notes) |

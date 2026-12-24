@@ -553,6 +553,12 @@ describe("cli integration", () => {
     assert.match(textRes.stdout, /pctl\.json é válido/, "the checks themselves are translated, not only the summary");
   });
 
+  it("does not ask for attention at the end of init because of a warning", async () => {
+    const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
+    const res = await captureRun(["init", root, "--yes", "--lang", "en"], { runDoctor: () => [warning] });
+    assert.ok(!res.stdout.includes(MESSAGES.en["init.attention"]));
+  });
+
   it("exits with 0 from doctor when there are only warnings, and with 1 when a check fails", async () => {
     const warning = { id: "b", ok: false, message: "a new version exists", fix: "update it", level: "warn" };
     const failure = { id: "c", ok: false, message: "broken", fix: "repair it" };

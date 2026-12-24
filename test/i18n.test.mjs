@@ -46,6 +46,17 @@ describe("i18n catalog", () => {
     }
   });
 
+  it("gives a fixKey to every doctor check that can fail", () => {
+    // Without one the check works until the day it fails, and then doctor itself breaks.
+    const source = readFileSync(new URL("../src/doctor.mjs", import.meta.url), "utf8");
+    const calls = source.split(/(?<!function )\bcheck\(/).slice(1);
+    assert.ok(calls.length > 10, "the scan found the checks");
+    for (const call of calls) {
+      const alwaysPasses = /^\s*[^,]+,\s*true,/.test(call);
+      assert.ok(alwaysPasses || call.includes("fixKey:"), `check(${call.trim().split("\n")[0]}`);
+    }
+  });
+
   it("spells pt-BR messages with accents", () => {
     const unaccented =
       /\b(nao|ja|voce|ate|esta ausente|proximo|duvida|peca|invalid[oa]|codigo|historico|padrao|padroes|repositorio|sera|serao|so|tambem|copias?|alem|le|possui|ultim[oa]|necessari[oa]|usuario|preferencia|e valid[oa]|a lista|diretorio|\w+(?:cao|coes|sao|soes))\b/i;

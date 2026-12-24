@@ -21,8 +21,9 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
   for anything larger than a bug fix.
 - Use only Node built-ins. A new dependency needs an ADR.
 - Paths: build with `node:path`, compare as POSIX strings. Text: compare with CRLF normalized.
-- Each doctor check returns `{ id, ok, message, fix, level? }`; `fix` tells the user the exact next
-  step; `level: "warn"` reports without failing (ADR 0007).
+- A doctor check names catalog keys (`key`, and `fixKey` if it can fail), never text; the public result
+  is `{ id, ok, message, fix, level? }`. `fix` tells the user the exact next step; `level: "warn"`
+  reports without failing (ADR 0007).
 - Templates are what users receive: change them as carefully as code, and keep every
   `templates/locales/*/AGENTS.md` under 150 lines.
 

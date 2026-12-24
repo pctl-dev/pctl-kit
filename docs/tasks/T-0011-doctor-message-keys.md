@@ -55,3 +55,8 @@ Maintainer preparing `doctor` for many new checks (0.2 to 0.4) in two languages.
   difference. Of seven mutations, four passed the tests: `level` dropped from the result, `{file}`
   left in a fix, warnings counted in the exit code, and `doctor` ignoring the locale. Tests added; all
   seven now fail.
+- Independent `qa-reviewer` session (2026-12-24): approved, no high or medium risk. It ran 336
+  comparisons with 0.1.0 (56 projects) and 21 mutations, of which two survived. Its four low risks were
+  fixed: a check without `fixKey` broke `doctor` only on the day it failed (test added); warnings in
+  the closing note of `init` had no test; `AGENTS.md` described the old internal shape; the
+  `PROGRESS.md` row was out of date.

@@ -173,7 +173,7 @@ async function runInit(root, options, io) {
   if (result.needsAgentLocalization) {
     log(t(outputLocale, "init.localizeFallbackNote", { lang: result.config.language.docs, used: result.bundledLocale }));
   }
-  const failed = failures(runDoctor(root));
+  const failed = failures((io.runDoctor ?? runDoctor)(root));
   if (failed.length > 0) {
     const secrets = failed.some(
       (check) => check.id === "gitignore-secrets" && /\s(\.env|\*\.pem|\*\.key)/.test(check.message),
