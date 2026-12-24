@@ -10,6 +10,17 @@ for repositories that already installed the harness, even when the answer is "No
 
 ## [Unreleased]
 
+### Added
+
+- `doctor` warns when `pctl.json` lists agents and there is no `.agents/` folder; before, it said that the
+  copies matched.
+
+### Upgrade notes
+
+- The new warning does not change the exit code. To get the skills and the reviewer, run
+  `npx pctl-kit init`: it keeps your files. If `.claude/` has skills or subagents of your own, `doctor` then fails
+  until you copy them to `.agents/`; do that before `sync`, which deletes what is not there.
+
 ## [0.1.1] - 2026-12-30
 
 ### Added

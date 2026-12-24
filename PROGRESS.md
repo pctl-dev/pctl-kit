@@ -22,6 +22,9 @@
 - From the review of the 0.1.1 fix, no card yet: `doctor` misses an extra file in a skill of `.claude/` that is
   a link; it stops without a report when `.agents` cannot be read; flag emoji made of tag characters
   are shown broken.
+- From the reviews of T-0021 and T-0022, no card yet: `sync --verify` says that the copies match when `.agents/` is
+  missing or incomplete; the package check does not compare the version it prints; `release-check` accepts a
+  release with entries left under `Unreleased`.
 - 0.2: `pctl update` with install manifest and managed blocks, update notice, `update-harness`
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
@@ -66,3 +69,4 @@
 | 2026-12-24 | T-0021: minimum coverage, linter and package check in CI; weekly mutation testing; tests for `config.mjs`, `init.mjs`, `sync` and the interactive setup, which found a defect in preferences with `$`. ADR 0011 and ADR 0012 accepted. Pending: throwaway pull request with low coverage, first run of the mutation workflow | Two independent review sessions (the first rejected two gaps in the checks, now closed); 61.2% of 1,861 mutants on the first local run; `npm test`; doctor |
 | 2026-12-31 | 0.1.1 published by the release workflow (T-0005 done, T-0007 waits for the npm token setting). T-0021: first mutation score from the workflow and four of five criteria checked | Package equal to the tag; `npm audit signatures`; `init` and `doctor` from the registry; 70.9% of 1,989 mutants; `REQUIRED_IGNORES` mutated entry by entry; `npm test`; doctor |
 | 2027-01-01 | Lighter process: one macOS job for each pull request and three for a release; T-0021 closed with one criterion not tested; T-0023 postponed. Security advisory of 0.1.1 published | `npm test`; doctor; coverage; linter; jobs of the pull request. The release run with nine jobs was not tried |
+| 2027-01-01 | T-0022: harness installed in this repository and kept equal to the templates by tests; `doctor` warns when agents are configured and `.agents/` is missing. Pending: step 5, which waits for T-0018 | Independent review on 2026-12-24: code approved; `npm test`; doctor |
