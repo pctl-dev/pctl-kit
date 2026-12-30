@@ -10,7 +10,7 @@ Maintainer who wants the kit to learn about changes before its users do.
 ## Context
 
 - Why this task exists: a standard cited by the design was published in final form and nothing noticed.
-- Input data: ADR 0012 (needs acceptance first); `docs/references.md`; section 13 of the design.
+- Input data: ADR 0012; `docs/references.md`; section 13 of the design.
 
 ## Task
 

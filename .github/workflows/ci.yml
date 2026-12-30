@@ -24,3 +24,14 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: node bin/pctl.mjs doctor
+      - name: Install the packed file and use it
+        run: node scripts/package-smoke.mjs
+      # Steps, not jobs: they count for the checks the main ruleset already requires (ADR 0011).
+      - name: Minimum coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: npm run coverage
+      - name: Linter
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: |
+          npm ci --ignore-scripts
+          npm run lint

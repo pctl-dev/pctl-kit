@@ -33,7 +33,10 @@ Done means:
 
 - `npm test` passes
 - `node bin/pctl.mjs doctor` passes on this repository
+- `npm run coverage` and `npm run lint` pass (the linter needs `npm ci --ignore-scripts`)
 - new behavior has a test; `PROGRESS.md` is updated
+- a change in `src/` or `templates/` has a `qa-reviewer` verdict from a session that did not write it
+  (ADR 0011)
 
 Project constraints: must run identically on Linux, macOS and Windows (`loop` keeps the agent's
 permission checks on; only skipping them needs a container, VM or `ai-jail`: ADR 0009); must never overwrite a user file without `--force`
@@ -60,4 +63,4 @@ Non-negotiable boundaries:
 - `CHANGELOG.md`: releases, each with upgrade notes for installed harnesses
 - `SECURITY.md`: supported versions and private vulnerability reports
 - `CREDITS.md`: contributors and the ideas PCTL adopted
-- `scripts/`: release tooling, not published to npm
+- `scripts/`, `tools/`: release and quality tooling, not published to npm

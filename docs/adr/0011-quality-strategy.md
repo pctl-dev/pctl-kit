@@ -1,6 +1,6 @@
 # 0011: Quality strategy: sensors before autonomy
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-24
 
 ## Context
@@ -42,7 +42,7 @@ Measured on 2026-12-24 in a scratch copy (macOS, Node 22.23.5):
 1. Built-ins only: coverage limits, package smoke test and hand-written mutations. Nothing to audit, but
    hand-written mutations only cover what their author imagined.
 2. Development dependencies in the pull-request gate, mutation included: the strongest gate, the slowest,
-   with 166 more packages running on every change.
+   with 166 more packages (202 with the runner in use) on every change.
 3. Split by cost: fast and dependency-light checks on each change; expensive ones on a schedule. This is
    the distribution suggested by Böckeler, <https://www.martinfowler.com/articles/harness-engineering.html>, who
    names mutation testing as a check to run after integration.
@@ -51,9 +51,12 @@ Measured on 2026-12-24 in a scratch copy (macOS, Node 22.23.5):
 
 Option 3.
 
-- **ADR 0001 stands:** zero runtime dependencies. Development tools are allowed only in CI jobs, with exact
-  versions, a committed lockfile and `npm ci --ignore-scripts`. `npm test` keeps working with no install.
-- **Every pull request:** tests on the nine combinations; minimum coverage on one of them (90% lines, 80%
+- **ADR 0001 stands:** zero runtime dependencies. Development tools have exact versions, a committed lockfile
+  and are installed with `npm ci --ignore-scripts`. `npm test` keeps working with no install.
+- **The mutation tool lives apart,** in `tools/mutation/`, and only its workflow installs it. On 2026-12-24
+  `npm audit` reported six moderate findings in its tree (denial of service in `minimatch`, `glob` and
+  `qs`). They need hostile patterns or queries, which this use does not have; the root has none.
+- **Every pull request:** tests on the nine combinations; minimum coverage on one of them (95% lines, 85%
   branches, raised over time, never lowered to make a change pass); package smoke test on the three
   systems; linter (Biome).
 - **Every week and before a release:** mutation testing over `src/`. A lower score than the last release
@@ -67,7 +70,7 @@ Option 3.
 
 ## Consequences
 
-- New checks enter the `main` ruleset together with `ci.yml`; `test/repository.test.mjs` keeps both equal.
+- The new checks are steps of the matrix jobs, so the `main` ruleset already requires them.
 - One more place to keep up to date: tool versions and the lockfile.
 - Tests that read source text must be left out of mutation runs, so they are used sparingly.
 - The evaluation workstream (design, section 8) measures the harness itself; this ADR covers the code.

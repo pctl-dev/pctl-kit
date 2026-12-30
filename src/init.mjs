@@ -64,13 +64,13 @@ function formatPreferencesLine(preferences, bundledLocale) {
 
 function renderAgentsMd(rawContent, config, bundledLocale) {
   const prefLine = formatPreferencesLine(config.preferences ?? {}, bundledLocale);
+  // Functions, not text: in a replacement text, "$&" and "$$" have a special meaning and would be lost.
   return rawContent
     .replace(/\r\n/g, "\n")
-    .replaceAll("{{LANG_COMMUNICATION}}", config.language.communication)
-    .replaceAll("{{LANG_DOCS}}", config.language.docs)
-    .replaceAll("{{LANG_CODE}}", config.language.code)
-    .replaceAll("{{PREFERENCES_LINE}}\n", prefLine ? `${prefLine}\n` : "")
-    .replaceAll("{{PREFERENCES_LINE}}", prefLine);
+    .replaceAll("{{LANG_COMMUNICATION}}", () => config.language.communication)
+    .replaceAll("{{LANG_DOCS}}", () => config.language.docs)
+    .replaceAll("{{LANG_CODE}}", () => config.language.code)
+    .replaceAll("{{PREFERENCES_LINE}}\n", () => (prefLine ? `${prefLine}\n` : ""));
 }
 
 function writeJsonIfAllowed(root, filename, data, { force, created, skipped }) {

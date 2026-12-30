@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import {
+  BUNDLED_LOCALES,
   buildLocalConfig,
   buildProjectConfig,
   DEFAULT_AGENTS,
@@ -35,6 +36,20 @@ describe("language normalization and bundled locale", () => {
     assert.equal(normalizeLanguageTag("C"), "en");
   });
 
+  it("falls back to English without a usable tag, and formats script and variant parts", () => {
+    for (const tag of [undefined, 42, "", "  ", "-", "c", "POSIX", "posix"]) assert.equal(normalizeLanguageTag(tag), "en");
+    for (const [tag, expected] of [
+      [" pt_BR ", "pt-BR"],
+      ["pt--br", "pt-BR"],
+      ["ES", "es"],
+      ["ca_ES@valencia", "ca-ES"],
+      ["zh-hANT-tw", "zh-Hant-TW"],
+      ["ca-ES-valencia", "ca-ES-valencia"],
+    ]) {
+      assert.equal(normalizeLanguageTag(tag), expected);
+    }
+  });
+
   it("maps pt* to pt-BR and everything else to en, and distinguishes bundled languages", () => {
     assert.equal(resolveBundledLocale("pt-BR"), "pt-BR");
     assert.equal(resolveBundledLocale("pt"), "pt-BR");
@@ -43,6 +58,9 @@ describe("language normalization and bundled locale", () => {
     assert.equal(isBundledLanguage("pt-BR"), true);
     assert.equal(isBundledLanguage("en"), true);
     assert.equal(isBundledLanguage("es-MX"), false);
+    assert.equal(isBundledLanguage("pt"), true);
+    assert.equal(isBundledLanguage("pt-PT"), false);
+    assert.deepEqual(BUNDLED_LOCALES, ["en", "pt-BR"]);
   });
 });
 
@@ -82,7 +100,80 @@ describe("readProjectConfig and validateProjectConfig", () => {
   });
 });
 
+describe("validateProjectConfig, field by field", () => {
+  const object = "pctl.json must be a JSON object";
+  const agents = "agents must be an array of non-empty strings";
+  const notes = "preferences.notes must be an array of strings";
+  for (const [data, errors] of [
+    [null, [object]],
+    ["text", [object]],
+    [[], [object]],
+    [{}, []],
+    [{ language: null }, ["language must be an object"]],
+    [{ language: "en" }, ["language must be an object"]],
+    [{ language: ["en"] }, ["language must be an object"]],
+    [{ language: { docs: "en" } }, []],
+    [{ language: { communication: 1 } }, ["language.communication must be a non-empty string"]],
+    [{ language: { docs: "  " } }, ["language.docs must be a non-empty string"]],
+    [{ language: { code: "" } }, ["language.code must be a non-empty string"]],
+    [{ agents: "claude-code" }, [agents]],
+    [{ agents: ["claude-code", 1] }, [agents]],
+    [{ agents: ["claude-code", " "] }, [agents]],
+    [{ agents: ["claude-code"] }, []],
+    [{ preferences: null }, ["preferences must be an object"]],
+    [{ preferences: [] }, ["preferences must be an object"]],
+    [{ preferences: {} }, []],
+    [{ preferences: { notes: "one" } }, [notes]],
+    [{ preferences: { notes: ["one", 2] } }, [notes]],
+    [{ language: "en", agents: 1, preferences: 1 }, ["language must be an object", agents, "preferences must be an object"]],
+  ]) {
+    it(JSON.stringify(data), () => {
+      assert.deepEqual(validateProjectConfig(data), { ok: errors.length === 0, errors });
+    });
+  }
+});
+
+describe("buildProjectConfig", () => {
+  it("fills what is missing", () => {
+    assert.deepEqual(buildProjectConfig(), {
+      schemaVersion: 1,
+      language: { communication: "en", docs: "en", code: "en" },
+      agents: DEFAULT_AGENTS,
+      preferences: { tone: "direct", noEmojis: false, notes: [] },
+    });
+    assert.deepEqual(buildProjectConfig({ agents: [] }).agents, DEFAULT_AGENTS);
+    assert.equal(buildProjectConfig({ preferences: { tone: "  " } }).preferences.tone, "direct");
+    assert.equal(buildProjectConfig({ preferences: { tone: 1 } }).preferences.tone, "direct");
+  });
+
+  it("keeps each language in its field, and lets communication and docs stand for each other", () => {
+    const language = (value) => buildProjectConfig({ language: value }).language;
+    assert.deepEqual(language({ communication: "es", docs: "fr", code: "de" }), { communication: "es", docs: "fr", code: "de" });
+    assert.deepEqual(language({ communication: "es" }), { communication: "es", docs: "es", code: "en" });
+    assert.deepEqual(language({ docs: "fr" }), { communication: "fr", docs: "fr", code: "en" });
+  });
+
+  it("trims preferences and drops empty notes", () => {
+    const { preferences } = buildProjectConfig({ preferences: { tone: " formal ", noEmojis: true, notes: [" one ", " ", 2] } });
+    assert.deepEqual(preferences, { tone: "formal", noEmojis: true, notes: ["one", "2"] });
+  });
+});
+
 describe("resolveAgents and buildLocalConfig", () => {
+  it("cleans the agent list, and the personal notes and language", () => {
+    assert.deepEqual(resolveAgents({ explicitAgents: [" codex ", "", "codex"] }), ["codex"]);
+    assert.deepEqual(buildLocalConfig({ communicationLanguage: "  ", notes: [" one ", " "] }), {
+      environment: { os: "linux", shell: "unknown" },
+      preferences: { notes: ["one"] },
+    });
+    assert.deepEqual(buildLocalConfig({ notes: "one" }).preferences, { notes: [] });
+  });
+
+  it("reads a file with Windows line endings", () => {
+    writeFileSync(join(root, "pctl.json"), '{\r\n  "agents": ["codex"]\r\n}\r\n');
+    assert.deepEqual(readProjectConfig(root).data, { agents: ["codex"] });
+  });
+
   it("applies precedence: existing -> explicit -> detected -> default", () => {
     assert.deepEqual(resolveAgents({ existingAgents: ["cursor"], explicitAgents: ["claude-code"] }), ["cursor"]);
     assert.deepEqual(resolveAgents({ explicitAgents: ["antigravity"], detectedAgents: ["claude-code"] }), ["antigravity"]);

@@ -1,6 +1,6 @@
 # 0012: The kit keeps itself current from trusted sources, and a person merges
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-24
 
 ## Context
