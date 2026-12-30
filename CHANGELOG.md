@@ -10,7 +10,7 @@ for repositories that already installed the harness, even when the answer is "No
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-24
+## [0.1.1] - 2026-12-30
 
 ### Added
 
