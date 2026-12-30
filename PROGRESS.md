@@ -8,8 +8,8 @@
   maintainer's approval in the `npm-publish` environment; T-0005 closes with it.
 - T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence, guide and
   accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
-- 0.1.1 is ready to tag: fixes writes outside the project (`CHANGELOG.md`). T-0007 has the maintainer's
-  steps; the security advisory is published after the package.
+- 0.1.1 is on `main` (pull request #15), ready to tag: fixes writes outside the project
+  (`CHANGELOG.md`). T-0007 has the maintainer's steps; the security advisory is published after the package.
 - 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
   T-0020. Before its code: T-0021 (quality gate, in progress) and T-0022 (this repository runs on its own
   harness).
