@@ -1,6 +1,6 @@
 # Task: T-0005 Release workflow with trusted publishing
 
-Status: In progress
+Status: Done
 Date: 2026-12-17
 
 ## Persona
@@ -26,7 +26,7 @@ Add `workflow_call` to `ci.yml` and create `release.yml` as listed in the plan.
   - [x] `node scripts/release-check.mjs v0.1.0` passes and `v0.1.1` fails with a fix
     (check: those commands)
   - [x] CI still passes on the pull request (check: CI run)
-  - [ ] the workflow runs end to end on `v0.1.0` and skips publishing (check: T-0007, step 3)
+  - [x] the workflow runs end to end on `v0.1.0` and skips publishing (check: T-0007, step 3)
 
 ## Notes
 
@@ -40,3 +40,8 @@ Add `workflow_call` to `ci.yml` and create `release.yml` as listed in the plan.
 - 2026-12-18: all nine CI jobs passed on pull request #3. The `npm-publish` environment exists with
   the maintainer as required reviewer; it is not restricted to `v*` tags yet.
 - YAML parsed with PyYAML; the workflow itself is exercised for the first time by the `v0.1.0` tag.
+- 2026-12-30: the `v0.1.0` run was approved and passed; it found the version on npm and skipped the
+  publish step (https://github.com/pctl-dev/pctl-kit/actions/runs/50966455220).
+- 2026-12-31: the `v0.1.1` run published the package (https://github.com/pctl-dev/pctl-kit/actions/runs/52690331344).
+  Its first attempt stopped before publishing: GitHub had no macOS machine for two of the test jobs.
+  "Re-run failed jobs" was enough; the tag did not change.
