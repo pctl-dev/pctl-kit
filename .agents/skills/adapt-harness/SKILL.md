@@ -35,6 +35,10 @@ in `language.docs`, and write code/commits in `language.code`.
    - the quality gate: one command that runs format check, lint, type check and tests
    - stack rules to add to AGENTS.md (at most ten lines; everything longer goes to
      `docs/guides/<stack>.md`)
+   - how to run the project, for `docs/guides/running.md` (one page): the commands to install, build and start it, how
+     to use it as a user would, which test data to use, how to stop it, and what usually breaks. Take them from the
+     manifests and the documentation, and do not run them yet: installing runs code from third parties, and starting
+     the project may reach a real database or send real messages. Name environment variables, never their values
    - language and shared preference rules from `pctl.json`
    - permissions to add to `.claude/settings.json` (commands the agent may run without asking)
    - checks that should be enforced by tools instead of by prose, and which tool
@@ -42,9 +46,13 @@ in `language.docs`, and write code/commits in `language.code`.
      copy the developer's local OS/shell from `pctl.local.json` into shared rules)
 5. **Ask.** Present the ADR to the human in `language.communication` and stop. Do not change
    AGENTS.md, settings or CI before approval.
-6. **Apply.** After approval: update AGENTS.md (Context: Stack; Limits: quality gate), write any
-   stack guides and approved localizations, adjust settings, mark the ADR as Accepted, log the
+6. **Apply.** After approval: update AGENTS.md (Context: Stack; Limits: quality gate), write
+   `docs/guides/running.md`, any stack guides and approved localizations, adjust settings, mark the ADR as Accepted, log the
    change in PROGRESS.md (in `language.docs`), and run `npx pctl-kit doctor`.
+   Then try the commands of `running.md`, under the limits of step 2 of the skill `verify-change`. Before the first
+   command that uses the local configuration (start, migration, data load, integration tests), ask the human which
+   database and services it points to; you may not read `.env` to find out. Write the answer in the guide, without
+   values or addresses, and mark every command you did not run.
 7. **Share (optional).** If the result is reusable beyond this project, offer to export it as a
    stack pack for the pctl-kit repository (see CONTRIBUTING.md there).
 

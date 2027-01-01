@@ -12,6 +12,8 @@
   tokens on npm).
 - 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
   T-0020. Before its code: T-0022 (this repository runs on its own harness).
+- ADR 0014 accepted: the person approves the pull request, and the loop never waits in the middle. T-0029 applies it to the
+  installed harness.
 - ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0024 (threat model and abuse tests, before the release) and
   T-0025 (prompt injection).
 
@@ -29,7 +31,7 @@
   skill (ADR 0003). Then migrate the existing adopter repositories with `update --adopt`
   (list kept by the maintainer, outside this repository).
 - 0.3: `pctl loop` for Claude Code and Antigravity, isolation policy, pull-request delivery and
-  notifications (ADR 0004, ADR 0005). ADR 0009: attended by default, isolation
+  notifications (ADR 0004, ADR 0005). ADR 0014: no pause between cards by default. ADR 0009: isolation
   recommended, and required only to skip permission checks.
 - 0.4: agent-era security checks and crypto-agility (ADR 0005, ADR 0006).
 - Later: evaluation workstream and stack packs.
@@ -70,3 +72,4 @@
 | 2026-12-31 | 0.1.1 published by the release workflow (T-0005 done, T-0007 waits for the npm token setting). T-0021: first mutation score from the workflow and four of five criteria checked | Package equal to the tag; `npm audit signatures`; `init` and `doctor` from the registry; 70.9% of 1,989 mutants; `REQUIRED_IGNORES` mutated entry by entry; `npm test`; doctor |
 | 2027-01-01 | Lighter process: one macOS job for each pull request and three for a release; T-0021 closed with one criterion not tested; T-0023 postponed. Security advisory of 0.1.1 published | `npm test`; doctor; coverage; linter; jobs of the pull request. The release run with nine jobs was not tried |
 | 2027-01-01 | T-0022: harness installed in this repository and kept equal to the templates by tests; `doctor` warns when agents are configured and `.agents/` is missing. Pending: step 5, which waits for T-0018 | Independent review on 2026-12-24: code approved; `npm test`; doctor |
+| 2027-01-01 | T-0029 and ADR 0014: confirmations only before pushing and publishing; skill `verify-change`; `new-task`, `resume`, `retrospective`, `AGENTS.md` and card template follow the pull request as the human gate; guide `docs/guides/running.md`, proposed by `adapt-harness` | `npm test`; doctor; `init` and `doctor` in an empty folder; independent review in four rounds, two of them rejected (card) |

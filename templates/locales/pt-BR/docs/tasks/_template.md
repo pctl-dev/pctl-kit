@@ -26,3 +26,7 @@ Data: <aaaa-mm-dd>
 ## Notas
 
 <Surpresas e armadilhas encontradas durante o trabalho, para que a próxima sessão não repita.>
+
+<Desvios: o que foi feito de modo diferente deste cartão, e por quê.>
+
+<Evidências: caso, antes, esperado, resultado; e o que não foi verificado.>

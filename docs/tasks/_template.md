@@ -26,3 +26,7 @@ Date: <yyyy-mm-dd>
 ## Notes
 
 <Surprises and traps found while working, so the next session does not repeat them.>
+
+<Deviations: what was done differently from this card, and why.>
+
+<Evidence: case, before, expected, result; and what was not verified.>

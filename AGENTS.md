@@ -48,6 +48,7 @@ Non-negotiable boundaries:
 1. Fix the problem; never hide the signal.
 2. No secrets, personal data or machine-specific paths in code, templates or tests.
 3. Never claim a source you have not read. Mark gaps `[SOURCE REQUIRED]`.
+4. Never approve or merge a pull request on your own: that decision belongs to a person (ADR 0014).
 
 ## Map
 
@@ -57,8 +58,9 @@ Non-negotiable boundaries:
 - `docs/references.md`: sources
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item
-- `.agents/`, `docs/guides/`: the harness this repository installs on itself, equal to `templates/`: change both
-  together, then run `node bin/pctl.mjs sync`
+- `docs/guides/running.md`: how to run `pctl` for real and what usually breaks; only for this repository
+- `.agents/` and the other files in `docs/guides/`: the harness this repository installs on itself, equal to
+  `templates/`: change both together, then run `node bin/pctl.mjs sync`
 - `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans
 - `CONTRIBUTING.md`: how to contribute, how `main` is protected, how releases are made, stack packs
   and loop adapters

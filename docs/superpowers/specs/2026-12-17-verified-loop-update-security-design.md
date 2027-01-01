@@ -5,7 +5,7 @@ Date: 2026-12-17
 Repository: pctl-kit
 Decisions: ADR 0003 (updates), ADR 0004 (verified loop), ADR 0005 (agent security), ADR 0006
 (crypto-agility), ADR 0007 (doctor warnings), ADR 0009 (attended loop by default), ADR 0010 (update
-safeguards)
+safeguards), ADR 0014 (the pull request is the human gate)
 
 ## 1. Intent and Why
 
@@ -86,8 +86,8 @@ This position is a hypothesis, not a proven result. Workstream E exists to test 
 - `pctl update`: bring an installed harness up to date without overwriting user edits.
 - Tell users, inside their agent session, that an update exists and how to apply it.
 - `pctl loop`: work through a backlog of task cards, with fresh agent sessions for every card and
-  quality verified by `pctl` itself after each one. It pauses after every card by default; running
-  unattended is opt-in (ADR 0009).
+  quality verified by `pctl` itself after each one. It never waits for a person between cards, unless
+  asked to pause (ADR 0014).
 - Deliver the result for human review: optionally push the loop branch and open a pull request (or
   GitLab merge request), and notify the owner, who decides from the forge or a phone.
 - Support Claude Code and Antigravity (`agy`) as first-class loop targets; publish an adapter
@@ -231,7 +231,7 @@ See ADR 0003, amended by ADR 0010. Implementation plan:
 
 ## 6. Workstream C: The verified loop (0.3)
 
-See ADR 0004, amended by ADR 0009.
+See ADR 0004, amended by ADR 0009 and ADR 0014.
 
 ### 6.1 Task cards as the backlog
 
@@ -267,6 +267,8 @@ max-diff-lines: 300
 3. **Plan step** (fresh session): the agent returns, as JSON, the files it will touch and how each
    acceptance criterion will be proven. `pctl` compares with the card's `touches`. A plan wider than
    `touches` stops for approval on every risk class; an approved plan becomes the declaration.
+   `docs/guides/running.md` always counts as declared; the independent review examines that change, and the report
+   shows it (T-0029).
 4. **Build step** (fresh session, same card): the agent edits files. It must not run `git commit` or
    `git push`; the adapter passes deny rules for both. Such rules can be bypassed, so `pctl` records
    `HEAD`, the local and remote branches and the remote configuration before each session, compares
@@ -291,13 +293,19 @@ max-diff-lines: 300
 7. `pctl` commits (one commit per card, trailer `PCTL-Task: T-0012`), updates card status and
    `PROGRESS.md`, and appends a JSON line to the run log with timings, tokens and cost when the
    agent reports them, and the provenance of every input (`operator`, `tool`, `model`).
-8. In attended mode, `pctl` shows the result and waits for the person before the next card.
+8. `pctl` goes on to the next card. With the option to pause, it shows the result and waits for the person first
+   (ADR 0014).
 
 ### 6.3 Stops
 
 - Card budget: maximum attempts (default 3), turns, wall time and cost per card.
 - Run budget: maximum cards and total cost per run.
-- No progress: two iterations with an unchanged tree hash.
+- An action refused by a rule or by the agent's permission mode is logged and never waits for an answer. If the card
+  needs it, the card becomes `blocked` and the loop goes on to the next card that does not depend on it (ADR 0014).
+- No progress: two iterations with an unchanged tree hash. It stops the card.
+- Only a run limit, or a change of `HEAD`, branches or remote that `pctl` did not make, stops the run. Every other stop
+  here and in 6.2 ends the card: its changes stay in a branch of their own, except when the secret scan stopped it, and the next card
+  starts from the last accepted commit (ADR 0014).
 - New tasks discovered mid-run are written as `draft` cards and never executed in the same run.
 - Any stop leaves the repository on the loop branch with a clean, resumable state.
 
@@ -310,8 +318,9 @@ max-diff-lines: 300
 - Run state (lease, run log) lives in the user state directory, keyed by repository, outside the
   working tree. Without isolation the agent could still reach it, so it is a record, not a barrier. Only `PROGRESS.md` and card status are committed.
 - Each run works on a branch `pctl/loop/<date>-<id>` (worktree optional).
-- Delivery, chosen in `pctl.json` (`loop.deliver`):
-  - `local` (default): `pctl` prints a summary and the exact command to push and open a pull request;
+- Delivery (`loop.deliver` in `pctl.json`), asked once to each person at the first consent; `local` without an answer; a value
+  that came with the repository is only a suggestion (ADR 0014):
+  - `local`: `pctl` prints a summary and the exact command to push and open a pull request;
   - `pull-request`: after the run, `pctl` pushes the loop branch (never the default branch, never
     with force) and opens a pull request with `gh` or a merge request with `glab` when installed,
     otherwise prints the command. Merging stays with the owner, in the forge.
@@ -378,24 +387,24 @@ See ADR 0005 (agent security), amended by ADR 0009, and ADR 0006 (crypto-agility
 
 ### 7.3 Isolation policy
 
-ADR 0009 is the decision; this is its summary.
+ADR 0009, amended by ADR 0014, is the decision; this is its summary.
 
 | Level | Permission mode | Pauses | Isolation |
 | ----- | --------------- | ------ | --------- |
-| Attended (default) | `auto` | after every card | not required |
-| Unattended (opt-in) | `auto` | only on the stops in 6.2 and 6.3 | recommended |
-| Unattended, isolated (opt-in) | `auto`, or permissions skipped | same as above | required and detected |
+| Default | `auto` | none; only a run limit or an outside change stops the run (6.3) | recommended |
+| With pauses (option) | `auto` | after every card | not required |
+| Isolated (option) | `auto`, or permissions skipped | as in the default | required and detected |
 
 - Skipping the agent's permission checks is refused unless `pctl` detects a container, a virtual
   machine or `ai-jail` around the agent and the gate.
 - Detection runs in `pctl`, on the host, before any agent session starts, and never trusts a value
   the agent could set (such as an environment variable written from inside the isolation layer).
   [SOURCE REQUIRED: how each layer can be detected reliably.]
-- Where `auto` mode is not available, only the attended level is offered, and the agent edits files
+- Where `auto` mode is not available, only the level with pauses is offered, and the agent edits files
   without running commands; `pctl` runs the gate.
-- Consent comes from a person at an interactive terminal. The first unattended run without isolation
-  asks for a typed confirmation, and `pctl` refuses to start from inside a session it launched. Unattended mode needs its option on every
-  run, and every run without isolation prints a one-line warning.
+- Consent comes from a person at an interactive terminal. The first run without isolation
+  asks for a typed confirmation, `pctl` refuses to start from inside a session it launched, and every run
+  without isolation prints a one-line warning.
 - The interactive (non-loop) workflow is unaffected.
 
 ## 8. Workstream E: Evaluation and stack packs
@@ -444,7 +453,7 @@ accepted.
   push that gets through is detected, not undone. The documentation says so and recommends isolation
   for repositories with valuable credentials or untrusted content.
 - **Remote delivery.** Pushing and notifying add credentials to the run. They stay on the host,
-  outside any isolation layer, and are off by default; without isolation, the agent and the gate run
+  outside any isolation layer, and start only after the person chooses them (ADR 0014); without isolation, the agent and the gate run
   on that same host.
 - **The position in 1.2 may be wrong.** Workstream E measures it; this spec is revised if it is.
 
@@ -503,6 +512,8 @@ Cited but not yet located or read; each must be read before the step that relies
 
 ## 14. Revision history
 
+- 2027-01-01: Revised for ADR 0014 (Accepted): no pause after each card by default, a refused action never waits,
+  delivery asked once. Sections 2, 6, 7.3 and 11.
 - 2026-12-24: Revised for ADR 0010 (Accepted). Sections 5 and 13. Status of NIST IR 8547 in 7.2.
 - 2026-12-19: Revised for ADR 0009 (Accepted): attended by default, permission checks on by default,
   isolation recommended and required only to skip them. Sections 1.2, 2, 3, 6, 7.1, 7.3, 10 and 11.

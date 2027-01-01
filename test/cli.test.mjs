@@ -56,6 +56,9 @@ describe("init", () => {
     assert.ok(result.created.includes("pctl.local.json"), "pctl.local.json is created");
     assert.ok(existsSync(join(root, ".claude", "skills", "adapt-harness", "SKILL.md")), "skills are synced");
     assert.ok(existsSync(join(root, ".claude", "skills", "help", "SKILL.md")), "help skill is installed");
+    for (const folder of [".agents", ".claude"]) {
+      assert.ok(existsSync(join(root, folder, "skills", "verify-change", "SKILL.md")), `verify-change is in ${folder}`);
+    }
     assert.ok(existsSync(join(root, "docs", "guides", "security.md")), "security guide is installed");
     assert.ok(existsSync(join(root, "docs", "guides", "accessibility.md")), "accessibility guide is installed");
     const agentsText = readFileSync(join(root, "AGENTS.md"), "utf8");
@@ -646,7 +649,7 @@ describe("doctor", () => {
     assert.match(malformedPt.message, /JSON inválido/);
   });
 
-  it("ships deny rules that cover force pushes in any position, for Bash and PowerShell", () => {
+  it("ships deny rules that cover force pushes in any position, and asks only before pushing or publishing", () => {
     const template = JSON.parse(
       readFileSync(new URL("../templates/core/.claude/settings.json", import.meta.url), "utf8"),
     );
@@ -655,9 +658,16 @@ describe("doctor", () => {
       for (const rule of ["git push *--force*", "git push -f *", "git push * -f *", "git push * -f", "git push * +*"]) {
         assert.ok(deny.includes(`${tool}(${rule})`), `${tool}(${rule}) is denied`);
       }
-      assert.ok(ask.includes(`${tool}(git push *)`), `${tool}(git push *) asks`);
     }
-    assert.ok(deny.includes("Read(**/.env)") && deny.includes("Read(**/.env.*)"));
+    // Only the two commands that publish work. In headless mode an "ask" rule refuses the command, so a
+    // longer list would make the loop fail (ADR 0014).
+    assert.deepEqual(ask, ["Bash(git push *)", "Bash(npm publish *)", "PowerShell(git push *)", "PowerShell(npm publish *)"]);
+    for (const rule of ["Read(**/.env)", "Read(**/.env.*)", "Read(**/*.pem)", "Read(**/*.key)"]) {
+      assert.ok(deny.includes(rule), `${rule} is denied`);
+    }
+    for (const rule of ["git reset --hard *", "git clean *"]) {
+      assert.ok(deny.includes(`Bash(${rule})`) && deny.includes(`PowerShell(${rule})`), `${rule} is denied`);
+    }
   });
 
   it("validates pctl.json presence, JSON syntax, and schema", () => {

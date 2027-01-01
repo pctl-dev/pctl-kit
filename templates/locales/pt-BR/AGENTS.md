@@ -25,12 +25,16 @@ avisa quando tem dúvida e nunca apresenta suposição como fato.
 
 - Antes de começar, leia `PROGRESS.md` para saber onde o trabalho parou.
 - Trabalhe em uma tarefa por vez; cada tarefa tem um cartão em `docs/tasks/` com seus critérios de
-  aceitação. Se um pedido for ambíguo, pergunte antes de implementar.
+  aceitação. Se um pedido for ambíguo, pergunte antes de implementar. Se surgir uma dúvida pequena no
+  meio do trabalho, siga pela opção mais conservadora e registre-a no cartão como suposição. Pare e pergunte quando a
+  resposta mudar um critério de aceitação ou uma regra de negócio, envolver segurança ou dados pessoais, ou quando a
+  ação for difícil de desfazer.
 - Divida tarefas grandes em etapas pequenas e verifique cada etapa antes da seguinte. Siga os
   padrões existentes no código; mostre um exemplo do repositório ao propor algo novo.
+- Escreva código cujas partes possam ser verificadas separadamente: mantenha regras e cálculos separados de tela, rede e disco.
 - Registre decisões difíceis de reverter como ADR (`docs/adr/`).
-- Use as skills em `.agents/skills/`: `help`, `resume`, `new-task`, `log-progress`, `new-decision`,
-  `adapt-harness`, `retrospective`.
+- Use as skills em `.agents/skills/`: `help`, `resume`, `new-task`, `verify-change`, `log-progress`,
+  `new-decision`, `adapt-harness`, `retrospective`.
 
 ## Limites
 
@@ -39,7 +43,7 @@ Uma tarefa só está concluída quando:
 - o quality gate passa: <comando preenchido por adapt-harness>
 - testes cobrem o comportamento alterado
 - `PROGRESS.md` foi atualizado
-- você relatou o que verificou e o que não conseguiu verificar
+- você relatou o que executou, qual foi o resultado e o que não conseguiu verificar (skill `verify-change`)
 
 Restrições do projeto: <prazos, conformidade, orçamento, plataformas suportadas>
 
@@ -52,6 +56,7 @@ Fronteiras inegociáveis:
 4. Mantenha o projeto portável: nenhuma etapa pode depender de um único sistema operacional ou máquina.
 5. Pergunte antes de qualquer ação difícil de desfazer: force push, reescrita de histórico, exclusão
    de dados ou publicação.
+6. Nunca aprove nem faça merge de um pull request por conta própria: essa decisão é de uma pessoa.
 
 ## Mapa
 
@@ -59,5 +64,6 @@ Fronteiras inegociáveis:
 - `PROGRESS.md`: plano, estado atual e registro
 - `docs/adr/`: decisões arquiteturais
 - `docs/tasks/`: cartões de tarefa
-- `docs/guides/`: guias de segurança, acessibilidade e stack
+- `docs/guides/`: guias de segurança, de acessibilidade, de stack e de como rodar o projeto (`running.md`, escrito
+  pela skill `adapt-harness` ou `verify-change`)
 - `.agents/`: skills e subagentes (edite aqui; cópias em `.claude/` são geradas por `pctl sync`)

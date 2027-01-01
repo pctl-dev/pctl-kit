@@ -15,6 +15,11 @@ approved rule or documentation updates in `language.docs`.
    - reasoning error: the logic was wrong even though the facts were right
    - missing context: the information existed but the agent was not pointed to it
    - missing gate: a tool could have caught it and did not run
-3. Propose the smallest fix for each: a line in AGENTS.md, a guide, a new check in CI, a new
-   permission rule, an example in the code. Prefer a tool over prose.
-4. Present the proposals to the human. Apply only what is approved, and log it in PROGRESS.md.
+3. Propose the smallest fix for each, one that prevents the whole class of problem and not only this case. Take
+   the first that works: a test, type, linter rule or CI check; a permission rule; a skill or guide; a line in
+   AGENTS.md. Prose is the last resort: it costs attention in every session.
+4. Propose what to remove too: rules that a tool already enforces, that repeat another or that nobody needed.
+5. Present the proposals to the human and stop. Apply only what is approved, and log it in PROGRESS.md.
+   If the human prefers to decide in a pull request, put the proposals in a separate branch that holds nothing else,
+   and do not work under the new rules until the human merges it. This matters most for permissions, `AGENTS.md`,
+   `.agents/` and CI: you do not change the rules you are working under.

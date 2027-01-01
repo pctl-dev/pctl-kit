@@ -37,6 +37,7 @@ first and offer the fix.
 | ------- | ---- |
 | `resume` | Starting a session; picks up where the last one stopped |
 | `new-task` | Starting new work; writes a task card with acceptance criteria |
+| `verify-change` | Before calling work done; runs it for real and shows the evidence |
 | `log-progress` | Finishing work; records what was done and how it was checked |
 | `new-decision` | Making a choice that is hard to undo; writes an ADR |
 | `adapt-harness` | After setup or when the technology changes; tailors the rules to the stack |

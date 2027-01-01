@@ -34,15 +34,46 @@ describe("coverage", () => {
 describe("own harness (T-0022)", () => {
   const files = (folder) => listFiles(fileURLToPath(new URL(`../${folder}`, import.meta.url))).files;
 
-  for (const [own, template] of [
-    [".agents", "templates/core/.agents"],
-    ["docs/guides", "templates/locales/en/docs/guides"],
+  for (const [own, template, onlyHere] of [
+    [".agents", "templates/core/.agents", []],
+    ["docs/guides", "templates/locales/en/docs/guides", ["running.md"]],
   ]) {
     it(`keeps ${own} equal to ${template}`, () => {
-      assert.deepEqual(files(own), files(template));
-      for (const file of files(own)) assert.equal(read(`${own}/${file}`), read(`${template}/${file}`), file);
+      assert.deepEqual(files(own).sort(), [...files(template), ...onlyHere].sort());
+      for (const file of files(template)) assert.equal(read(`${own}/${file}`), read(`${template}/${file}`), file);
     });
   }
+
+  it("uses the same agent permissions it installs", () => {
+    assert.equal(read(".claude/settings.json"), read("templates/core/.claude/settings.json"));
+  });
+
+  it("writes the running guide where the agent looks for it", () => {
+    for (const skill of ["adapt-harness", "verify-change"]) {
+      const guides = read(`templates/core/.agents/skills/${skill}/SKILL.md`).match(/`docs\/guides\/[a-z-]+\.md`/g);
+      assert.ok(guides, skill);
+      for (const guide of guides) assert.equal(guide, "`docs/guides/running.md`", skill);
+    }
+    for (const locale of ["en", "pt-BR"]) {
+      assert.match(read(`templates/locales/${locale}/AGENTS.md`), /^- `docs\/guides\/`:(?:(?!\n- )[\s\S])*`running\.md`/m, locale);
+    }
+  });
+
+  it("names every skill where the agent and the user look for them", () => {
+    const skills = readdirSync(new URL("../templates/core/.agents/skills/", import.meta.url)).sort();
+    // The list itself, not the whole file: a skill may also be named elsewhere in the text.
+    for (const [path, list] of [
+      ["templates/locales/en/AGENTS.md", /^- Use the skills in `\.agents\/skills\/`:([^.]+)\./m],
+      ["templates/locales/pt-BR/AGENTS.md", /^- Use as skills em `\.agents\/skills\/`:([^.]+)\./m],
+      ["templates/core/.agents/skills/help/SKILL.md", /^\| Ask for \| When \|\n\| -+ \| -+ \|\n((?:\| `[^`]+` \|.*\n)+)/m],
+      ["docs/vision.md", /^\| `\.agents\/skills\/` \|(.+)\|$/m],
+    ]) {
+      const found = read(path).match(list);
+      assert.ok(found, `${path} has the list of skills`);
+      const names = [...found[1].matchAll(/`([a-z-]+)`/g)].map((match) => match[1]);
+      assert.deepEqual([...new Set(names)].sort(), skills, path);
+    }
+  });
 
   it("passes its own doctor without warnings", () => {
     const results = runDoctor(fileURLToPath(new URL("..", import.meta.url)));
