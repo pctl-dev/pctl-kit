@@ -94,6 +94,15 @@ export const MESSAGES = {
     "doctor.check.pctl-config.invalid": "pctl.json is invalid: {errors}",
     "doctor.check.pctl-config.invalidFix":
       "Edit pctl.json and correct the fields above. Or rename the file, run npx pctl-kit init and answer the questions again.",
+    "doctor.check.manifest.ok": ".pctl/manifest.json: list of the files that pctl installed",
+    "doctor.check.manifest.missing": ".pctl/manifest.json, the list of the files that pctl installed, is missing",
+    "doctor.check.manifest.missing.fix":
+      "Run: npx pctl-kit@latest update --adopt (it makes the list and does not change your files)",
+    "doctor.check.manifest.invalid": ".pctl/manifest.json, the list of the files that pctl installed, cannot be used: {reason}",
+    "doctor.check.manifest.invalid.fix":
+      "If you use Git, restore the last version of this file. Otherwise, run: npx pctl-kit@latest update --adopt (it makes the list again and does not change your files)",
+    "doctor.check.manifest.newer": ".pctl/manifest.json was written by a newer version of pctl than this one",
+    "doctor.check.manifest.newer.fix": "Use the newest version. Run: npx pctl-kit@latest doctor",
   },
   "pt-BR": {
     "init.created": "criado   {file}",
@@ -187,6 +196,15 @@ export const MESSAGES = {
     "doctor.check.pctl-config.invalid": "pctl.json inválido: {errors}",
     "doctor.check.pctl-config.invalidFix":
       "Edite o pctl.json e corrija os campos acima. Ou mude o nome do arquivo, execute npx pctl-kit init e responda às perguntas de novo.",
+    "doctor.check.manifest.ok": ".pctl/manifest.json: lista dos arquivos que o pctl instalou",
+    "doctor.check.manifest.missing": ".pctl/manifest.json, a lista dos arquivos que o pctl instalou, não foi encontrado",
+    "doctor.check.manifest.missing.fix":
+      "Execute: npx pctl-kit@latest update --adopt (cria a lista e não altera seus arquivos)",
+    "doctor.check.manifest.invalid": ".pctl/manifest.json, a lista dos arquivos que o pctl instalou, não pode ser usado: {reason}",
+    "doctor.check.manifest.invalid.fix":
+      "Se você usa Git, restaure a última versão deste arquivo. Se não, execute: npx pctl-kit@latest update --adopt (cria a lista de novo e não altera seus arquivos)",
+    "doctor.check.manifest.newer": ".pctl/manifest.json foi escrito por uma versão do pctl mais nova do que esta",
+    "doctor.check.manifest.newer.fix": "Use a versão mais nova. Execute: npx pctl-kit@latest doctor",
   },
 };
 

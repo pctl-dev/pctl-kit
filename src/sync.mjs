@@ -99,10 +99,11 @@ export function verifyAgentCopies(root) {
 /**
  * Adds the .agents/ files to each agent folder without deleting anything, for `init`: the folder may
  * already hold the user's own skills. Files with other content are kept unless force is set; links
- * and anything else in the way are always kept. Returns the paths kept.
+ * and anything else in the way are always kept. Returns the paths kept, and the path and content of each file written.
  */
 export function installAgentCopies(root, { force = false } = {}) {
   const kept = new Set();
+  const written = [];
   for (const { folder, source, target, label } of folderPairs(root)) {
     for (const file of readSource(root, folder).files) {
       const from = join(source, file);
@@ -117,10 +118,11 @@ export function installAgentCopies(root, { force = false } = {}) {
       } else {
         mkdirSync(dirname(to), { recursive: true });
         copyFileSync(from, to);
+        written.push({ path: `${label}/${file}`, content: readFileSync(to) });
       }
     }
   }
-  return [...kept];
+  return { kept: [...kept], written };
 }
 
 /**

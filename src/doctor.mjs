@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readProjectConfig, resolveBundledLocale, validateProjectConfig } from "./config.mjs";
 import { t } from "./i18n.mjs";
+import { readManifest } from "./manifest.mjs";
 import { entryAt, statOrNull } from "./paths.mjs";
 import { verifyAgentCopies } from "./sync.mjs";
 
@@ -124,6 +125,40 @@ function checkAgentCopies(root) {
   ];
 }
 
+// A warning: without the manifest everything works, except updating the files that pctl installed.
+function checkManifest(root) {
+  const { state, reason } = readManifest(root);
+  if (state === "ok") return [check("manifest", true, { key: "doctor.check.manifest.ok" })];
+  if (state === "newer") {
+    return [
+      check("manifest", false, {
+        key: "doctor.check.manifest.newer",
+        fixKey: "doctor.check.manifest.newer.fix",
+        level: "warn",
+      }),
+    ];
+  }
+  if (state === "invalid") {
+    return [
+      check("manifest", false, {
+        key: "doctor.check.manifest.invalid",
+        params: { reason },
+        fixKey: "doctor.check.manifest.invalid.fix",
+        level: "warn",
+      }),
+    ];
+  }
+  // Without pctl.json the harness was never installed here, and another check says to run init.
+  if (!readProjectConfig(root).exists) return [];
+  return [
+    check("manifest", false, {
+      key: "doctor.check.manifest.missing",
+      fixKey: "doctor.check.manifest.missing.fix",
+      level: "warn",
+    }),
+  ];
+}
+
 function checkMemory(root) {
   return [
     check("progress", existsSync(join(root, "PROGRESS.md")), {
@@ -221,6 +256,7 @@ export function runDoctor(root, locale = "en") {
     ...checkMemory(root),
     ...checkSecretReads(root),
     ...checkConfig(root),
+    ...checkManifest(root),
   ].map((result) => render(result, locale));
 }
 

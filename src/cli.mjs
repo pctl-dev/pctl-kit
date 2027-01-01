@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -12,6 +11,7 @@ import { detectEnvironment, detectProject, detectProjectLanguage } from "./detec
 import { failures, formatReport, runDoctor } from "./doctor.mjs";
 import { inline, printable, resolveCliLocale, t } from "./i18n.mjs";
 import { initProject } from "./init.mjs";
+import { readKitVersion } from "./manifest.mjs";
 import { runInitWizard } from "./prompt.mjs";
 import { findSyncObstacle, syncAgentCopies, verifyAgentCopies } from "./sync.mjs";
 
@@ -38,11 +38,6 @@ const GUIDE_URLS = {
   en: "https://github.com/pctl-dev/pctl-kit/blob/main/docs/getting-started.md",
   "pt-BR": "https://github.com/pctl-dev/pctl-kit/blob/main/docs/getting-started.pt-BR.md",
 };
-
-function readVersion() {
-  const manifest = new URL("../package.json", import.meta.url);
-  return JSON.parse(readFileSync(manifest, "utf8")).version;
-}
 
 function parseCommand(argv) {
   const { values, positionals } = parseArgs({
@@ -275,7 +270,7 @@ async function dispatch(argv, io) {
   const { log } = io;
   const { command, root, options } = parseCommand(argv);
   if (options.version) {
-    log(readVersion());
+    log(readKitVersion());
     return 0;
   }
   const handler = COMMANDS[command];
