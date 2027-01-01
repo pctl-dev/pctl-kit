@@ -2,6 +2,8 @@
 
 Status: Accepted
 Date: 2026-12-19
+Amended by: ADR 0014 (no pause after each card by default, and no option needed on every run for that; a refused
+action never waits for a person)
 
 Amends two accepted decisions:
 

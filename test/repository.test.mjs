@@ -44,6 +44,26 @@ describe("own harness (T-0022)", () => {
     });
   }
 
+  it("uses the same agent permissions it installs", () => {
+    assert.equal(read(".claude/settings.json"), read("templates/core/.claude/settings.json"));
+  });
+
+  it("names every skill where the agent and the user look for them", () => {
+    const skills = readdirSync(new URL("../templates/core/.agents/skills/", import.meta.url)).sort();
+    // The list itself, not the whole file: a skill may also be named elsewhere in the text.
+    for (const [path, list] of [
+      ["templates/locales/en/AGENTS.md", /^- Use the skills in `\.agents\/skills\/`:([^.]+)\./m],
+      ["templates/locales/pt-BR/AGENTS.md", /^- Use as skills em `\.agents\/skills\/`:([^.]+)\./m],
+      ["templates/core/.agents/skills/help/SKILL.md", /^\| Ask for \| When \|\n\| -+ \| -+ \|\n((?:\| `[^`]+` \|.*\n)+)/m],
+      ["docs/vision.md", /^\| `\.agents\/skills\/` \|(.+)\|$/m],
+    ]) {
+      const found = read(path).match(list);
+      assert.ok(found, `${path} has the list of skills`);
+      const names = [...found[1].matchAll(/`([a-z-]+)`/g)].map((match) => match[1]);
+      assert.deepEqual([...new Set(names)].sort(), skills, path);
+    }
+  });
+
   it("passes its own doctor without warnings", () => {
     const results = runDoctor(fileURLToPath(new URL("..", import.meta.url)));
     assert.deepEqual(failures(results), []);

@@ -14,9 +14,30 @@ for repositories that already installed the harness, even when the answer is "No
 
 - `doctor` warns when `pctl.json` lists agents and there is no `.agents/` folder; before, it said that the
   copies matched.
+- Skill `verify-change`: run the real thing, try to break it and write the evidence in the card and the pull request.
+  The task card has room for deviations and evidence.
+
+### Changed
+
+- The `.claude/settings.json` template asks only before `git push` and `npm publish`. It no longer asks before
+  `npm install`, `curl`, `wget` and `docker`; what is denied does not change (ADR 0014).
+- `new-task` asks one question at a time, first the ones that change the design; `resume` goes on without asking when
+  you asked it to continue, the card is clear and the tree is healthy; `retrospective` prefers a check over a sentence and also proposes what
+  to remove. `AGENTS.md`: a small doubt in the middle of the work is recorded as an assumption and does not stop it;
+  the agent never approves or merges a pull request on its own.
 
 ### Upgrade notes
 
+- `init` keeps your `.claude/settings.json`. To get the new behaviour, remove the `npm install`, `npm i`, `curl`, `wget`,
+  `docker` and `Invoke-*` lines from `permissions.ask`. Before that, know what you give up. In `auto` mode only the
+  classifier of Claude Code then judges commands that run code from third parties, send data out or delete Docker data.
+  In the default mode it keeps asking, unless you allowed a wider rule such as `Bash(npm *)`. Keep the lines if you
+  prefer to confirm each one.
+- `init` adds `verify-change`, but never changes files you already have, so the new texts of `AGENTS.md`, of
+  `docs/tasks/_template.md` and of the skills `help`, `new-task`, `resume` and `retrospective` do not arrive by themselves.
+  To get them, run `npx pctl-kit@latest init` in an empty folder, compare and copy what you want: the skills go to
+  `.agents/skills/`, and `npx pctl-kit sync` then updates the copies. In `AGENTS.md`, what changed is the list of
+  skills, the rule about doubts, the last item of "done" and boundary 6.
 - The new warning does not change the exit code. To get the skills and the reviewer, run
   `npx pctl-kit init`: it keeps your files. If `.claude/` has skills or subagents of your own, `doctor` then fails
   until you copy them to `.agents/`; do that before `sync`, which deletes what is not there.

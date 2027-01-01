@@ -48,6 +48,7 @@ Non-negotiable boundaries:
 1. Fix the problem; never hide the signal.
 2. No secrets, personal data or machine-specific paths in code, templates or tests.
 3. Never claim a source you have not read. Mark gaps `[SOURCE REQUIRED]`.
+4. Never approve or merge a pull request on your own: that decision belongs to a person (ADR 0014).
 
 ## Map
 

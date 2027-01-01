@@ -86,6 +86,8 @@ Sources that shaped pctl-kit. Citation does not imply endorsement by the authors
   https://code.claude.com/docs/en/sandbox-environments
 - Claude Code and Antigravity CLI headless pages: listed above, read again on 2026-12-18.
 - Antigravity CLI. Sandbox: https://antigravity.google/docs/cli/sandbox
+- Cherry, C. *How Boris Uses Claude Code*, fan-made collection of public statements by Boris Cherny, Thariq Shihipar,
+  Cat Wu and others: https://howborisusesclaudecode.com/ (read 2027-01-01; T-0029, ADR 0014)
 - OpenAI Codex. Windows sandbox: https://learn.chatgpt.com/docs/windows/windows-sandbox.md
 
 ## Release and repository practice (read 2026-12-17)

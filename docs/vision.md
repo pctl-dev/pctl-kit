@@ -54,8 +54,11 @@ into the Task workflow and the `.agents/skills/` playbooks rather than adding a 
    errors to make a check pass.
 5. **Done means verified.** Every task ends with evidence: the command that ran and its result,
    or an explicit "not verified".
-6. **Humans hold the gates.** Agents propose decisions as ADRs; people accept them. Anything hard
-   to undo asks first.
+6. **Humans hold the gates, and the gate is the pull request.** Between the task card and the pull request
+   the work is automatic: checks run by tools, not questions. Agents propose decisions as ADRs, and
+   people accept them. The work still stops and asks before changing the rules of a project
+   (`adapt-harness`, `retrospective`), on a `high` risk card, when the answer changes what was agreed or touches security,
+   and before anything hard to undo (ADR 0014).
 7. **Portable.** Node scripts with zero dependencies, LF line endings, UTF-8. Nothing depends on
    one operating system or one machine.
 8. **Sources or silence.** Skills that research a stack cite official documentation and mark gaps
@@ -67,12 +70,12 @@ into the Task workflow and the `.agents/skills/` playbooks rather than adding a 
 | ----- | ------- |
 | `AGENTS.md` | PCTL-structured rules and a map of the repository |
 | `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes (Antigravity also reads AGENTS.md directly) |
-| `.agents/skills/` | `help`, `resume`, `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
+| `.agents/skills/` | `help`, `resume`, `new-task`, `verify-change`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
 | `.agents/agents/qa-reviewer.md` | Read-only reviewer: acceptance evidence, invented APIs, hidden signals, security and accessibility |
 | `docs/guides/` | Generic security and accessibility (WCAG 2.2 AA) guides, tailored later by `adapt-harness` |
 | `PROGRESS.md` | Plan, state and log; the memory that survives a context reset |
 | `docs/adr/`, `docs/tasks/` | Decision records and PCTL task cards |
-| `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing (a guard against mistakes, not a security boundary: ADR 0005) |
+| `.claude/settings.json` | Denies reading secrets and destructive git commands; asks only before pushing or publishing (a guard against mistakes, not a security boundary: ADR 0005) |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Secrets out of git, LF everywhere, consistent formatting |
 
 ## How the harness improves itself
@@ -101,7 +104,8 @@ The detailed design is
 - **0.3** `pctl loop`: one task card per fresh agent session, verified by `pctl`, reviewed by an
   independent session, delivered as a pull request for a human to merge. Claude Code and
   Antigravity first; other agents through a documented adapter contract (ADR 0004, ADR 0005).
-  Attended by default; isolation recommended, and required only to skip permission checks (ADR 0009).
+  By default it does not wait for a confirmation in the middle: the person approves the pull request (ADR 0014).
+  Isolation recommended, and required only to skip permission checks (ADR 0009).
 - **0.4** Agent-era security checks and crypto-agility guidance (ADR 0005, ADR 0006).
 - **Later** Evaluation: measure whether a harness change actually reduces agent errors on a fixed
   set of tasks, using metrics such as those in CT-GenAI section 2.3.1. Stack packs: format, first

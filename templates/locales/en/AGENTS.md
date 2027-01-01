@@ -24,12 +24,14 @@ you say so when you are unsure, and you never present a guess as a fact.
 
 - Before starting, read `PROGRESS.md` to see where the work stands.
 - Work on one task at a time; each task has a card in `docs/tasks/` with its acceptance criteria.
-  If a request is ambiguous, ask before building.
+  If a request is ambiguous, ask before building. When a small doubt appears in the middle of the work, take
+  the most conservative option, record it in the card as an assumption and go on. Stop and ask when the answer would
+  change an acceptance criterion or a business rule, touches security or personal data, or is hard to undo.
 - Break large work into small steps and verify each step before the next. Follow existing patterns
   in the code; show an example from the repo when proposing a new one.
 - Record decisions that are hard to reverse as an ADR (`docs/adr/`).
-- Use the skills in `.agents/skills/`: `help`, `resume`, `new-task`, `log-progress`, `new-decision`,
-  `adapt-harness`, `retrospective`.
+- Use the skills in `.agents/skills/`: `help`, `resume`, `new-task`, `verify-change`, `log-progress`,
+  `new-decision`, `adapt-harness`, `retrospective`.
 
 ## Limits
 
@@ -38,7 +40,7 @@ A task is done only when:
 - the quality gate passes: <command, filled in by adapt-harness>
 - tests cover the behavior that changed
 - `PROGRESS.md` is updated
-- you reported what you verified and what you could not verify
+- you reported what you ran, what it showed and what you could not verify (skill `verify-change`)
 
 Project constraints: <deadlines, compliance, budget, platforms that must be supported>
 
@@ -50,6 +52,7 @@ Non-negotiable boundaries:
 3. Do not add a dependency, MCP server or third-party skill without reading it and recording why.
 4. Keep the project portable: no step may depend on one operating system or one machine.
 5. Ask before anything hard to undo: force push, history rewrite, deleting data, publishing.
+6. Never approve or merge a pull request on your own: that decision belongs to a person.
 
 ## Map
 
