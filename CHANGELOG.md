@@ -16,6 +16,9 @@ for repositories that already installed the harness, even when the answer is "No
   copies matched.
 - Skill `verify-change`: run the real thing, try to break it and write the evidence in the card and the pull request.
   The task card has room for deviations and evidence.
+- `adapt-harness` proposes `docs/guides/running.md`: how to start the project, how to use it and what usually breaks.
+  `verify-change` follows it, and writes it when it is missing.
+- `AGENTS.md` asks for code whose parts can be checked separately.
 
 ### Changed
 
@@ -34,10 +37,13 @@ for repositories that already installed the harness, even when the answer is "No
   In the default mode it keeps asking, unless you allowed a wider rule such as `Bash(npm *)`. Keep the lines if you
   prefer to confirm each one.
 - `init` adds `verify-change`, but never changes files you already have, so the new texts of `AGENTS.md`, of
-  `docs/tasks/_template.md` and of the skills `help`, `new-task`, `resume` and `retrospective` do not arrive by themselves.
+  `docs/tasks/_template.md` and of the skills `adapt-harness`, `help`, `new-task`, `resume` and `retrospective` do not arrive by themselves.
   To get them, run `npx pctl-kit@latest init` in an empty folder, compare and copy what you want: the skills go to
   `.agents/skills/`, and `npx pctl-kit sync` then updates the copies. In `AGENTS.md`, what changed is the list of
-  skills, the rule about doubts, the last item of "done" and boundary 6.
+  skills, the rule about doubts, the line about code that can be checked in parts, the last item of "done", boundary 6
+  and the line of the map about guides.
+- If your project already went through `adapt-harness`, you do not need to repeat it to get `docs/guides/running.md`: the
+  agent writes it the first time it uses `verify-change`.
 - The new warning does not change the exit code. To get the skills and the reviewer, run
   `npx pctl-kit init`: it keeps your files. If `.claude/` has skills or subagents of your own, `doctor` then fails
   until you copy them to `.agents/`; do that before `sync`, which deletes what is not there.

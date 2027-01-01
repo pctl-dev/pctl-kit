@@ -24,6 +24,8 @@ Maintainer of a kit for any coding agent, who removes a step for each one added.
 | Idea in the source | Decision |
 | ------------------ | -------- |
 | Give the agent a way to check its own work, end to end (parts 1, 11, 19, 26) | Adopted: skill `verify-change` |
+| The `verify` skill belongs to the project: its build command and its own ways to break (part 26) | Adopted: `docs/guides/running.md`, proposed by `adapt-harness`, followed by `verify-change` |
+| Structure the code so that each part can be verified on its own (recap) | Adopted: `AGENTS.md` |
 | Each pull request brings its proof: reproduction and table of cases (part 23) | Adopted: `verify-change`, card template |
 | Fix the class of problem, in code before prose (parts 15, 21) | Adopted: `retrospective` |
 | Remove rules that no longer help (parts 20, 22) | Adopted: `retrospective`, step 4 |
@@ -49,6 +51,7 @@ Maintainer of a kit for any coding agent, who removes a step for each one added.
   - [x] the template asks only before pushing or publishing, and this repository uses the same file (check: `npm test`)
   - [x] every skill is named in `AGENTS.md` of both locales, in `help` and in the vision (check: `npm test`)
   - [x] `init` in an empty folder installs `verify-change` for both agents, and `doctor` passes (check: that command)
+  - [x] `adapt-harness` and `verify-change` name the same guide, and this repository has its own (check: `npm test`)
   - [x] independent review recorded below (check: verdict of `qa-reviewer`)
 
 ## Notes
@@ -59,10 +62,12 @@ No measurement shows that these changes reduce errors. That is the evaluation wo
 
 | Case | Before | Expected | Result |
 | ---- | ------ | -------- | ------ |
-| `npm test`, coverage, linter, `doctor`, package check | 157 tests | all pass | 159 tests; 98.9% of lines, 92.7% of branches; all pass |
+| `npm test`, coverage, linter, `doctor`, package check | 157 tests | all pass | 160 tests; 98.9% of lines, 92.7% of branches; all pass |
 | `init --yes` and `doctor` in an empty folder, `en` and `pt-BR` | also asked before `npm install`, `curl`, `wget` and `docker` | asks before `git push` and `npm publish` only; `verify-change` for both agents | as expected; `doctor` passes |
 | Skill removed from the list in `AGENTS.md` (`en`, `pt-BR`), `help` or the vision | no test | a test fails | fails in the four |
 | `docker` added to `ask`; `git clean` removed from `deny`; this repository's settings different from the template | only the `git push` rule was checked | a test fails | fails in the three |
+| Commands and cases of `docs/guides/running.md`, run one by one (macOS) | no guide | the results in its table | as expected |
+| Path of the guide changed in one skill; guide missing in the map of `AGENTS.md`; another file in `docs/guides/` | no test | a test fails | fails in the four (the map in each locale) |
 
 Read first: the decision of ADR 0014, and its consequences for `npm install`, `curl` and `docker`.
 
@@ -80,3 +85,12 @@ without changing the list of permissions chosen by the maintainer.
 Second verdict, same reviewer: **approved**, with no high or medium risk. It read the files and ran nothing. Its five low
 remarks were corrected after the verdict, in text and one comment of a test: the exceptions in the vision, a question
 of the agent in the loop, a card stopped by the secret scan, and who starts a run (left open for the 0.3 plan).
+
+Third verdict, on the guide `running.md` added after the approval at the request of the maintainer: **rejected**. High risk:
+`adapt-harness` told the agent to install and start the project before the approval, which could reach a real database.
+Medium: the agent could correct the guide to hide a defect, the guide written by `verify-change` had no rule about secrets,
+and the check of the `pt-BR` templates gave a false pass in the same folder. All corrected.
+
+Fourth verdict, same reviewer: **approved**, with no high or medium risk, by reading only. Its four low remarks were corrected
+after the verdict, in text: where the local configuration points is asked before any command that uses it and is written
+in the guide; the limits also cover the quality gate; and the review of the loop examines a change in the guide.

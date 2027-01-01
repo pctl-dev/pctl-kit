@@ -31,6 +31,7 @@ avisa quando tem dúvida e nunca apresenta suposição como fato.
   ação for difícil de desfazer.
 - Divida tarefas grandes em etapas pequenas e verifique cada etapa antes da seguinte. Siga os
   padrões existentes no código; mostre um exemplo do repositório ao propor algo novo.
+- Escreva código cujas partes possam ser verificadas separadamente: mantenha regras e cálculos separados de tela, rede e disco.
 - Registre decisões difíceis de reverter como ADR (`docs/adr/`).
 - Use as skills em `.agents/skills/`: `help`, `resume`, `new-task`, `verify-change`, `log-progress`,
   `new-decision`, `adapt-harness`, `retrospective`.
@@ -63,5 +64,6 @@ Fronteiras inegociáveis:
 - `PROGRESS.md`: plano, estado atual e registro
 - `docs/adr/`: decisões arquiteturais
 - `docs/tasks/`: cartões de tarefa
-- `docs/guides/`: guias de segurança, acessibilidade e stack
+- `docs/guides/`: guias de segurança, de acessibilidade, de stack e de como rodar o projeto (`running.md`, escrito
+  pela skill `adapt-harness` ou `verify-change`)
 - `.agents/`: skills e subagentes (edite aqui; cópias em `.claude/` são geradas por `pctl sync`)

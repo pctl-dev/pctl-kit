@@ -34,18 +34,29 @@ describe("coverage", () => {
 describe("own harness (T-0022)", () => {
   const files = (folder) => listFiles(fileURLToPath(new URL(`../${folder}`, import.meta.url))).files;
 
-  for (const [own, template] of [
-    [".agents", "templates/core/.agents"],
-    ["docs/guides", "templates/locales/en/docs/guides"],
+  for (const [own, template, onlyHere] of [
+    [".agents", "templates/core/.agents", []],
+    ["docs/guides", "templates/locales/en/docs/guides", ["running.md"]],
   ]) {
     it(`keeps ${own} equal to ${template}`, () => {
-      assert.deepEqual(files(own), files(template));
-      for (const file of files(own)) assert.equal(read(`${own}/${file}`), read(`${template}/${file}`), file);
+      assert.deepEqual(files(own).sort(), [...files(template), ...onlyHere].sort());
+      for (const file of files(template)) assert.equal(read(`${own}/${file}`), read(`${template}/${file}`), file);
     });
   }
 
   it("uses the same agent permissions it installs", () => {
     assert.equal(read(".claude/settings.json"), read("templates/core/.claude/settings.json"));
+  });
+
+  it("writes the running guide where the agent looks for it", () => {
+    for (const skill of ["adapt-harness", "verify-change"]) {
+      const guides = read(`templates/core/.agents/skills/${skill}/SKILL.md`).match(/`docs\/guides\/[a-z-]+\.md`/g);
+      assert.ok(guides, skill);
+      for (const guide of guides) assert.equal(guide, "`docs/guides/running.md`", skill);
+    }
+    for (const locale of ["en", "pt-BR"]) {
+      assert.match(read(`templates/locales/${locale}/AGENTS.md`), /^- `docs\/guides\/`:(?:(?!\n- )[\s\S])*`running\.md`/m, locale);
+    }
   });
 
   it("names every skill where the agent and the user look for them", () => {

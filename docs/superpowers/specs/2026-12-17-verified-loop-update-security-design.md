@@ -267,6 +267,8 @@ max-diff-lines: 300
 3. **Plan step** (fresh session): the agent returns, as JSON, the files it will touch and how each
    acceptance criterion will be proven. `pctl` compares with the card's `touches`. A plan wider than
    `touches` stops for approval on every risk class; an approved plan becomes the declaration.
+   `docs/guides/running.md` always counts as declared; the independent review examines that change, and the report
+   shows it (T-0029).
 4. **Build step** (fresh session, same card): the agent edits files. It must not run `git commit` or
    `git push`; the adapter passes deny rules for both. Such rules can be bypassed, so `pctl` records
    `HEAD`, the local and remote branches and the remote configuration before each session, compares

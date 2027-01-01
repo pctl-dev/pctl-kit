@@ -58,8 +58,9 @@ Non-negotiable boundaries:
 - `docs/references.md`: sources
 - `docs/adr/`: decisions
 - `docs/tasks/`: PCTL task cards, one per roadmap item
-- `.agents/`, `docs/guides/`: the harness this repository installs on itself, equal to `templates/`: change both
-  together, then run `node bin/pctl.mjs sync`
+- `docs/guides/running.md`: how to run `pctl` for real and what usually breaks; only for this repository
+- `.agents/` and the other files in `docs/guides/`: the harness this repository installs on itself, equal to
+  `templates/`: change both together, then run `node bin/pctl.mjs sync`
 - `docs/superpowers/specs/`, `docs/superpowers/plans/`: designs and implementation plans
 - `CONTRIBUTING.md`: how to contribute, how `main` is protected, how releases are made, stack packs
   and loop adapters

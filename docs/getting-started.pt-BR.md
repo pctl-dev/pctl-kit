@@ -69,7 +69,7 @@ Você não precisa abrir nem editar esses arquivos. Se tiver curiosidade:
 | `PROGRESS.md` | O que foi feito e o que vem a seguir |
 | `docs/tasks/` | Uma página para cada trabalho maior |
 | `docs/adr/` | Decisões importantes e seus motivos |
-| `docs/guides/` | Orientações de segurança e acessibilidade para o agente |
+| `docs/guides/` | Orientações de segurança e acessibilidade para o agente e, mais tarde, como rodar o seu projeto |
 | `.agents/`, `.claude/` | Instruções passo a passo que o agente usa, e suas permissões |
 | `pctl.json` | Escolhas do projeto inteiro, como o idioma |
 | `pctl.local.json` | Configurações só do seu computador; não compartilhe |
