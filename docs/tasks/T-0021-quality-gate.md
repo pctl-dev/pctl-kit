@@ -26,11 +26,11 @@ Maintainer with a QA background who wants tools, not promises, to stop a defect.
 
 - Constraints: `npm test` needs no install; the pull-request gate does not get noticeably slower than today.
 - Acceptance criteria:
-  - [ ] removing any entry of `REQUIRED_IGNORES` fails a test (check: `npm test` on a mutated copy)
+  - [x] removing any entry of `REQUIRED_IGNORES` fails a test (check: `npm test` on a mutated copy)
   - [ ] a change that lowers coverage below the minimum fails CI (check: throwaway pull request, as in T-0008)
-  - [ ] the packed file installs and passes `init` and `doctor` on Linux, macOS and Windows (check: CI job)
-  - [ ] mutation score of `src/` recorded (check: workflow run linked in the notes)
-  - [ ] ruleset and `ci.yml` list the same checks (check: `npm test`)
+  - [x] the packed file installs and passes `init` and `doctor` on Linux, macOS and Windows (check: CI job)
+  - [x] mutation score of `src/` recorded (check: workflow run linked in the notes)
+  - [x] ruleset and `ci.yml` list the same checks (check: `npm test`)
 
 ## Notes
 
@@ -50,3 +50,11 @@ a defect (`$` in preferences). Lowest and still open: `prompt.mjs` 34.6% and `de
 Step 6, same day: with the maintainer's approval, secret scanning, push protection and code scanning
 (CodeQL default setup) were switched on, and the GitHub API confirmed it. Secret scanning alerts right
 after: 0.
+
+First run of the mutation workflow, 2026-12-30, on `main`: 70.9% of 1,989 mutants
+(https://github.com/pctl-dev/pctl-kit/actions/runs/52686555260).
+
+2026-12-31: each of the 10 entries of `REQUIRED_IGNORES` was removed in a separate copy of `v0.1.1` and
+`npm test` failed every time; the unchanged copy passed. The package check passed on the three systems with
+Node 22, 24 and 26 (https://github.com/pctl-dev/pctl-kit/actions/runs/52690331344).
+Pending: the throwaway pull request with low coverage.
