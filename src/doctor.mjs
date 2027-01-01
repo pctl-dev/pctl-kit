@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readProjectConfig, resolveBundledLocale, validateProjectConfig } from "./config.mjs";
 import { t } from "./i18n.mjs";
-import { statOrNull } from "./paths.mjs";
+import { entryAt, statOrNull } from "./paths.mjs";
 import { verifyAgentCopies } from "./sync.mjs";
 
 // An AGENTS.md is a map, not a manual: past this size it starts to crowd out the task itself.
@@ -101,6 +101,18 @@ function checkPortability(root) {
 }
 
 function checkAgentCopies(root) {
+  // Without .agents/ there is nothing to compare, which is not the same as copies that match. A warning, not a
+  // failure: a project may choose to have only AGENTS.md.
+  const { data } = readProjectConfig(root);
+  if (data?.agents?.length > 0 && !entryAt(join(root, ".agents"))) {
+    return [
+      check("agent-copies", false, {
+        key: "doctor.check.agent-copies.none",
+        fixKey: "doctor.check.agent-copies.none.fix",
+        level: "warn",
+      }),
+    ];
+  }
   const problems = verifyAgentCopies(root);
   const ok = problems.length === 0;
   return [

@@ -67,6 +67,9 @@ export const MESSAGES = {
       "Run: npx pctl-kit init (it adds what is missing and does not change your files)",
     "doctor.check.agent-copies.ok": "Instructions copied for each agent match the originals in .agents/",
     "doctor.check.agent-copies.fail": "Agent copies differ: {problems}",
+    "doctor.check.agent-copies.none": "There is no .agents/ folder: your agent is missing the PCTL instructions kept there",
+    "doctor.check.agent-copies.none.fix":
+      "Run: npx pctl-kit init (it adds what is missing and keeps your files)",
     "doctor.check.agent-copies.fix":
       "If you created or edited one of these files, copy it to the same place in .agents/ first. If it is a link in .agents/, put the real file or folder in its place. Then run: npx pctl-kit sync (it replaces the copies and deletes extra files)",
     "doctor.check.progress.msg": "PROGRESS.md: what was done and what comes next",
@@ -157,6 +160,9 @@ export const MESSAGES = {
       "Execute: npx pctl-kit init (adiciona o que falta e não altera seus arquivos)",
     "doctor.check.agent-copies.ok": "Instruções copiadas para cada agente iguais às originais em .agents/",
     "doctor.check.agent-copies.fail": "Cópias de agentes diferentes: {problems}",
+    "doctor.check.agent-copies.none": "Não há pasta .agents/: seu agente está sem as instruções do PCTL que ficam nela",
+    "doctor.check.agent-copies.none.fix":
+      "Execute: npx pctl-kit init (adiciona o que falta e mantém seus arquivos)",
     "doctor.check.agent-copies.fix":
       "Se você criou ou editou um desses arquivos, copie-o antes para o mesmo lugar em .agents/. Se for um link em .agents/, coloque no lugar dele o arquivo ou a pasta de verdade. Depois execute: npx pctl-kit sync (substitui as cópias e apaga arquivos extras)",
     "doctor.check.progress.msg": "PROGRESS.md: o que foi feito e o que vem a seguir",

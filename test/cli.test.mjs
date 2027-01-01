@@ -680,6 +680,20 @@ describe("doctor", () => {
     assert.match(invalid.message, /language\.docs/);
   });
 
+  it("warns, without failing, when a project that configures agents has no .agents/", () => {
+    initProject(root);
+    rmSync(join(root, ".agents"), { recursive: true });
+    const result = () => runDoctor(root).find((r) => r.id === "agent-copies");
+    assert.equal(result().ok, false);
+    assert.equal(result().level, "warn");
+    assert.match(result().fix, /npx pctl-kit init/);
+    assert.deepEqual(failures(runDoctor(root)), []);
+    writeFileSync(join(root, "pctl.json"), JSON.stringify({ agents: [] }));
+    assert.equal(result().ok, true, "no agent, nothing to install");
+    writeFileSync(join(root, "pctl.json"), "[");
+    assert.equal(result().ok, true, "another check reports the broken file");
+  });
+
   it("passes agent-copies when pctl.json excludes claude-code despite a local .claude/settings.local.json", () => {
     mkdirSync(join(root, ".claude"), { recursive: true });
     writeFileSync(join(root, ".claude", "settings.local.json"), "{}");
