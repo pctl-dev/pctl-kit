@@ -1,6 +1,6 @@
 # Task: T-0021 Quality gate: coverage, package, linter and mutation
 
-Status: In progress
+Status: Done
 Date: 2026-12-24
 
 ## Persona
@@ -27,7 +27,7 @@ Maintainer with a QA background who wants tools, not promises, to stop a defect.
 - Constraints: `npm test` needs no install; the pull-request gate does not get noticeably slower than today.
 - Acceptance criteria:
   - [x] removing any entry of `REQUIRED_IGNORES` fails a test (check: `npm test` on a mutated copy)
-  - [ ] a change that lowers coverage below the minimum fails CI (check: throwaway pull request, as in T-0008)
+  - [ ] not tested, accepted by the maintainer: a change that lowers coverage below the minimum fails CI
   - [x] the packed file installs and passes `init` and `doctor` on Linux, macOS and Windows (check: CI job)
   - [x] mutation score of `src/` recorded (check: workflow run linked in the notes)
   - [x] ruleset and `ci.yml` list the same checks (check: `npm test`)
@@ -57,4 +57,6 @@ First run of the mutation workflow, 2026-12-30, on `main`: 70.9% of 1,989 mutant
 2026-12-31: each of the 10 entries of `REQUIRED_IGNORES` was removed in a separate copy of `v0.1.1` and
 `npm test` failed every time; the unchanged copy passed. The package check passed on the three systems with
 Node 22, 24 and 26 (https://github.com/pctl-dev/pctl-kit/actions/runs/52690331344).
-Pending: the throwaway pull request with low coverage.
+
+2027-01-01: closed by the maintainer without the throwaway pull request with low coverage. What is known: the
+coverage step runs in a required job. What was never seen: that job failing in CI because of low coverage.

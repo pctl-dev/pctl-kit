@@ -56,9 +56,10 @@ Option 3.
 - **The mutation tool lives apart,** in `tools/mutation/`, and only its workflow installs it. On 2026-12-24
   `npm audit` reported six moderate findings in its tree (denial of service in `minimatch`, `glob` and
   `qs`). They need hostile patterns or queries, which this use does not have; the root has none.
-- **Every pull request:** tests on the nine combinations; minimum coverage on one of them (95% lines, 85%
-  branches, raised over time, never lowered to make a change pass); package smoke test on the three
-  systems; linter (Biome).
+- **Every pull request:** tests on seven combinations (nine until 2027-01-01; macOS with Node 22 and 26 now
+  runs only for a release tag, because waiting for macOS machines often delayed merges); minimum coverage on
+  one of them (95% lines, 85% branches, raised over time, never lowered to make a change pass); package
+  smoke test on the three systems; linter (Biome).
 - **Every week and before a release:** mutation testing over `src/`. A lower score than the last release
   blocks the release until the survivors are killed or accepted with a written reason.
 - **Independent review:** a change under `src/` or `templates/` needs a `qa-reviewer` verdict from a session
