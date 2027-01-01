@@ -59,9 +59,10 @@ default branch:
   maintainer; raise it to 1 and require code owner review when a second maintainer joins. Merge
   methods: merge commit or rebase, not squash, so each task card keeps its own commit and
   `PCTL-Task` trailer.
-- **Require status checks to pass**: the nine `test (<os>, <node>)` jobs of `ci.yml`, reported by
-  the GitHub Actions app (`integration_id` 15368, as seen on this repository's check runs), with the
-  branch up to date. `test/repository.test.mjs` fails if the list and the CI matrix drift apart.
+- **Require status checks to pass**: the seven `test (<os>, <node>)` jobs that `ci.yml` runs for a pull
+  request (macOS only with Node 24; a release tag runs all nine), reported by the GitHub Actions app
+  (`integration_id` 15368, as seen on this repository's check runs), with the branch up to date.
+  `test/repository.test.mjs` fails if the list and the CI matrix drift apart.
 - **Block force pushes** and **Restrict deletions**.
 - Bypass: organization admins, for pull requests only, so even the maintainer cannot push to
   `main` directly. A merge that bypasses a failing check is an emergency measure and is logged in

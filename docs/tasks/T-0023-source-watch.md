@@ -1,6 +1,6 @@
 # Task: T-0023 Notice when a trusted source changes
 
-Status: Proposed
+Status: Proposed (postponed on 2027-01-01 until users of the kit need it; not part of 0.2)
 Date: 2026-12-24
 
 ## Persona

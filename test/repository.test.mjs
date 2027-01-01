@@ -11,6 +11,15 @@ function matrixValues(workflow, key) {
   return match[1].split(",").map((value) => value.trim());
 }
 
+/** The jobs left out of the matrix, except in a release. */
+function matrixExclusions(workflow) {
+  const match = workflow.match(
+    /^ {8}exclude: \$\{\{ fromJSON\(startsWith\(github\.ref, 'refs\/tags\/'\) && '\[\]' \|\| '(\[.+\])'\) \}\}$/m,
+  );
+  assert.ok(match, "ci.yml leaves jobs out only when the run is not for a tag");
+  return JSON.parse(match[1]);
+}
+
 describe("coverage", () => {
   it("loads every source file, because Node measures only what the tests load", async () => {
     const files = readdirSync(new URL("../src/", import.meta.url), { recursive: true }).filter((name) => name.endsWith(".mjs"));
@@ -23,16 +32,22 @@ describe("main branch protection", () => {
   const ruleset = JSON.parse(read(".github/rulesets/main.json"));
   const rule = (type) => ruleset.rules.find((r) => r.type === type);
 
-  it("requires every CI matrix job, and only those", () => {
+  it("requires every CI job of a pull request, and only those", () => {
     const workflow = read(".github/workflows/ci.yml");
-    const expected = [];
+    const excluded = matrixExclusions(workflow).map(({ os, node }) => `test (${os}, ${node})`);
+    const all = [];
     for (const os of matrixValues(workflow, "os")) {
-      for (const node of matrixValues(workflow, "node")) expected.push(`test (${os}, ${node})`);
+      for (const node of matrixValues(workflow, "node")) all.push(`test (${os}, ${node})`);
+    }
+    assert.ok(excluded.every((name) => all.includes(name)), "only jobs of the matrix are left out");
+    const expected = all.filter((name) => !excluded.includes(name));
+    for (const os of matrixValues(workflow, "os")) {
+      assert.ok(expected.some((name) => name.includes(`(${os},`)), `a pull request is tested on ${os}`);
     }
     const job = workflow.slice(workflow.indexOf("\n  test:\n"), workflow.indexOf("    steps:"));
     assert.doesNotMatch(job, /^ {4}name:/m, "a job name would change the check names GitHub reports");
     const checks = rule("required_status_checks").parameters.required_status_checks;
-    assert.deepEqual(checks.map((c) => c.context).sort(), [...expected].sort());
+    assert.deepEqual(checks.map((c) => c.context).sort(), expected.sort());
     assert.ok(checks.every((c) => c.integration_id === 15368), "checks must come from GitHub Actions");
   });
 

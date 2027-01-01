@@ -4,16 +4,16 @@
 
 - 0.1.x: first npm release and open-source hygiene. Plan:
   `docs/superpowers/plans/2026-12-17-release-0.1.x.md`; cards `docs/tasks/T-0001` to `T-0010`.
-- State on 2026-12-31: `pctl-kit@0.1.1` is on npm, published by the workflow with provenance; T-0005 is done.
+- State on 2027-01-01: `pctl-kit@0.1.1` is on npm, published by the workflow with provenance, and the security
+  advisory GHSA-c65p-qp46-7rfw is public.
 - T-0012 (first run for non-developers), moved to 0.1.0: messages, pasteable sentence, guide and
   accented output on Windows and macOS done. Pending: observations with people (may finish after 0.1.0).
-- Pending from 0.1.1: the security advisory, still a draft, and the last maintainer step of T-0007 (require
-  two-factor authentication and disallow tokens on npm).
+- Pending from 0.1.1: the last maintainer step of T-0007 (require two-factor authentication and disallow
+  tokens on npm).
 - 0.2 plan accepted: `docs/superpowers/plans/2026-12-24-update-0.2.md`; ADR 0010; cards T-0013 (done) to
-  T-0020. Before its code: T-0021 (quality gate; only the throwaway pull request with low coverage is
-  missing) and T-0022 (this repository runs on its own harness).
-- ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0023 (follow trusted sources, a person merges), T-0024
-  (threat model and abuse tests, before the release) and T-0025 (prompt injection).
+  T-0020. Before its code: T-0022 (this repository runs on its own harness).
+- ADR 0011 and ADR 0012 accepted. Also for 0.2: T-0024 (threat model and abuse tests, before the release) and
+  T-0025 (prompt injection).
 
 ## Next
 
@@ -30,6 +30,8 @@
   recommended, and required only to skip permission checks.
 - 0.4: agent-era security checks and crypto-agility (ADR 0005, ADR 0006).
 - Later: evaluation workstream and stack packs.
+- Postponed until users of the kit need them: T-0023 (follow trusted sources), and the proposals T-0026 to T-0028
+  (specialized subagents, risk and defects, learning loop), kept in the branch `docs/t-0026-subagents`.
 - Open `[SOURCE REQUIRED]` items are listed in the spec, section 13; each is resolved before the
   step that depends on it.
 
@@ -63,3 +65,4 @@
 | 2026-12-24 | Fix for 0.1.1: in a repository with hostile links or names, `init` and `sync` write and delete nothing outside the project and copy nothing through a link, and text from the project cannot disguise the output (ADR 0013) | Four rounds of independent review (three versions rejected); 1,320 link cases; output compared with 0.1.0; `npm test`; doctor |
 | 2026-12-24 | T-0021: minimum coverage, linter and package check in CI; weekly mutation testing; tests for `config.mjs`, `init.mjs`, `sync` and the interactive setup, which found a defect in preferences with `$`. ADR 0011 and ADR 0012 accepted. Pending: throwaway pull request with low coverage, first run of the mutation workflow | Two independent review sessions (the first rejected two gaps in the checks, now closed); 61.2% of 1,861 mutants on the first local run; `npm test`; doctor |
 | 2026-12-31 | 0.1.1 published by the release workflow (T-0005 done, T-0007 waits for the npm token setting). T-0021: first mutation score from the workflow and four of five criteria checked | Package equal to the tag; `npm audit signatures`; `init` and `doctor` from the registry; 70.9% of 1,989 mutants; `REQUIRED_IGNORES` mutated entry by entry; `npm test`; doctor |
+| 2027-01-01 | Lighter process: one macOS job for each pull request and three for a release; T-0021 closed with one criterion not tested; T-0023 postponed. Security advisory of 0.1.1 published | `npm test`; doctor; coverage; linter; jobs of the pull request. The release run with nine jobs was not tried |
